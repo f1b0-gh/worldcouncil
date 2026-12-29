@@ -89,7 +89,7 @@ Deterministic simulation testing (DST) starts with the code that runs the game. 
 
 ## Credits and sources
 
-**Original EcoDyco model.** The [DyCo team](https://dyco.lied.univ-paris-diderot.fr/) at LIED (Université Paris Cité and CNRS) developed [EcoDyco](https://github.com/dyco-uparis/EcoDyco). Their [manual](https://dyco.lied.univ-paris-diderot.fr/EcoDyco/) explains how finite stocks, energy flows and production recipes limit how much of an order can be filled. Éric Herbert, Gaël Giraud, Aurélie Louis-Napoléon and Christophe Goupil describe the model in their [2023 paper in *Scientific Reports*](https://doi.org/10.1038/s41598-023-44699-y).
+**Original EcoDyco model.** The [DyCo team](https://dyco.lied.univ-paris-diderot.fr/) at LIED (Université Paris Cité and CNRS) developed [EcoDyco](https://github.com/dyco-uparis/EcoDyco). Their [manual](https://dyco.lied.univ-paris-diderot.fr/EcoDyco/) explains how finite stocks, energy flows and production recipes limit how much of an order can be filled. Éric Herbert, Gaël Giraud, Aurélie Louis-Napoléon and Christophe Goupil describe the model in [Macroeconomic dynamics in a finite world based on thermodynamic potential](https://pmc.ncbi.nlm.nih.gov/articles/PMC10590417/) (*Scientific Reports*, 2023).
 
 DyCo distributes the original Python software under [GPL v3 or later](https://github.com/dyco-uparis/EcoDyco#licence). worldcouncil independently implements selected equations in Rust. The [basin specification](spec/ecodyco.md) documents the assumptions we chose for the fictional basin, including how it extracts resources, allocates power and responds to warming.
 
