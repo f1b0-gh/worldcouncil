@@ -1,6 +1,6 @@
 # worldcouncil
 
-[Play worldcouncil](https://f1b0-gh.github.io/worldcouncil/) · [Download the offline game](https://github.com/f1b0-gh/worldcouncil/raw/refs/heads/main/worldcouncil-offline.zip) · [Field guide](knowledge/world.md) · [Scenario results](BALANCE.md) · [Specifications](spec/index.md)
+[Play worldcouncil](https://f1b0-gh.github.io/worldcouncil/) · [Download the offline game](https://github.com/f1b0-gh/worldcouncil/raw/refs/heads/main/worldcouncil-offline.zip) · [Field guide](knowledge/world.md) · [Scenario results](BALANCE.md) · [Architecture](ARCHITECTURE.md) · [Specifications](spec/index.md) · [Credits](#credits-and-sources)
 
 **Can three regions keep everyone fed and powered through 2099?**
 
@@ -65,11 +65,9 @@ Open **Change campaign**. Choose declining, steady or rising outside emissions a
 
 Choose [EcoDyco](https://f1b0-gh.github.io/worldcouncil/ecodyco/) and **Pin this run**. Move metal recovery to 75% and hydro investment to 90%, then **Run 75 years**. Compare housing in 2026 and 2054. Switch the chart to sector emissions or surface warming. The [annual accounts](knowledge/ecodyco.md) explain how materials, recycling, gas and river energy constrain each other. The basin leaves the delta save alone.
 
-The [Rust EcoDyco model](src/ecodyco/mod.rs) runs a fictional economy with metal, timber, gas and hydropower. Choose constant orders or adaptive Solow demand. The [shared climate model](src/climate.rs) takes actual combustion plus outside emissions. Opening heat controls river energy. The [specification](spec/ecodyco.md) gives the equations, units, implementation choices and Atka checks. See [basin results](BALANCE.md#basin-results) for matched scenarios.
+The basin builds on [DyCo’s original EcoDyco model](https://github.com/dyco-uparis/EcoDyco). The economy can order more housing than the available metal, timber and power can deliver. Our [Rust implementation](src/ecodyco/mod.rs) offers constant orders or adaptive Solow demand. The [shared climate model](src/climate.rs) takes actual combustion plus outside emissions. Opening heat controls river energy. See the [basin results](BALANCE.md#basin-results) for matched scenarios.
 
 ## Why this is a planning game
-
-[Half-Earth Socialism](https://www.half.earth/) is a reference for the scale of ecological planning and its interaction with politics, food and biodiversity. The [EcoDyco manual](https://dyco.lied.univ-paris-diderot.fr/EcoDyco/) motivates a distinction between economic demand and physically achievable production, with separate stocks, flows and recycling requirements.
 
 worldcouncil's central mechanic is **inheritance**. An investment changes the set of plans that future councils can afford. Closing a mine may protect farms but leave no metal for the next wind farm. A policy that saves fuel can leave too little political support to pass the next package. A restored estuary changes what the same farm system can produce.
 
@@ -83,9 +81,21 @@ Open [Before the Heatwave](https://f1b0-gh.github.io/worldcouncil/experiments/he
 
 ## How the game works
 
+The [architecture guide](ARCHITECTURE.md) follows a council decision from the browser into Rust, explains what each game saves and shows how to reproduce the 2098 grain shortage.
+
 The [Rust engine](src/world/mod.rs) applies each council decision and computes the annual accounts. The [Astrok interface](src/ui/World.astro) sends commands to a [local worker](src/ui/worker.js) and displays the results. [Atka specifications](spec/index.md) state what a player should observe, including which investments survive a handover.
 
 Deterministic simulation testing (DST) starts with the code that runs the game. The native runner, browser WebAssembly and tests use the same Rust transitions. A replay can repeat the weather, council decisions and even the moment a save was interrupted. The [recovery example](spec/replay.md) checks that retrying one adoption advances the council just once.
+
+## Credits and sources
+
+**Original EcoDyco model.** The [DyCo team](https://dyco.lied.univ-paris-diderot.fr/) at LIED (Université Paris Cité and CNRS) developed [EcoDyco](https://github.com/dyco-uparis/EcoDyco). Their [manual](https://dyco.lied.univ-paris-diderot.fr/EcoDyco/) explains how finite stocks, energy flows and production recipes limit how much of an order can be filled. Éric Herbert, Gaël Giraud, Aurélie Louis-Napoléon and Christophe Goupil describe the model in their [2023 paper in *Scientific Reports*](https://doi.org/10.1038/s41598-023-44699-y).
+
+DyCo distributes the original Python software under [GPL v3 or later](https://github.com/dyco-uparis/EcoDyco#licence). worldcouncil independently implements selected equations in Rust. The [basin specification](spec/ecodyco.md) documents the assumptions we chose for the fictional basin, including how it extracts resources, allocates power and responds to warming.
+
+- **Game design.** [Half-Earth Socialism](https://www.half.earth/about) inspired the way the interface brings food, biodiversity and political choices together. The [game credits](https://www.half.earth/credits) name Francis Tseng as developer and Son La Pham as designer. The game draws on the book by Drew Pendergrass and Troy Vettese.
+- **Climate data.** The Global Carbon Project’s [*Global Carbon Budget 2025*](https://essd.copernicus.org/articles/18/3211/2026/), by Pierre Friedlingstein and colleagues, supplies the emissions and atmospheric growth estimates for the [opening carbon account](spec/world.md#global-carbon-budget). Later years follow the game's assumptions.
+- **Other f1b0-gh projects.** [Tell](https://github.com/f1b0-gh/tell) inspired the comparison of two endings after changing one decision. [Astrok](https://github.com/f1b0-gh/astrok) publishes the field guides. [Atka](spec/index.md) checks the simulation against executable specifications.
 
 ## Build and check the game
 
