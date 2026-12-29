@@ -18,6 +18,8 @@ Choose **Return to my campaign** to play your own council. You have fifteen five
 
 New campaigns use **World v2**. The port exercise, strategy atlas and earlier downloads retain World v1 rules. The browser saves your campaign and draft locally when storage is available. Download adopted decisions to continue on another device. For offline play, unpack the ZIP and open `world/index.html`.
 
+For a first playtest, [start a temporary campaign](https://f1b0-gh.github.io/worldcouncil/#playtest). Follow the prompts through the port exercise, two councils and the Basin decision. Your existing save stays untouched. You can download your notes before leaving.
+
 ## How the game works
 
 The same [Rust engine](src/world/mod.rs) runs natively and in the browser via WebAssembly. Deterministic simulation tests replay weather, decisions and transfers. Check the [port exercise](tests/futures.rs), [Basin decision](tests/renewal.rs) and [campaign rules](tests/mandate.rs) with `cargo test --locked`. The [balance study](BALANCE.md#world-v2-decisions) compares policies on the same weather seeds.

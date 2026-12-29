@@ -52,6 +52,30 @@ The last three columns use [the same 400 weather seeds](spec/renewal-weather.jso
 
 A fourth rule uses only current council information. After restoration it advances the port in 2075 if absent and affordable, swaps wind into 2080 and skips unavailable projects in each region. It advances the port on all 400 seeds and skips the three Delta renewals. **308** games meet needs and **92** have shortages. Handling refusals lets those three campaigns finish. The remaining shortages show the limits of this particular recovery. [Reproduce the study](REPLAY.md#replay-the-2055-basin-decision).
 
+### Can one strategy win on every measure?
+
+The [strategic depth study](spec/depth.md) compares nine rules on seeds 0–399 under rising emissions. Each rule uses Hold whenever a scheduled regional project is unavailable. An amended history finishes and counts toward its actual outcome. The earlier fixed schedules stop on refusal, so their counts differ.
+
+| Rule | All needs met | Amended histories | Habitat wins | Transition wins |
+| --- | ---: | ---: | ---: | ---: |
+| Shared essentials with maintenance | 400 | 3 | 92 | 182 |
+| Restore, wind first | 76 | 4 | 76 | 16 |
+| Restore, port first | 308 | 3 | 308 | 202 |
+| Build for demand | 0 | 224 | 0 | 0 |
+| Always conserve | 0 | 400 | 0 | 0 |
+| Never conserve | 0 | 393 | 0 | 0 |
+| No gas | 0 | 400 | 0 | 0 |
+| No sharing | 0 | 400 | 0 | 0 |
+| No projects | 0 | 0 | 0 | 0 |
+
+Habitat and transition wins require a complete campaign without shortages. Habitat rewards the highest final score. Transition rewards the lowest total regional emissions with every region at 40 or more support at handover. Ties share credit. The last five rules each change one aspect of maintenance.
+
+**A reliable recipe remains.** Maintenance meets needs on every seed after skipping three blocked Delta renewals. Advancing the port after restoration preserves more habitat and wins the transition comparison more often. On the eight aggregate measures in the specification, port first dominates wind first. Wind first still earns 16 transition wins on individual seeds. A rule that could choose after seeing each entire history could match maintenance on provision and reach 61,384 total habitat points, up from 57,380 for maintenance. That extra 10.01 points per game assumes perfect information.
+
+**When is the second chance too late?** Both restoration orders work on 76 seeds. Port first alone works on 232. Neither works on 92 and wind first alone never works. On all 92 common failures the first shortage predates service in 2076. The 2075 swap cannot prevent that earlier loss. Seeds 4, 0 and 1 are the first examples of the three populated groups respectively. Other interventions remain untested.
+
+**Do late decisions matter?** For each council we changed one of eight decisions at a time on the first 32 seeds. Of 120 changes, 48 turned at least one successful history into a shortage and 12 left all tracked measures unchanged throughout this sample. In 2075, dropping the scheduled project in the Delta, Basin or Highlands caused shortages on 32, 31 and 32 seeds respectively. In 2095, dropping any one regional project left the measured outcomes unchanged on all 32 seeds. Closing trade or reversing conservation that term caused shortages on all 32. The 2099 cutoff limits what a late project can affect. [Reproduce the 7,440 histories](REPLAY.md#check-the-strategy-comparison).
+
 ## World consistency review
 
 The original delta and basin were internally balanced experiments with separate clocks, inventories and sector multipliers. With steady outside emissions and fixed weather, the idle delta burned three units in 2025 at 200 MtC per unit. The basin burned twelve at 100 MtC per unit. Adding each to the same assumed 8,300 MtC outside pathway gave different totals of 8.9 and 9.5 GtC. Adding those two totals together would count the outside world twice.

@@ -3,6 +3,8 @@ import Engine from "./Engine.astro";
 import Guide from "./Guide.astro";
 import Atlas from "./Atlas.astro";
 import Futures from "./Futures.astro";
+import Council from "./Council.astro";
+import briefing from "./council.js?raw";
 import Renewal from "./Renewal.astro";
 import client from "./world.js?raw";
 import studies from "./studies.js?raw";
@@ -20,7 +22,9 @@ const links = gameLinks("../");
 :root{--ink:#132f35;--dark:#102a31;--cream:#f6f1dc;--paper:#fffdf1;--slate:#476468;--rust:#a23a20;--sea:#00695d;--stroke:#c7cdbc;--gold:#ffcb6a;--mint:#9ae0bf}
 *{box-sizing:border-box}
 body{margin:0;background:#eeeede;color:var(--ink);font:15px/1.43 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main,header,footer,#status{max-width:1380px;margin:auto;padding-inline:3vw}
+#pilot{background:#144c50;color:var(--paper);padding-block:11px;border-radius:10px}
+#pilot small{color:#cef0e5}#pilot p{margin-top:5px;font-size:14px}
+main,header,footer,#status,#pilot{max-width:1380px;margin:auto;padding-inline:3vw}
 header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 header{height:64px;border-bottom:1px solid var(--stroke)}
 footer{padding-block:22px;font-size:13px;border-top:1px solid var(--stroke)}
@@ -72,7 +76,13 @@ b,button{letter-spacing:-.01em}
 .timeline b{font:24px Georgia,serif;color:var(--gold)}
 .timeline button{color:var(--cream);min-height:26px;font-size:12px;padding:4px 8px;background:#1f4147;border-color:#41676a}
 .timeline button:hover{border-color:var(--gold)}
-#year{width:100%;margin:12px 0 0;accent-color:var(--gold)}
+#termStrip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:9px 0 3px}
+#termStrip button{min-width:0;min-height:22px;border-radius:4px;padding:0;background:#4f9284}
+#termStrip button.gap{background:repeating-linear-gradient(130deg,#d8794a 0 5px,#ffe0af 5px 7px)}
+#termStrip button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#termStrip button:focus-visible,#termStrip button:hover{outline:2px solid var(--gold);outline-offset:1px}
+.scrub{display:flex;align-items:center;gap:8px;margin-top:8px}#termKey{color:#c1dfd3;font-size:12px}
+#year{width:100%;min-width:0;accent-color:var(--gold)}
 #shipments{padding-top:7px;color:#c1dfd3;font-size:13px}
 #plan,.accounts,.compare{border-radius:14px;background:var(--paper);border:1px solid var(--stroke);padding:18px 20px}
 #plan .row{gap:6px}
@@ -110,7 +120,7 @@ thead{font-size:12px;color:var(--slate)}
 #status:empty,[hidden]{display:none!important}
 .button{text-decoration:none;display:inline-block}
 @media(max-width:980px){
-  main,header,footer{max-width:790px;padding-inline:16px}
+  main,header,footer,#pilot{max-width:790px;padding-inline:16px}
   .layout{grid-template-columns:1fr}.ledger{grid-template-columns:repeat(3,1fr)}
   header{height:auto;min-height:60px;padding-block:10px}
 }
@@ -132,6 +142,10 @@ thead{font-size:12px;color:var(--slate)}
  <div class="brand"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13483e"/><path d="M7 25 21 5 17 20Z" fill="#ffb16b"/><path d="M17 20 29 11 15 31 7 25Z" fill="#e1edcd"/></svg>worldcouncil</div>
  <nav><span class="fine" id="saving" role="status"></span><a class="guideLink" href="#field">Guide</a></nav>
 </header>
+<aside id="pilot" hidden>
+ <small>First playtest · Your campaign save is untouched. Reloading clears this trial and its local notes. Nothing is sent.</small>
+ <p id="pilotStep" role="status"></p>
+</aside>
 <main>
  <div class="intro row">
   <div><h1>Three regions, one climate</h1><p>Keep three regions fed and powered through 2099. Protect the habitats they share.</p></div>
@@ -152,11 +166,16 @@ thead{font-size:12px;color:var(--slate)}
       <div class="row"><b id="yearLabel">2025</b><span id="phase" class="kicker"></span>
         <div><button id="now">Council</button> <button id="dry">2098 drought</button> <button id="end">2099</button></div>
       </div>
-      <input type="range" min="2025" max="2099" id="year" value="2025" aria-label="Inspect year">
+      <div id="termStrip" role="group" aria-label="Jump to a five-year term"></div>
+      <div class="scrub"><button id="prevYear" aria-label="Previous year">−1</button>
+       <input type="range" min="2025" max="2099" id="year" value="2025" aria-label="Inspect year">
+       <button id="nextYear" aria-label="Next year">+1</button></div>
+      <small id="termKey">Each block covers five years. A striped block includes a shortage in at least one region.</small>
       <p id="shipments"></p>
       <p id="climateContext">Global warming <span id="surface"></span> · Driven mainly by emissions outside these regions.</p>
     </div>
   </section>
+  <Council />
   <section id="pairLedger" tabindex="-1" class="study" hidden>
     <div class="row"><h2 id="pairTitle"></h2><span class="stamp">Food · kt</span></div>
     <p id="pairedTotals"></p>
@@ -215,6 +234,10 @@ thead{font-size:12px;color:var(--slate)}
  <section class="accounts" id="regionAccounts">
   <div class="row"><h2 id="regionTitle">Regional accounts</h2><label>Inspect <select id="region" aria-label="Region"></select></label></div>
   <div class="ledger" id="ledger"></div>
+  <div id="landView">
+    <div class="row"><b>Land at harvest · 1,000 km² per block</b><span id="portState" class="stamp"></span></div>
+    <div id="parcels" aria-hidden="true"></div><p id="landLegend"></p>
+  </div>
   <p id="balance"></p>
   <details><summary>Production, trade and carbon accounts</summary>
     <div class="scroll"><table><thead><tr><th>Region</th><th>Harvest · kt</th><th>Need · kt</th><th>Stored · kt</th><th>Wind &amp; base · GWh</th><th>Hydro · GWh</th><th>Gas · GWh</th><th>Carbon · tC</th></tr></thead><tbody id="grid"></tbody></table></div>
@@ -227,12 +250,17 @@ thead{font-size:12px;color:var(--slate)}
     <p id="exampleNote">Load a complete 75-year example under the selected outside pathway. Undo councils to try a different ending. Download your current decisions before switching runs.</p>
     <div class="row"><nav id="switchCampaign"><button id="care">Shared essentials</button><button id="build">Build for demand</button><button id="reset">New campaign</button></nav>
     <nav><a class="button" download="worldcouncil-v2.json" id="save">Download decisions ↓</a><button id="open">Load file</button><input id="file" type="file" accept=".json,application/json" hidden></nav></div>
-    <p class="fine">Autosave keeps the campaign and draft in this browser when storage is available. Downloads include adopted plans only. The Delta game has a separate save.</p>
+    <p class="fine" id="autosaveNote">Autosave keeps the campaign and draft in this browser when storage is available. Downloads include adopted plans only. The Delta game has a separate save.</p>
+    <details id="campaignNotes"><summary>Keep playtest notes</summary>
+      <p class="fine">Download choices, hints and up to 200 campaign actions from this tab. Nothing is sent to a server. Reloading clears the notes.</p>
+      <button id="saveCampaignNotes">Download notes</button>
+    </details>
     <details id="history"><summary>Adopted plans</summary><ol id="journal"></ol></details>
  </section>
  <div id="field"><Guide name="world" prefix="../" /></div>
 </main>
 <footer><span>worldcouncil · <span class="campaignVersion"><span id="edition">World v2</span> · </span>Fictional regions</span><nav><a href={links.delta}>The Inheritance of Water</a><a href={links.ecodyco}>EcoDyco</a><a href={links.heatwave}>Heatwave</a></nav></footer>
+<script is:inline set:html={briefing}></script>
 <script is:inline set:html={studies}></script>
 <script is:inline set:html={client}></script>
 </body>

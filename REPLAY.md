@@ -6,7 +6,13 @@
 cargo test --locked --test browser -- --ignored
 ```
 
-The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, tries both orders in the Basin, checks the optional note download, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save.
+The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, tries both orders in the Basin, checks the optional note download, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save. It also starts a fresh playtest with that completed save in place and verifies the original campaign survives two trial adoptions.
+
+## Observe a first playthrough
+
+Open [the temporary playtest](https://f1b0-gh.github.io/worldcouncil/#playtest), or open `world/index.html#playtest` from the extracted archive. A new page starts from 2025 and ignores the regular save. Follow the three prompts without reloading. The port date appears after the first explanation attempt. The Basin asks for a year before offering a comparison of the two orders.
+
+Ask the player to explain each choice before giving a hint. In the campaign, listen for a distinction between the last adopted term and the draft. After the last choice, ask whether the outcome will hold under different weather. Let the player decide whether to share a copy of **Keep playtest notes**. The download includes entered text. Record any verbal help separately. Automated runs check controls and calculations. Only human sessions can show whether the player understood them.
 
 ## Refresh the offline archive
 
@@ -70,6 +76,24 @@ cargo test --locked --test renewal
 ```
 
 For `decision`, side 0 renews the port and side 1 restores the field. For `review`, both restore the field. Side 0 builds wind first and side 1 builds the port first. Each side replays all fifteen plans. The [fixed observation](spec/renewal-case.json) includes a separate idle control. The [weather comparison](spec/renewal-weather.json) reports seeds 0–399, the first refused project on each interrupted schedule and the first skipped project under the adaptive rule. The [Rust tests](tests/renewal.rs) regenerate both files and check the displayed accounts.
+
+## Check the strategy comparison
+
+```sh
+cargo build --locked --release --bin dst
+target/release/dst depth 400
+cargo test --locked --test council
+```
+
+The [runner](src/dst/depth.rs) accepts 1–4,096 seeds. For 400 seeds it checks 3,600 histories under nine rules, then 3,840 more with single changes. Inspect `policies` for totals and dominance, `councils` for individual changes, and `exampleSeeds` for the first witness in each recovery group. The [specification](spec/depth.md) defines the metrics. To check a fresh run with Atka and jq, run
+
+```sh
+target/release/dst depth 400 | jq .observations > target/depth.json
+atka evaluate spec/depth.json depth target/depth.json
+atka evaluate spec/depth.json depth spec/wrong-depth.json
+```
+
+Expect one valid row, then one violation. The incorrect row claims that perfect foresight achieves fewer successful games than a single policy.
 
 ## Run the models directly
 

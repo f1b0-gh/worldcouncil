@@ -10,11 +10,22 @@ const trials = [
  <span class="stamp" id="basinStage"></span>
  <h2 id="basinHeading"></h2>
  <p id="basinVote"></p>
+ <form id="findGap">
+  <p>Inspect <b>Restore field</b>. Follow the timeline and compare both food ledgers. In which year does Foundry Basin first run short of food?</p>
+  <label>First shortage after restoration<input id="basinYear" required type="number" min="2055" max="2099" /></label>
+  <div class="bar">
+   <button type="submit" id="checkBasin">Check year</button>
+   <button type="button" id="showBasin">Reveal the year</button>
+  </div>
+  <output id="yearFeedback" aria-live="polite"></output>
+ </form>
+ <div id="basinFindings" hidden>
  <table aria-label="Fixed-season results for all three regions">
   <thead><tr><th>Through 2099</th><th id="basinLeft"></th><th id="basinRight"></th></tr></thead>
   <tbody id="basinRows"></tbody>
  </table>
  <p id="basinReading" class="notice" role="status"></p>
+ </div>
  <div class="bar">
   <button id="inspectGap">Inspect the gap</button>
   <button id="inspectService">First year in service</button>
@@ -48,7 +59,7 @@ const trials = [
    <label>Which choice would you change, and what would you give up?
     <textarea id="reflection" rows="3" maxlength="1200"></textarea>
    </label>
-   <p class="fine">This download includes your note, first choices, attempts and hints in this tab. Nothing is sent to a server.</p>
+   <p class="fine">The file includes this note, choices, hints and campaign actions in this tab. Reloading clears them. Nothing is sent to a server.</p>
    <button id="saveNotes">Download notes</button>
   </details>
  </div>

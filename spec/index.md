@@ -69,6 +69,10 @@ atka evaluate spec/ecodyco.json annual target/basin.json
 
 Check for three handover rows, three recovery rows and 75 annual basin rows, all with zero violations. A valid Atka invocation can return exit status zero even when a row violates a predicate. Use the negative controls in the individual specifications to exercise this distinction.
 
+## Which choices matter?
+
+The [strategy comparison](depth.md) checks nine rules, the cost of giving up a project, and the difference between a policy and a decision made with hindsight. Run `cargo test --locked --test council` for the public checks. With Atka, evaluate `atka evaluate spec/depth.json depth spec/depth-case.json`. Replace the final file with `spec/wrong-depth.json` to see one violation.
+
 ## Check the experiments
 
 [The 2055 Basin decision](renewal.md) compares port renewal with field restoration, then tests two orders for rebuilding the port. Run `cargo test --locked --test renewal` to check the fixed histories and 400 weather seeds per policy.

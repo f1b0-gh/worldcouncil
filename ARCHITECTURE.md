@@ -87,6 +87,12 @@ If the tab reloads between those steps, `open` receives the saved journal and pe
 
 The [world interface](src/ui/world.js) writes the accepted campaign and draft under `worldcouncil.world`. It checks for a changed value before writing, using a browser lock when available. It excludes alternate histories and projections. On reload, Rust replays adopted plans and validates the draft. An unreadable save remains in place until explicit discard. Failed writes and conflicting tabs trigger a warning and leave file export available. Only the delta uses the separate retry ticket protocol.
 
+## Council briefings and temporary trials
+
+The [Rust view](src/world/view.rs) derives two five-year reports from the same annual records. The last adopted term ends at the current state. The draft ends at the projected successor. Each report includes regional deficits, food flows, severe years and the construction rights that pass to the next council. The [Astrok panel](src/ui/Council.astro) switches reports without advancing the simulation. The [map](src/ui/Atlas.astro) and land strip show the inspected harvest. A striped timeline block indicates a term with at least one shortage.
+
+Opening `#playtest` starts a fresh World v2 campaign in memory. The adapter bypasses the regular campaign save on both read and write. The [study controls](src/ui/studies.js) retain first choices, attempts, hints and up to 200 accepted campaign actions per page load. Additional actions increment an omitted count. Downloads require a click and contain no browser identifier. Reloading clears the notes. Loading an example records its selection. A draft action in a pinned comparison stays outside this history.
+
 ## Trace the 2050 port decision
 
 The [comparison interface](src/ui/studies.js) keeps the original campaign and draft while it sends `explore` requests. [`futures::ports`](src/futures/mod.rs) builds two complete histories with the same seasons and rising outside emissions. In the second history, all three regions hold capacity instead of building ports in 2050. Both histories use the same world engine.
@@ -111,7 +117,7 @@ The [renewal exercise](src/futures/renewal.rs) builds three complete World v2 jo
 
 [Astrok](src/ui/Renewal.astro) displays the outcomes computed by the WASI worker. The weather table comes from a [snapshot](spec/renewal-weather.json) so the browser can show the results offline without replaying 1,600 campaigns. The [DST observer](src/dst/renewal.rs) regenerates it from council decisions, using the same project constraints as the campaign. The [test](tests/renewal.rs) checks every count and recorded refusal.
 
-The browser keeps the original campaign view, draft, year and region while either exercise is open. Returning restores them without writing a save. Optional playtest notes stay in memory until the player downloads a separate JSON file or reloads. The game has no telemetry endpoint.
+The browser keeps the original campaign view, draft, year and region while either exercise is open. Returning restores them without writing a save. Players can download a copy of the in-memory notes as a separate JSON file. The game has no telemetry endpoint.
 
 ## Replay and verification
 

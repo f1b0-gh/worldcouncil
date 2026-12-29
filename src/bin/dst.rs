@@ -40,6 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             dst::world::record_edition(number()?.parse()?, worldcouncil::world::Edition::V2)?
         }
         "balance" => dst::balance::report()?,
+        "depth" => dst::depth::study(number()?.parse()?)?,
         "world" => serde_json::to_value(dst::world::observations()?)?,
         "renewal" => dst::renewal::observations()?,
         "renewal-sweep" => dst::renewal::sweep(number()?.parse()?)?,
@@ -108,7 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {
             return Err(Error::Invalid(
-                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, renewal, renewal-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
+                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, depth COUNT, renewal, renewal-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
             )
             .into());
         }

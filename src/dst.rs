@@ -10,6 +10,7 @@ use crate::{
 use serde_json::{Value, json};
 pub mod balance;
 pub mod basin;
+pub mod depth;
 pub mod futures;
 pub mod renewal;
 pub mod world;
@@ -383,6 +384,7 @@ fn regenerate(trace: &Value) -> Result<Value> {
         Some(futures::CASE) => &[
             "d75015d1a41cd2b01201bdc0995dc557570ffede3a5ee457e0a08563f5b0babd",
             "3ecfe36d460e4f75ff35ab075bd6a87776c80963494f90f3ce87e5c9c862c880",
+            "031ea14ac82de78b9c6e9a71cf698af06dc9c038f1a2828cc9a516b972c397b2",
         ],
         Some(basin::CASE) => &["4b1e53544ae3c0b84391e211a2151b6642ad9876b7fab9279cb6b0cf2fb9a72e"],
         _ => &[],

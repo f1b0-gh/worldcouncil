@@ -122,19 +122,34 @@ fn play_compare_reload_and_finish() {
     let path = std::fs::canonicalize("dist/world/index.html").unwrap();
     b.post("/url", json!({"url":format!("file://{}",path.display())}));
     b.expect("el('status').hidden && !el('predict').hidden && el('period').textContent.startsWith('2025')");
+    b.expect("el('reveal').disabled");
+    b.script("el('guess').selectedIndex=2;el('guess').dispatchEvent(new Event('change'))");
     b.click("reveal");
-    b.expect("!el('challenge').hidden && el('supplyRows').rows.length===12");
+    b.expect("!el('challenge').hidden && el('supplyRows').rows.length===12 && el('pairedTotals').hidden && !el('pairedTotals').textContent && el('councilBrief').hidden");
     b.click("side0");
     b.click("shipmentYear");
     b.expect("el('year').value==='2064'");
     b.script("el('firstGap').value=2089;el('reserve').value=294;el('shipment').value=34");
     b.click("checkAnswer");
-    b.expect("el('feedback').textContent.startsWith('Correct')");
+    b.expect("el('feedback').textContent.startsWith('Correct') && el('pairedTotals').innerText.includes('2089')");
     b.click("tryBasin");
     b.expect(
         "!el('renewalBrief').hidden && el('board').hidden && el('portExpiry').textContent==='2060'",
     );
     b.click("restoreField");
+    b.expect("el('year').value==='2055' && el('basinFindings').hidden && el('pairedTotals').hidden && el('orderChoice').hidden && !el('basinReading').textContent");
+    b.click("nextYear");
+    b.expect(
+        "el('year').value==='2056' && el('parcels').querySelectorAll('.restoring').length===1",
+    );
+    b.click("prevYear");
+    b.script("el('basinYear').value=2060");
+    b.click("checkBasin");
+    b.expect("!el('findGap').hidden && el('year').value==='2060' && el('yearFeedback').textContent && el('dock1').style.display==='none'");
+    b.script("el('termStrip').querySelectorAll('button')[10].click()");
+    b.expect("el('year').value==='2075' && el('parcels').querySelectorAll('.habitat').length===6");
+    b.script("el('basinYear').value=2079");
+    b.click("checkBasin");
     b.expect("el('year').value==='2079' && el('region').value==='1' && el('basinReading').textContent.includes('664 kt short') && el('orderResult').hidden");
     b.click("inspectFood");
     b.expect("document.activeElement===el('pairLedger')");
@@ -150,11 +165,11 @@ fn play_compare_reload_and_finish() {
     b.expect("el('seasonStudy').innerText.includes('305')");
     b.script("el('debrief').open=true;el('reflection').value='Keep the field';window.originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.noteFile=this.download;fetch(this.href).then(r=>r.json()).then(data=>window.notes=data)}");
     b.click("saveNotes");
-    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstExplanation.grain===294 && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
+    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstExplanation.grain===294 && window.notes.firstGapGuess===2060 && window.notes.gapAttempts===2 && !window.notes.revealedYear && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
     b.script("HTMLAnchorElement.prototype.click=window.originalClick");
     b.click("exitStudy");
     b.expect("el('edition').textContent==='World v2' && !el('plan').hidden");
-    b.expect("!localStorage.getItem('worldcouncil.world')");
+    b.expect("!localStorage.getItem('worldcouncil.world') && !el('councilBrief').hidden && el('reviewTerm').disabled && el('delegate1').innerText.includes('5,154')");
     b.click("trade");
     b.expect("el('policyCost').textContent.includes('Selected cost 1') && !el('projects').textContent.includes('Caretaker')");
     b.click("sufficiency");
@@ -168,15 +183,30 @@ fn play_compare_reload_and_finish() {
     b.script("el('year').value=2049;el('region').value=2;window.beforeStudy=localStorage.getItem('worldcouncil.world')");
     b.click("basinLesson");
     b.click("renewPort");
+    b.expect("!el('findGap').hidden && el('year').value==='2055'");
+    b.click("showBasin");
     b.expect("el('food').textContent==='0 kt' && el('side0').ariaPressed==='true'");
     b.click("portFirst");
     b.click("retryBasin");
     b.click("exitStudy");
     b.expect("el('year').value==='2049' && el('region').value==='2' && el('project0').value==='canals' && window.beforeStudy===localStorage.getItem('worldcouncil.world')");
+    b.script("el('campaignNotes').open=true;window.notes=null;HTMLAnchorElement.prototype.click=function(){fetch(this.href).then(r=>r.json()).then(data=>window.notes=data)}");
+    b.click("saveCampaignNotes");
+    b.expect("window.notes?.actions.map(a=>a.action).join(',')==='preview,preview,preview,preview,preview' && window.notes.actions[0].plan.trade && window.notes.revealedYear");
     b.post("/refresh", json!({}));
     b.expect("el('project0')?.value==='canals' && el('predict').hidden");
     b.click("pass");
     b.expect("el('projects').textContent.includes('Caretaker') && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===1");
+    b.expect("el('termTitle').textContent.includes('Adopted') && el('delegate1').innerText.includes('Caretaker')");
+    b.click("previewTerm");
+    b.expect("el('delegate1').innerText.includes('resumes in 2035')");
+    b.click("reviewTerm");
+    b.expect("el('termTitle').textContent.includes('2025')");
+    b.click("undo");
+    b.click("pass");
+    b.script("el('campaignNotes').open=true;window.notes=null;HTMLAnchorElement.prototype.click=function(){fetch(this.href).then(r=>r.json()).then(data=>window.notes=data)}");
+    b.click("saveCampaignNotes");
+    b.expect("window.notes?.actions.map(a=>a.action).join(',')==='adopt,undo,adopt' && window.notes.actions[0].basin.caretaker && window.notes.actions[0].year===2025 && !window.notes.revealedYear && !window.notes.firstProject && window.notes.omittedActions===0 && !localStorage.getItem('worldcouncil.world').includes('actions')");
     b.post("/refresh", json!({}));
     b.expect("el('period').textContent.startsWith('2030') && el('project1').options[1].disabled");
     b.click("pin");
@@ -188,7 +218,7 @@ fn play_compare_reload_and_finish() {
     for _ in 0..15 {
         b.click("pass");
     }
-    b.expect("el('pass').hidden && el('period').textContent.startsWith('2100') && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===15");
+    b.expect("el('pass').hidden && el('previewTerm').hidden && el('termTitle').textContent.includes('2095') && el('period').textContent.startsWith('2100') && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===15");
     b.post(
         "/url",
         json!({"url":format!("file://{}?test=direct#basin",path.display())}),
@@ -196,6 +226,30 @@ fn play_compare_reload_and_finish() {
     b.expect("!el('renewalBrief').hidden && el('predict').hidden && el('edition').textContent==='World v2'");
     b.click("exitStudy");
     b.expect("!location.hash && el('renewalBrief').hidden && el('studyBar').hidden");
+    b.post(
+        "/url",
+        json!({"url":format!("file://{}?test=guest#playtest",path.display())}),
+    );
+    b.expect("!el('pilot').hidden && !el('predict').hidden && el('period').textContent.startsWith('2025')");
+    b.click("skipGuess");
+    b.expect("el('tryBasin').hidden && el('pairedTotals').hidden");
+    b.click("exitStudy");
+    b.click("trade");
+    b.click("trade");
+    b.click("pass");
+    b.expect("el('period').textContent.startsWith('2030') && el('project1').options[1].disabled");
+    b.click("pass");
+    b.expect("el('pilotStep').innerText.includes('3 / 3') && !el('project1').options[1].disabled");
+    b.click("basinLesson");
+    b.click("restoreField");
+    b.click("showBasin");
+    b.click("portFirst");
+    b.expect("el('pilotStep').innerText.includes('weather') && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===15");
+    b.post(
+        "/url",
+        json!({"url":format!("file://{}?test=resume",path.display())}),
+    );
+    b.expect("el('period').textContent.startsWith('2100') && el('pilot').hidden");
     b.script("localStorage.setItem('worldcouncil.world',JSON.stringify({campaign:{pathway:'wrong',plans:[]}}))");
     b.post("/refresh", json!({}));
     b.expect("!el('discard').hidden && el('period').textContent.startsWith('2025') && localStorage.getItem('worldcouncil.world').includes('wrong')");

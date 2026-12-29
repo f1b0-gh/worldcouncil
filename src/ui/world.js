@@ -16,6 +16,32 @@
     expand:["Clear habitat","Add 1,000 km² of fields and release 100,000 tC."]
   };
   let view, link, jump = true;
+  const pilot=location.hash==="#playtest";
+  function promptTrial(v,first) {
+    if(!pilot)return;
+    el("pilot").hidden=false;
+    el("tryBasin").hidden=false;
+    el("autosaveNote").hidden=true;
+    let task;
+    if(v.renewal){
+      task=v.renewal.phase==="review"?
+        "3 / 3 · Would your choice work in different weather? Check the seasons, then open Keep playtest notes to write your answer and download it.":
+        "3 / 3 · Choose freely in 2055. Can you keep the restored field and feed everyone?";
+    } else if(v.comparison?.example || first) {
+      task="1 / 3 · Predict what happens in the Delta. Explain the difference, then return to your campaign.";
+      el("tryBasin").hidden=true;
+    } else if(v.campaign && !v.comparison && !v.trial){
+      task=v.year===2025?
+        "2 / 3 · Preview five years with no projects. Compare open and closed routes. Then adopt the closed plan with no projects.":
+        v.year===2030?
+        "2 / 3 · What changed in Foundry Basin? Find out whether it can build again at the next council.":
+        "3 / 3 · Check whether the Basin can build. Then choose The 2055 Basin decision under Compare futures.";
+    } else task="Your trial is paused. Return to your campaign to continue.";
+    if(task!==el("pilotStep").textContent){
+      text("pilotStep",task);
+      if(!first)requestAnimationFrame(()=>el("pilot").scrollIntoView({block:"start"}));
+    }
+  }
   // Only persist Rust-accepted journals and drafts. Study views are temporary.
   const key = "worldcouncil.world";
   let saved = null, blocked = false, dirty = false, revision = 0;
@@ -29,6 +55,7 @@
   });
   const storage = {
     open(){
+      if(pilot)return {kind:"world"};
       try {
         saved = localStorage.getItem(key);
         if (saved !== null) {
@@ -74,6 +101,12 @@
   const sliders = ["gas","recycle","hydro"];
   const projectInputs = [];
   function setup() {
+    view.termGaps.forEach((_,i)=>{
+      const b=document.createElement("button");
+      const start=2025+i*5;
+      b.onclick=()=>select(start);
+      el("termStrip").append(b);
+    });
     view.names.forEach((name, i) => {
       places[i].querySelector("b").textContent = name;
       el("region").add(new Option(name,i));
@@ -133,6 +166,16 @@
     const a = y.regions[i];
     if (view.comparison) studies.ledger(view.comparison, y.year, i);
     text("yearLabel",y.year);
+    el("prevYear").disabled=y.year===2025;
+    el("nextYear").disabled=y.year===2099;
+    [...el("termStrip").children].forEach((button,k)=>{
+      const start=2025+5*k;
+      const gap=view.termGaps[k];
+      button.classList.toggle("gap",gap);
+      button.title=start+"–"+(start+4)+(gap?" · Includes shortages":" · Needs met");
+      button.setAttribute("aria-label",button.title);
+      button.setAttribute("aria-pressed",String(y.year>=start && y.year<start+5));
+    });
     text("phase",y.year < view.year ? "Adopted" : y.year < view.year + 5 ? "Draft" : "Projection");
     text("population",n(y.population/1e6)+" M");
     text("emitted",n(y.emissions/1000)+" ktC");
@@ -148,6 +191,7 @@
       note.textContent = r.foodGap ? n(r.foodGap)+" kt short" : r.powerGap ? n(r.powerGap)+" GWh short" : "Needs met";
     });
     drawRoutes(y);
+    councilPanel.inspectLand(y,i);
     text("regionTitle",view.names[i]+" · "+y.year);
     el("ledger").replaceChildren();
     for (const [key,value] of [
@@ -180,16 +224,21 @@
       n(y.outside)+" MtC from the rest of the world. The next year inherits "+n(y.carry)+" tC in the regional account.");
   }
   const sync = id => text(id+"Value",el(id).value+(id==="gas"?"":"%"));
-  function render(result, returning = false) {
+  function render(result, returning = false, action) {
+    promptTrial(result,!view);
     if (studies.display(result)) return;
     const first = !view;
     view = result;
     if (first) setup();
+    councilPanel.display(view,action);
     const {campaign,draft,done,year,council,summary} = view;
     const modern = view.edition==="world-v2";
     text("edition",modern?"World v2":"World v1");
-    if (first && saved===null && !blocked && !location.hash) studies.predict(true);
-    if (!first && !returning && !studies.original() && !view.comparison && !view.trial) storage.persist(view);
+    if (first && saved===null && !blocked && (!location.hash || pilot)) studies.predict(true);
+    if (!first && !returning && !studies.original() && !view.comparison && !view.trial) {
+      if (action) studies.record(action,view);
+      if(!pilot)storage.persist(view);
+    }
     if (first && saved!==null && !blocked) text("saving","Restored from this browser");
     el("assetPanel").hidden=el("policyCost").hidden=!modern;
     text("costRule",modern?"Projects cost 1 capacity, restoration 1.5 and renewals 0.5. Below 40 support, capacity is capped at 1 and grows by at most 0.12 a year.":"World v1 · Each project costs 1 capacity. Industry replenishes it over time.");
@@ -269,6 +318,7 @@
     inspect();
     if (first && location.hash==="#basin" && !blocked) el("basinLesson").click();
   }
+  const councilPanel=setupCouncil({el,text,n,label,current:()=>view});
   const run = connect("world",render,storage);
   function draft() {
     return {projects:projectInputs.map(input=>input.value),trade:el("trade").checked,sufficiency:el("sufficiency").checked,
@@ -279,6 +329,7 @@
     jump=action?.type!=="preview";
     run({campaign,action});
   };
+  if(pilot)el("cancelPredict").addEventListener("click",()=>promptTrial(view,false));
   el("controls").onchange = () => submit({type:"preview",plan:draft()});
   for (const id of sliders) el(id).oninput = () => sync(id);
   el("outside").onchange = () => submit({type:"preview",plan:draft()},{...view.campaign,pathway:el("outside").value});
@@ -288,6 +339,8 @@
   el("year").oninput=inspect;
   const select = year => {el("year").value=year;inspect();};
   const studies = setupStudies({el,text,n,run,render,select,current:()=>view});
+  el("prevYear").onclick=()=>select(el("year").valueAsNumber-1);
+  el("nextYear").onclick=()=>select(el("year").valueAsNumber+1);
   el("dry").onclick=()=>select(2098);
   el("end").onclick=()=>select(2099);
   el("now").onclick=()=>select(view.done?2099:view.year);

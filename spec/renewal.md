@@ -7,7 +7,7 @@ title: Can the Basin restore a field and still feed everyone?
 
 ## world.renewal_v2
 
-Start from [World v2](mandate.md), rising outside emissions and the complete 15-term Shared essentials schedule. All differences concern Foundry Basin. Keep the operating policies, seasons and other regions' projects fixed. The opening shows the last port renewal window and two affordable choices. Reveal outcomes only after the player chooses.
+Start from [World v2](mandate.md), rising outside emissions and the complete 15-term Shared essentials schedule. All differences concern Foundry Basin. Keep the operating policies, seasons and other regions' projects fixed. The opening shows the last port renewal window and two affordable choices. Start the comparison in 2055. Show the ledger for the inspected year. Withhold the first shortage date and its explanation until the player finds it or asks for the answer.
 
 | Schedule | 2055 | 2075 | 2080 |
 | --- | --- | --- | --- |

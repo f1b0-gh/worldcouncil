@@ -2,9 +2,10 @@
 // replays experiments. Study controls never submit a journal replacement.
 function setupStudies({el,text,n,run,render,select,current}) {
   let saved, district, advice, returnYear, returnRegion, opener;
-  let hints = new Set(), attempts = 0;
+  const hints = new Set();
+  let attempts = 0, checked = false, found = false;
   let basinPhase, choice, order;
-  const notes={version:1,portPrediction:null,firstExplanation:null,firstProject:null,firstOrder:null,
+  const notes={version:2,playtest:location.hash==="#playtest",actions:[],omittedActions:0,firstGapGuess:null,gapAttempts:0,revealedYear:false,portPrediction:null,firstExplanation:null,firstProject:null,firstOrder:null,
     firstOrderUsedHint:false,basinAttempts:0};
   let usedHint=false;
   const hide = (ids,hidden) => ids.split(" ").forEach(id=>el(id).hidden=hidden);
@@ -28,7 +29,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
       returnRegion=el("region").value;
     }
     predict(false);
-    hide("paths open switchCampaign exampleNote",exploring);
+    hide("paths open switchCampaign exampleNote campaignNotes",exploring);
     hide("studyBar",!exploring);
     hide("pairLedger chooseSide",!comparison);
     hide("challenge",!comparison?.example);
@@ -54,7 +55,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
       text("basinCapacity",n(renewal.capacity/1000));
       text("renewPrice",n(renewal.renewCost/1000)+" capacity");
       text("restorePrice",n(renewal.restoreCost/1000)+" capacity");
-      el("studyBar").scrollIntoView({block:"start"});
+      el(notes.playtest?"pilot":"studyBar").scrollIntoView({block:"start"});
       return true;
     }
     if (river) {
@@ -92,9 +93,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
         };
       });
       if(c.example){
-        text("prediction",el("guess").value==="skip"?"":"You predicted “"+el("guess").value+"”.");
+        text("prediction",!el("guess").value?"":"You predicted “"+el("guess").value+"”.");
         if(c.check) {
-          attempts++;
+          attempts++;checked=true;
           const feedback=[["year","first shortage"],["grain","stored grain"],["freight","imports"]].filter(([key])=>!c.check[key]).map(([,name])=>name);
           text("feedback",feedback.length?"Check "+feedback.join(", ")+".":"Correct. The stored grain accounts for most of the difference.");
           logHelp();
@@ -110,18 +111,25 @@ function setupStudies({el,text,n,run,render,select,current}) {
     el("year").value=returnYear;
     el("region").value=returnRegion;
     render(original,true);
-    el(opener==="reveal"?"ports":opener || "basinLesson")?.focus();
+    el(["reveal","skipGuess"].includes(opener)?"ports":opener || "basinLesson")?.focus();
   };
   el("pin").onclick=()=>request({type:"pin",position:position()},"side1");
   function predict(active) {
     el("predict").hidden=!active;
     document.querySelectorAll(".place").forEach(button=>button.inert=active);
   }
-  el("ports").onclick=()=>{predict(true);el("guess").focus();};
+  el("ports").onclick=()=>{
+    el("guess").value="";el("reveal").disabled=true;
+    predict(true);el("guess").focus();
+  };
   el("cancelPredict").onclick=()=>{predict(false);el("ports").focus();};
-  el("reveal").onclick=()=>{
+  el("guess").onchange=()=>{el("reveal").disabled=!el("guess").value;};
+  el("reveal").onclick=()=>startPorts(el("guess").value);
+  el("skipGuess").onclick=()=>{el("guess").value="";startPorts("skip");};
+  function startPorts(prediction){
+    checked=false;
     el("quiz").reset();el("hint").open=false;text("feedback","");logHelp();
-    notes.portPrediction??=el("guess").value;
+    notes.portPrediction??=prediction;
     request({type:"ports",side:1},"side1");
   };
   function logHelp(){
@@ -161,7 +169,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
     text("pairTitle",current().names[i]+" · "+year);
     years.forEach((y,k)=>text("col"+k,c.titles[k]+" · "+y.phase));
     const dates=c.summaries.map((s,k)=>c.titles[k]+" · first gap "+(s.firstGap??"none"));
-    text("pairedTotals",dates.join("  /  ")+"  /  First change in food shipments · "+(c.firstShipment??"none"));
+    const hiddenDates=(c.example && !checked) || (current().renewal && !found);
+    el("pairedTotals").hidden=hiddenDates;
+    text("pairedTotals",hiddenDates?"":dates.join("  /  ")+"  /  First change in food shipments · "+(c.firstShipment??"none"));
     table("supplyRows",[
       ["Harvest","harvest"],["Opening grain","stored"],["Spoilage","spoiled"],["Usable grain","usable"],
       ["Harvest eaten locally","local"],["Grain eaten locally","reserveUsed"],["Imports","imports"],["Exports","exports"],
@@ -182,7 +192,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
     request({type:"renewal",phase,side},target);
   }
   el("tryBasin").onclick=el("basinLesson").onclick=el("retryBasin").onclick=()=>{
-    usedHint=false;
+    usedHint=found=false;
+    el("findGap").reset();
+    text("yearFeedback","");
     for(const id of ["seasonStudy","debrief","basinHint"]) el(id).open=false;
     basin("brief");
   };
@@ -190,6 +202,28 @@ function setupStudies({el,text,n,run,render,select,current}) {
     choice=i;
     notes.firstProject??=id;
     basin("decision",i);
+  };
+  function revealYear() {
+    found=true;
+    const c=current().comparison;
+    basinResults(current().renewal,c);
+    el("region").value=1;
+    select(c.summaries[1].firstGap);
+    el("renewalPanel").focus({preventScroll:true});
+  }
+  el("showBasin").onclick=()=>{
+    notes.revealedYear=usedHint=true;
+    revealYear();
+  };
+  el("findGap").onsubmit=e=>{
+    e.preventDefault();
+    const guess=el("basinYear").valueAsNumber;
+    notes.gapAttempts++;
+    notes.firstGapGuess??=guess;
+    if(guess===current().comparison.summaries[1].firstGap) return revealYear();
+    text("yearFeedback","Check the Restore field column for the first positive shortfall. Look for stripes on the timeline.");
+    el("region").value=1;
+    select(guess);
   };
   el("basinHint").ontoggle=()=>{if(el("basinHint").open) usedHint=true;};
   for (const [i,id] of ["windFirst","portFirst"].entries()) el(id).onclick=()=>{
@@ -212,21 +246,29 @@ function setupStudies({el,text,n,run,render,select,current}) {
     const gapSide=review?0:1;
     const gapYear=c.summaries[gapSide].firstGap;
     if(basinPhase!==r.phase){
-      el("year").value=gapYear;
+      el("year").value=found?gapYear:2055;
       el("region").value=1;
-      el("studyBar").scrollIntoView({block:"start"});
+      el(notes.playtest?"pilot":"studyBar").scrollIntoView({block:"start"});
     }
     basinPhase=r.phase;
-    hide("orderChoice",review);
+    hide("findGap",found);
+    hide("inspectGap basinFindings",!found);
+    hide("orderChoice",review || !found);
     hide("orderResult",!review);
     text("studyName","World v2 · Foundry Basin · Rising emissions");
     text("studyNote",review?
       "Both councils restored a field in 2055. Only the order of the port and wind projects changes.":
       "Only the 2055 Basin project changes. All fifteen council decisions are replayed with the same seasons.");
     text("basinStage",review?"3 of 3 · Handover":"2 of 3 · A second chance");
-    text("basinHeading",review?"Which order works?":"What did the field cost?");
+    text("basinHeading",review?"Which order works?":found?"What did the field cost?":"Trace the shortage");
     text("basinVote",review?(order?"You put the port first.":"You put wind first."):
       (choice?"You restored the field.":"You renewed the port."));
+    text("inspectService",review?"First service · 2076":"Port status · 2060");
+    if (!found) {
+      text("basinReading","");
+      el("basinRows").replaceChildren();
+      return;
+    }
     text("basinLeft",c.titles[0]);
     text("basinRight",c.titles[1]);
     table("basinRows",[
@@ -242,9 +284,15 @@ function setupStudies({el,text,n,run,render,select,current}) {
       " kt and received "+n(y.incoming[0])+" from the Delta and "+n(y.incoming[2])+" from the Highlands. It needed "+n(y.need)+" kt.");
     text("inspectGap","Basin in "+gapYear);
     el("inspectGap").onclick=()=>{el("region").value=1;select(gapYear);};
-    text("inspectService",review?"First service · 2076":"Port status · 2060");
   }
-  el("saveNotes").onclick=()=>{
+  function record(action,v) {
+    if(notes.actions.length>=200) {notes.omittedActions++;return;}
+    const adopted=action==="adopt";
+    const term=adopted?v.briefing?.adopted:v.briefing?.draft;
+    notes.actions.push({action,year:adopted?v.year-5:v.year,edition:v.edition,pathway:v.campaign.pathway,
+      plan:adopted?v.campaign.plans.at(-1):v.draft,basin:term?.regions[1]});
+  }
+  el("saveNotes").onclick=el("saveCampaignNotes").onclick=()=>{
     const report={...notes,portAttempts:attempts,portHints:[...hints],reflection:el("reflection").value};
     const link=document.createElement("a");
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
@@ -317,5 +365,5 @@ function setupStudies({el,text,n,run,render,select,current}) {
       el("advisers").append(article);
     }
   }
-  return {original:()=>saved,display,ledger,edit,predict};
+  return {original:()=>saved,display,ledger,edit,predict,record};
 }

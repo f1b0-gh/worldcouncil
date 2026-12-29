@@ -11,7 +11,7 @@ function connect(game, render, experiment) {
   const status = byId("status");
   const root = document.querySelector("main");
   const report = text => {status.textContent = text || storageWarning;status.hidden = !status.textContent;};
-  let saved = null, busy = false, focus, ready = false;
+  let saved = null, busy = false, focus, ready = false, action;
   function opening() {
     if (game === "world") return experiment.open();
     if (game === "ecodyco") return {kind:game,experiment:experiment()};
@@ -24,6 +24,7 @@ function connect(game, render, experiment) {
   }
   function send(request, target, wasm) {
     if (busy) return;
+    action=ready && request.kind==="world" ? request.action?.type : null;
     busy = true;
     root.inert = true;
     document.querySelector("header").inert = true;
@@ -75,7 +76,7 @@ function connect(game, render, experiment) {
     if (data.error) { failed(data.error); return; }
     ready=true;
     report("");
-    render(data.view);
+    render(data.view,false,action);
     if (focus) document.querySelector(focus)?.focus({preventScroll:true});
   };
   worker.onerror = () => failed("The local simulation could not start. Reload the page to retry.");

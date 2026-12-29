@@ -5,7 +5,9 @@ title: How to govern three regions
 
 ## Start with the port decision
 
-Predict whether the Delta will have enough grain in 2098. Compare the two histories and check your explanation. **Return to my campaign** takes you to the council. The exercise and strategy atlas use the original World v1 rules. A new campaign uses World v2.
+Choose a prediction about the Delta’s food supply in 2098, or select **Compare without guessing**. Compare the two histories and check your explanation. **Return to my campaign** takes you to the council. The exercise and strategy atlas use the original World v1 rules. A new campaign uses World v2.
+
+If you opened a first playtest, follow the prompts above the map. This trial runs in memory. It starts with a fresh campaign and leaves your regular save untouched. Reloading ends the current trial.
 
 ## Your first council
 
@@ -14,6 +16,10 @@ The River Delta grows food, Foundry Basin has the most people and the Highlands 
 Start in 2025. The Basin is short of food. Turn on **Share surplus food and power** and follow the route across the map. The exporting region can send only its surplus. Select a region to read its accounts. Gold routes carry food and white routes carry power.
 
 Each decision covers five years. You can fund one project per region. Choose **Hold capacity** to defer construction. Changes are drafts until you adopt them. Undo reopens the last decision. Downloads include the outside pathway and adopted plans. Load the file here to resume. A new campaign unlocks the outside pathway selector. The browser saves your campaign and draft locally when possible. A download contains only adopted decisions. Loading an older file keeps World v1 rules until you choose **New campaign**.
+
+## Hear from the regions
+
+In World v2 the Delta growers, Basin households and Highland stewards report five years at a time. **Draft** shows the consequences of the choices on your screen. **Last term** shows what happened under the plan you adopted. Compare each region’s shortfalls and shipments with support, available capacity, upcoming renewals and the right to build at the next council. The reports stay on those terms while you move around the timeline.
 
 ## Keep the council working
 
@@ -25,7 +31,7 @@ Check **Works and renewal dates**. Projects normally cost one unit. Renew fixed 
 
 ## What to inspect
 
-The timeline shows past decisions, the current draft and a projection with the same operating policy and no further construction. Jump to the 2098 drought to inspect what the final council could inherit. Compare the bills for household power and food with actual deliveries. A year with enough food across all regions can still have local shortages when a route is too small.
+The timeline shows past decisions, the current draft and a projection with the same operating policy and no further construction. Each block covers five years. Stripes mean at least one region ran short of food or power in that term. Select a block and use **+1** or **−1** to find the year. The map shows ports in service and wind sites at harvest. The land strip in the regional accounts shows how fields, habitat and recovery areas change. Each block represents 1,000 km². Compare the bills for household power and food with actual deliveries. A year with enough food across all regions can still have local shortages when a route is too small.
 
 The regional population indicator sums the three regions. The temperature anomaly and atmospheric CO₂ concentration apply worldwide. Habitat is an index of mature area and ecological condition. It affects fisheries. Smaller habitats and heavier timber extraction slow recovery. Regional emissions measure your choices directly. The outside pathway drives most of the temperature change.
 
@@ -53,11 +59,11 @@ Choose **Pin my plan** to freeze your own decisions and draft. Change a project 
 
 Choose **Next exercise** after the port lesson or **The 2055 Basin decision** from your campaign. Foundry Basin has room for one project. Its port expires in 2060. Would you renew it or restore a field for wildlife? Choose before inspecting the two histories. Both use rising outside emissions and the same seasons.
 
-Use **Food ledger** to compare the same harvest in both columns. Check the grain available after spoilage, then compare actual shipments with each route's limit. Which region could have sent more food?
+Select **Restore field** and investigate the timeline. Use **Food ledger** to compare the same harvest in both columns. Enter the first year the Basin lacks food or choose **Reveal the year** for help. Check the grain available after spoilage, then compare actual shipments with each route's limit. Which region could have sent more food?
 
 For the second decision, keep the restored field. Put the port and wind projects in the order you want in 2075 and 2080. Construction follows the harvest. Look at 2076 to see the first year of service. Try the other order and compare food, power, habitat and carbon. Open **Compare 400 weather histories** to see how often each schedule works. A refusal means the council could no longer approve a scheduled project.
 
-**Return to my campaign** restores your draft, year and region. To record a playtest, open **Keep playtest notes** before leaving. The optional JSON download includes your first choices, attempts, hints and reflection. It is separate from your campaign save. Reloading clears the notes. The game sends nothing to a server.
+**Return to my campaign** restores your draft, year and region. Open **Keep playtest notes** after the last comparison or in your campaign to download your first choices, attempts, hints and reflection. The notes also include up to 200 accepted campaign previews, adoptions, example selections and undos, with the Basin’s five-year account. The file reports any actions beyond that limit as a count. It is separate from your campaign save. Reloading clears the notes. The game sends nothing to a server.
 
 ## Operate a river district
 

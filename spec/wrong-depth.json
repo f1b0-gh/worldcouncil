@@ -1,0 +1,16 @@
+[
+  {
+    "beforeService": 92,
+    "best": 400,
+    "both": 76,
+    "changes": 120,
+    "neither": 92,
+    "oracle": 399,
+    "portOnly": 232,
+    "probeSeeds": 32,
+    "rules": 9,
+    "seeds": 400,
+    "viableTransition": 400,
+    "windOnly": 0
+  }
+]

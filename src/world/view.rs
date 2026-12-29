@@ -107,6 +107,39 @@ pub fn view(campaign: Campaign, action: Option<Action>) -> Result<Value> {
     display(&resolve(campaign, action)?)
 }
 
+/// Both an adopted report and its preview use exactly the same five harvests.
+/// The successor supplies actual construction rights after the fifth harvest.
+fn term(rows: &[Year], end: usize, successor: &super::World) -> Result<Value> {
+    let years = end
+        .checked_sub(5)
+        .and_then(|i| rows.get(i..end))
+        .ok_or(Error::Balance("briefing length"))?;
+    let regions = [0,1,2].map(|i| {
+        let mut food = 0;
+        let mut power = 0;
+        let mut severe = 0;
+        let mut imports = 0;
+        let mut exports = 0;
+        for y in years {
+            let r = y.regions[i];
+            food += r.food_gap;
+            power += r.power_gap;
+            severe += u32::from(r.food_gap*10 >= r.food_need);
+            let (incoming,outgoing) = super::flows(&y.transfer.food,i);
+            imports += incoming;
+            exports += outgoing;
+        }
+        let r = years[4].regions[i];
+        let next = successor.regions()[i];
+        let prior = end.checked_sub(6).map(|k|rows[k].regions[i].support);
+        json!({"food":food,"power":power,"imports":imports,"exports":exports,"severe":severe,
+            "support":r.support,"priorSupport":prior,"capacity":next.capacity(),"caretaker":next.caretaker(),
+            "due":next.expiries(successor.year()).into_iter()
+                .filter_map(|(p,year)|(year == successor.year()+5).then_some(p)).collect::<Vec<_>>()})
+    });
+    Ok(json!({"year":years[0].weather.year,"regions":regions}))
+}
+
 pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
     let Forecast {
         campaign,
@@ -134,6 +167,14 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
             })
         })
         .collect::<Vec<_>>();
+    let pivot = campaign.plans.len() * 5;
+    let briefing = if active {
+        let adopted = (pivot > 0).then(|| term(rows, pivot, state)).transpose()?;
+        let draft = (!done).then(|| term(rows, pivot + 5, next)).transpose()?;
+        json!({"adopted":adopted,"draft":draft})
+    } else {
+        Value::Null
+    };
     let summary = Summary::from_rows(rows);
     let offset = if done { 70 } else { campaign.plans.len() * 5 };
     let council = Summary::from_rows(
@@ -142,7 +183,8 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
     );
     Ok(
         json!({"view":{"edition":if active{"world-v2"}else{"world-v1"},"year":year,"done":done,
-            "mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
+            "termGaps":rows.as_chunks::<5>().0.iter().map(|term|Summary::from_rows(term).first_gap.is_some()).collect::<Vec<_>>(),
+            "briefing":briefing,"mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
             "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
             "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
         }}),
