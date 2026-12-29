@@ -1,0 +1,73 @@
+{
+  "candidate": {
+    "fixed": {
+      "carbonTc": 62052900,
+      "foodGap": 0,
+      "habitat": 267,
+      "powerGap": 0,
+      "support": [
+        50,
+        50,
+        50
+      ]
+    },
+    "skip": {
+      "carbonTcSum": 126471219100,
+      "clear": 2000,
+      "firstGap": null,
+      "firstHold": {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 50047,
+        "year": 2095
+      },
+      "gaps": 0,
+      "minHabitat": 267,
+      "minSupportSum": 100000
+    },
+    "strict": {
+      "clear": 1964,
+      "gaps": 0,
+      "refused": 36
+    }
+  },
+  "maintenance": {
+    "fixed": {
+      "carbonTc": 66972600,
+      "foodGap": 0,
+      "habitat": 142,
+      "powerGap": 0,
+      "support": [
+        40,
+        40,
+        40
+      ]
+    },
+    "skip": {
+      "carbonTcSum": 136518598900,
+      "clear": 1986,
+      "firstGap": {
+        "seed": 50066,
+        "year": 2099
+      },
+      "firstHold": {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 50081,
+        "year": 2095
+      },
+      "gaps": 14,
+      "minHabitat": 142,
+      "minSupportSum": 79977
+    },
+    "strict": {
+      "clear": 1977,
+      "gaps": 14,
+      "refused": 9
+    }
+  },
+  "seeds": 2000,
+  "validationStart": 50000
+}

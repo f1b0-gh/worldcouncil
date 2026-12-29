@@ -14,7 +14,7 @@ cargo run --locked --release --bin dst -- balance
 
 The [observed case](mandate-case.json) is generated through the same transitions used by the game. The [predicate](mandate.json) specifies policy costs, a loss of authority, recovery, renewal and initial warming. With access to the private Atka CLI, run `atka evaluate spec/mandate.json mandate spec/mandate-case.json`.
 
-[Comparisons, the river district and the atlas](futures.md) describe the original experiments. The port decision and atlas retain World v1. The river district and pinned comparisons use the current campaign’s edition.
+[Comparisons, the river district and the atlas](futures.md) describe the original experiments. The archived three-port comparison and atlas retain World v1. The [opening exercise](port-term.md) uses World v2. The river district and pinned comparisons use the current campaign’s edition.
 
 [World v1](world.md) defines the common climate, regional supplies, policy order and bilateral transfers. The following commands check the rising-emissions Shared essentials campaign with the Atka CLI described below.
 
@@ -38,7 +38,9 @@ Require 75 accepted rows, one accepted 2098 fixture and one violation at row zer
 
 Run `cargo test --locked` from the project root to compare the Rust simulation with the published examples. The game and Rust tests run independently of Atka.
 
-Evaluating the JSON predicates directly requires access to the separate Atka CLI. These examples use `atka-obligations/2` and `evaluate`, checked with revision `35865bddf8310caec67b32b89f7685ccdc878db3`. If you have Atka checked out alongside worldcouncil, run these commands from the worldcouncil root.
+Run `cargo test --locked --test predicates` to evaluate all twelve published JSON predicates and eight negative controls with Rust. This check supports the scalar expressions used here. It reads the saved depth observations, which the council tests regenerate separately. It checks the other predicates against fresh Rust observations.
+
+Running the Atka compiler or its own evaluator requires access to the separate private Atka project. These examples use `atka-obligations/2` and `evaluate`, checked with revision `35865bddf8310caec67b32b89f7685ccdc878db3`. If you have Atka checked out alongside worldcouncil, run these commands from the worldcouncil root.
 
 ```sh
 (cd ../atka && cargo build --locked -p atka --bin atka)
@@ -70,6 +72,14 @@ atka evaluate spec/ecodyco.json annual target/basin.json
 Check for three handover rows, three recovery rows and 75 annual basin rows, all with zero violations. A valid Atka invocation can return exit status zero even when a row violates a predicate. Use the negative controls in the individual specifications to exercise this distinction.
 
 ## Which choices matter?
+
+The [schedule search](search.md) separates deterministic training from validation on 2,000 different weather seeds. The [port renewal check](port-term.md) compares building, renewing and letting a port expire under World v2. Run `cargo test --locked --test review` for both. With Atka installed, the first evaluation below accepts one row and the second rejects row zero.
+
+```sh
+cargo run --locked --release --bin dst -- port-term > target/term.json
+atka evaluate spec/port-term.json term target/term.json
+atka evaluate spec/port-term.json term spec/wrong-port-term.json
+```
 
 The [strategy comparison](depth.md) checks nine rules, the cost of giving up a project, and the difference between a policy and a decision made with hindsight. Run `cargo test --locked --test council` for the public checks. With Atka, evaluate `atka evaluate spec/depth.json depth spec/depth-case.json`. Replace the final file with `spec/wrong-depth.json` to see one violation.
 

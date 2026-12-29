@@ -122,16 +122,23 @@ fn play_compare_reload_and_finish() {
     let path = std::fs::canonicalize("dist/world/index.html").unwrap();
     b.post("/url", json!({"url":format!("file://{}",path.display())}));
     b.expect("el('status').hidden && !el('predict').hidden && el('period').textContent.startsWith('2025')");
-    b.expect("el('reveal').disabled");
-    b.script("el('guess').selectedIndex=2;el('guess').dispatchEvent(new Event('change'))");
+    b.post("/goog/cdp/execute",json!({"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":390,"height":845,"deviceScaleFactor":1,"mobile":true}}));
+    b.expect("document.documentElement.scrollWidth<=390");
     b.click("reveal");
+    b.expect("!el('portVote').hidden && el('renewOffer').innerText.includes('2080') && el('heldEffect').hidden && el('board').hidden");
+    b.click("expireFreight");
+    b.expect("el('year').value==='2075' && el('region').value==='1' && el('edition').innerText==='World v2'");
     b.expect("!el('challenge').hidden && el('supplyRows').rows.length===12 && el('pairedTotals').hidden && !el('pairedTotals').textContent && el('councilBrief').hidden");
+    b.expect("document.documentElement.scrollWidth<=390 && el('challenge').getBoundingClientRect().top < document.querySelector('.map').getBoundingClientRect().top");
+    b.click("droughtYear");
+    b.expect("el('dock1').style.display==='none' && el('year').value==='2080'");
     b.click("side0");
+    b.expect("el('dock1').style.display!=='none' && el('year').value==='2080'");
     b.click("shipmentYear");
-    b.expect("el('year').value==='2064'");
-    b.script("el('firstGap').value=2089;el('reserve').value=294;el('shipment').value=34");
+    b.expect("el('year').value==='2081'");
+    b.script("el('firstGap').value=2086;el('highlands').value=1015;el('delta').value=797");
     b.click("checkAnswer");
-    b.expect("el('feedback').textContent.startsWith('Correct') && el('pairedTotals').innerText.includes('2089')");
+    b.expect("el('feedback').textContent.startsWith('Correct') && el('pairedTotals').innerText.includes('2086')");
     b.click("tryBasin");
     b.expect(
         "!el('renewalBrief').hidden && el('board').hidden && el('portExpiry').textContent==='2060'",
@@ -165,10 +172,15 @@ fn play_compare_reload_and_finish() {
     b.expect("el('seasonStudy').innerText.includes('305')");
     b.script("el('debrief').open=true;el('reflection').value='Keep the field';window.originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.noteFile=this.download;fetch(this.href).then(r=>r.json()).then(data=>window.notes=data)}");
     b.click("saveNotes");
-    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstExplanation.grain===294 && window.notes.firstGapGuess===2060 && window.notes.gapAttempts===2 && !window.notes.revealedYear && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
+    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstExplanation.highlands===1015 && window.notes.portVote==='build' && window.notes.portRenewal==='expire' && window.notes.firstGapGuess===2060 && window.notes.gapAttempts===2 && !window.notes.revealedYear && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
     b.script("HTMLAnchorElement.prototype.click=window.originalClick");
     b.click("exitStudy");
     b.expect("el('edition').textContent==='World v2' && !el('plan').hidden");
+    b.expect("document.documentElement.scrollWidth<=390 && el('plan').getBoundingClientRect().top < document.querySelector('.map').getBoundingClientRect().top");
+    b.post(
+        "/goog/cdp/execute",
+        json!({"cmd":"Emulation.clearDeviceMetricsOverride","params":{}}),
+    );
     b.expect("!localStorage.getItem('worldcouncil.world') && !el('councilBrief').hidden && el('reviewTerm').disabled && el('delegate1').innerText.includes('5,154')");
     b.click("trade");
     b.expect("el('policyCost').textContent.includes('Selected cost 1') && !el('projects').textContent.includes('Caretaker')");
@@ -181,6 +193,7 @@ fn play_compare_reload_and_finish() {
         "JSON.parse(localStorage.getItem('worldcouncil.world'))?.draft.projects[0]==='canals'",
     );
     b.script("el('year').value=2049;el('region').value=2;window.beforeStudy=localStorage.getItem('worldcouncil.world')");
+    b.click("exploreToggle");
     b.click("basinLesson");
     b.click("renewPort");
     b.expect("!el('findGap').hidden && el('year').value==='2055'");
@@ -215,9 +228,20 @@ fn play_compare_reload_and_finish() {
     b.expect("el('period').textContent.startsWith('2030')");
     b.click("undo");
     b.expect("el('period').textContent.startsWith('2025') && el('project0').value==='canals'");
-    for _ in 0..15 {
+    for _ in 0..14 {
         b.click("pass");
     }
+    b.expect("!el('inheritance').hidden && el('legacyStatus').textContent.includes('Draft')");
+    b.click("pass");
+    b.expect(
+        "el('legacyStatus').textContent.includes('Final') && el('legacyGrid').children.length===3",
+    );
+    b.click("showLegacy");
+    b.expect("document.activeElement===el('inheritance')");
+    let file = serde_json::to_string(include_str!("../examples/early-restoration.json")).unwrap();
+    b.script(&format!("const transfer=new DataTransfer();transfer.items.add(new File([{file}],'trial.json'));el('file').files=transfer.files;const confirmSave=window.confirm;window.confirm=()=>true;el('file').dispatchEvent(new Event('change'));window.restoreConfirmation=confirmSave"));
+    b.expect("el('legacyGrid').innerText.includes('Support 50/100') && el('legacyGrid').innerText.includes('5 years old · due 2125') && el('legacyGrid').innerText.includes('8,000 km²')");
+    b.script("window.confirm=window.restoreConfirmation");
     b.expect("el('pass').hidden && el('previewTerm').hidden && el('termTitle').textContent.includes('2095') && el('period').textContent.startsWith('2100') && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===15");
     b.post(
         "/url",
@@ -232,6 +256,8 @@ fn play_compare_reload_and_finish() {
     );
     b.expect("!el('pilot').hidden && !el('predict').hidden && el('period').textContent.startsWith('2025')");
     b.click("skipGuess");
+    b.expect("!el('heldEffect').hidden && el('heldEffect').innerText.includes('2079')");
+    b.click("renewFreight");
     b.expect("el('tryBasin').hidden && el('pairedTotals').hidden");
     b.click("exitStudy");
     b.click("trade");
@@ -240,6 +266,7 @@ fn play_compare_reload_and_finish() {
     b.expect("el('period').textContent.startsWith('2030') && el('project1').options[1].disabled");
     b.click("pass");
     b.expect("el('pilotStep').innerText.includes('3 / 3') && !el('project1').options[1].disabled");
+    b.click("exploreToggle");
     b.click("basinLesson");
     b.click("restoreField");
     b.click("showBasin");

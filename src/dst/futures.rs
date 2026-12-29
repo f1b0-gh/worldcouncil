@@ -364,3 +364,32 @@ pub fn inventory(input: &[Addition]) -> Result<Value> {
         "accounted":step.climate.cumulative_mtc()*1_000_000+carry,"carry":carry}]),
     )
 }
+
+/// Check three full journals and reconstruct the freight balance independently.
+pub fn port_term() -> Result<Value> {
+    let [a, b, c] = futures::harbor::schedules()?;
+    let mut histories = Vec::new();
+    for plan in [&a, &b, &c] {
+        let (_, rows) = world::replay(plan)?;
+        routes(plan, &rows)?;
+        histories.push(rows);
+    }
+    let [renew, lapse, skip] = [&histories[0], &histories[1], &histories[2]];
+    let mut expected = a.clone();
+    expected.plans[10].projects[1] = Project::Hold;
+    let only_renewal = expected == b;
+    expected.plans[5].projects[1] = Project::Hold;
+    let from = |years: &[Year], i: usize| years[61].transfer.food[i][1];
+    let r = lapse[61].regions[1];
+    Ok(
+        json!([{"year":lapse[61].weather.year,"onlyRenewal":only_renewal,"onlyBuild":expected==c,
+            "sameOpening":renew[..50]==lapse[..50] && lapse[..25]==skip[..25],
+            "buildFirst":lapse[26].regions[1].port && !lapse[25].regions[1].port,
+            "expires":lapse[54].regions[1].port && !lapse[55].regions[1].port && renew[55].regions[1].port,
+            "skipFirst":Summary::from_rows(skip).first_gap,"lapseFirst":Summary::from_rows(lapse).first_gap,
+            "renewClear":Summary::from_rows(renew).first_gap.is_none(),
+            "need":r.food_need,"harvest":r.harvest,"gap":r.food_gap,
+            "added":from(renew,2).checked_sub(from(lapse,2)),"displaced":from(lapse,0).checked_sub(from(renew,0))
+        }]),
+    )
+}

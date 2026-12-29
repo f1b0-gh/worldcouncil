@@ -5,7 +5,7 @@ title: How to govern three regions
 
 ## Start with the port decision
 
-Choose a prediction about the Delta’s food supply in 2098, or select **Compare without guessing**. Compare the two histories and check your explanation. **Return to my campaign** takes you to the council. The exercise and strategy atlas use the original World v1 rules. A new campaign uses World v2.
+In 2050 you can build a port in Foundry Basin or save the capacity. Compare how much grain arrived by 2075. Now take the chair of the council that built the port. Would you spend a project slot to renew it? Both exercises and your new campaign use World v2. **Return to my campaign** brings you back to your own draft.
 
 If you opened a first playtest, follow the prompts above the map. This trial runs in memory. It starts with a fresh campaign and leaves your regular save untouched. Reloading ends the current trial.
 
@@ -16,6 +16,10 @@ The River Delta grows food, Foundry Basin has the most people and the Highlands 
 Start in 2025. The Basin is short of food. Turn on **Share surplus food and power** and follow the route across the map. The exporting region can send only its surplus. Select a region to read its accounts. Gold routes carry food and white routes carry power.
 
 Each decision covers five years. You can fund one project per region. Choose **Hold capacity** to defer construction. Changes are drafts until you adopt them. Undo reopens the last decision. Downloads include the outside pathway and adopted plans. Load the file here to resume. A new campaign unlocks the outside pathway selector. The browser saves your campaign and draft locally when possible. A download contains only adopted decisions. Loading an older file keeps World v1 rules until you choose **New campaign**.
+
+## What survives the last council?
+
+In 2095, compare the draft handover with and without your last project. **What the 2100 council inherits** shows each region’s grain, fuel, materials, capacity, support and mature habitat. Check each surviving work’s age and expiry year. Restoring a field can change this inheritance even if the final harvest looks the same. Adopt the term to confirm the handover.
 
 ## Hear from the regions
 
@@ -51,13 +55,13 @@ These are fictional regions with a common global emissions baseline. The rest of
 
 ## Compare two histories
 
-Choose **The 2050 port decision** to try a short exercise with rising outside emissions. Predict what happens, then select either history. The map and both columns follow the same year and region. Look at the grain brought into that year, deduct spoilage and compare imports. Select **Check my explanation** to check your figures. The tab records the hints you used for this exercise. Nothing is sent to a server.
+Open **Exercises & experiments** and choose **The 2050 port decision** to replay the lesson with rising outside emissions. After your second vote, find the first year with a shortage under **Let expire**. Select Foundry Basin and read the amount before the slash on each incoming route. How much more do the Highlands send with renewal? How much less does the Delta send? Select **Check my explanation** to check your figures. This tab records the hints you used. Nothing is sent to a server.
 
 Choose **Pin my plan** to freeze your own decisions and draft. Change a project on the alternate side, undo or adopt a council, then switch between **Pinned** and **Alternate**. A route shows the amount shipped and the maximum the route could carry. A closed route cannot ship anything. The download always contains the original adopted decisions. **Return to my campaign** restores your earlier draft and year.
 
 ## The 2055 Basin decision
 
-Choose **Next exercise** after the port lesson or **The 2055 Basin decision** from your campaign. Foundry Basin has room for one project. Its port expires in 2060. Would you renew it or restore a field for wildlife? Choose before inspecting the two histories. Both use rising outside emissions and the same seasons.
+Choose **Next exercise** after the port lesson or open **Exercises & experiments** and choose **The 2055 Basin decision** from your campaign. Foundry Basin has room for one project. Its port expires in 2060. Would you renew it or restore a field for wildlife? Choose before inspecting the two histories. Both use rising outside emissions and the same seasons.
 
 Select **Restore field** and investigate the timeline. Use **Food ledger** to compare the same harvest in both columns. Enter the first year the Basin lacks food or choose **Reveal the year** for help. Check the grain available after spoilage, then compare actual shipments with each route's limit. Which region could have sent more food?
 

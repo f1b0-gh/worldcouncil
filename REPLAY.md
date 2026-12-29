@@ -6,11 +6,11 @@
 cargo test --locked --test browser -- --ignored
 ```
 
-The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, tries both orders in the Basin, checks the optional note download, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save. It also starts a fresh playtest with that completed save in place and verifies the original campaign survives two trial adoptions.
+The [test](tests/browser.rs) opens the built offline game with a fresh profile. At a width of 390 pixels it checks that the port exercise and campaign decisions appear before the map. It plays both exercises, verifies the optional note download and restores a draft and an adoption across reloads. It checks comparison, undo, the 2100 handover, loading the early restoration file and recovery from a malformed save. It also starts a fresh playtest with a completed save in place and verifies the original campaign survives two trial adoptions.
 
 ## Observe a first playthrough
 
-Open [the temporary playtest](https://f1b0-gh.github.io/worldcouncil/#playtest), or open `world/index.html#playtest` from the extracted archive. A new page starts from 2025 and ignores the regular save. Follow the three prompts without reloading. The port date appears after the first explanation attempt. The Basin asks for a year before offering a comparison of the two orders.
+Open [the temporary playtest](https://f1b0-gh.github.io/worldcouncil/#playtest), or open `world/index.html#playtest` from the extracted archive. A new page starts from 2025 and ignores the regular save. Follow the three prompts without reloading. The first vote chooses whether to build. The second vote always starts from the built port. The summary reveals the first shortage date after an explanation attempt. The Basin asks for a year before offering a comparison of the two orders.
 
 Ask the player to explain each choice before giving a hint. In the campaign, listen for a distinction between the last adopted term and the draft. After the last choice, ask whether the outcome will hold under different weather. Let the player decide whether to share a copy of **Keep playtest notes**. The download includes entered text. Record any verbal help separately. Automated runs check controls and calculations. Only human sessions can show whether the player understood them.
 
@@ -62,6 +62,31 @@ target/release/dst world-sweep 4096
 The default request starts World v2. The balance command compares both editions. The older `world-report` and `world-record` commands keep the v1 scenarios, while `mandate-record` generates a v2 history. The sweep checks both editions per seed.
 
 Feed a browser download to `target/release/worldcouncil < worldcouncil-v2.json`. The response contains the adopted campaign and all 75 annual views, including projected years. To submit another choice, send the same campaign and an `action` with `type` set to `preview` or `adopt` and a `plan` in the shape of the returned `view.draft`. The `undo` action needs no plan. The [DST record](src/dst/world.rs) includes detailed physical accounts, seed, versions, model digest and specification digest.
+
+## Replay the 2050 port decision
+
+```sh
+echo '{"kind":"explore","task":{"type":"harbor","phase":"vote","side":1}}' | target/release/worldcouncil
+echo '{"kind":"explore","task":{"type":"harbor","phase":"review","side":0}}' | target/release/worldcouncil
+target/release/dst port-term
+cargo test --locked --test predicates
+```
+
+The World v2 vote compares building (0) with holding (1). The review compares renewing in 2075 (0) with letting the port expire (1). Check the [observed histories](spec/port-term-case.json) and the [public predicate tests](tests/predicates.rs) with Rust alone. The older `dst ports` command reproduces the World v1 freight experiment.
+
+## Search for a schedule
+
+```sh
+cargo build --locked --release --bins
+target/release/dst optimize > target/plan.json
+cmp target/plan.json examples/early-restoration.json
+target/release/dst validate < target/plan.json
+target/release/worldcouncil < target/plan.json
+cargo test --locked --release --test review
+cargo test --locked --release --test review optimize_without -- --ignored
+```
+
+The [search protocol](spec/search.md) fixes the training seeds and tie order. Validation takes a single complete World v2 journal with rising outside emissions and fixed seasons. It replays the candidate and Shared essentials on the same 2,000 held-out weather seeds and reports both refusal rules. Compare with the [saved results](spec/search-results.json). The last command retrains from scratch. To inspect the [frozen plan](examples/early-restoration.json) in the browser, save the raw JSON and choose **Load file**, then undo a council to change a project.
 
 ## Replay the 2055 Basin decision
 
@@ -118,4 +143,4 @@ With Wasmtime installed, compare the reference inputs, climate histories and cou
 target/release/dst requests | wasmtime run target/wasm32-wasip1/release/worldcouncil.wasm | target/release/dst compare
 ```
 
-Expect 305 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.
+Expect 311 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.

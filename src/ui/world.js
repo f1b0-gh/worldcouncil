@@ -27,15 +27,15 @@
       task=v.renewal.phase==="review"?
         "3 / 3 · Would your choice work in different weather? Check the seasons, then open Keep playtest notes to write your answer and download it.":
         "3 / 3 · Choose freely in 2055. Can you keep the restored field and feed everyone?";
-    } else if(v.comparison?.example || first) {
-      task="1 / 3 · Predict what happens in the Delta. Explain the difference, then return to your campaign.";
+    } else if(v.comparison?.example || v.portVote || first) {
+      task="1 / 3 · Choose what to build in 2050 and whether to renew in 2075. Explain the shipments, then return to your campaign.";
       el("tryBasin").hidden=true;
     } else if(v.campaign && !v.comparison && !v.trial){
       task=v.year===2025?
         "2 / 3 · Preview five years with no projects. Compare open and closed routes. Then adopt the closed plan with no projects.":
         v.year===2030?
         "2 / 3 · What changed in Foundry Basin? Find out whether it can build again at the next council.":
-        "3 / 3 · Check whether the Basin can build. Then choose The 2055 Basin decision under Compare futures.";
+        "3 / 3 · Check whether the Basin can build. Then open Exercises & experiments and choose The 2055 Basin decision.";
     } else task="Your trial is paused. Return to your campaign to continue.";
     if(task!==el("pilotStep").textContent){
       text("pilotStep",task);

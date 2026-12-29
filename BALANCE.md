@@ -4,7 +4,24 @@
 
 ## World v2 decisions
 
-New campaigns start with World v2. The independent DST checks cover both editions on 4,096 seeds each, totalling 8,192 campaigns and 1,843,200 regional years. Reproduce them with `cargo run --locked --release --bin dst -- world-sweep 4096`. The port lesson and atlas retain v1 for reproducibility. Run `cargo run --locked --release --bin dst -- balance` to repeat the [matched experiments](src/dst/balance.rs). The following results measure specific schedules. They do not measure player skill or rule out a better strategy.
+New campaigns start with World v2. The independent DST checks cover both editions on 4,096 seeds each, totalling 8,192 campaigns and 1,843,200 regional years. Reproduce them with `cargo run --locked --release --bin dst -- world-sweep 4096`. The port lesson uses v2. The archived freight comparison and atlas preserve v1. Run `cargo run --locked --release --bin dst -- balance` to repeat the [matched experiments](src/dst/balance.rs). The following results measure specific schedules. They do not measure player skill or rule out a better strategy.
+
+### Can early restoration beat maintenance?
+
+**Yes, when the council can skip a blocked project.** Restoring in 2055 exposes a real risk for that particular schedule. It does not establish a general trade-off between habitat and food security. The [Rust search](src/dst/search.rs) found a schedule with eight restorations, six before 2050. In Foundry Basin the first three councils all restore fields. The plan also changes conservation and the timing of other works. This comparison cannot isolate the effect of land use alone.
+
+We selected the [early restoration plan](examples/early-restoration.json) using fixed seasons and 16 training seeds (10000–10015). We froze it before comparing both schedules under rising outside emissions on the same 2,000 other seeds (50000–51999). Both meet all food and household power needs in fixed seasons.
+
+| Plan | Fixed habitat / 300 | Fixed regional emissions · MtC | Fixed support in each region | Clear if blocked projects skipped | Strict clear | Strict shortages | Strict refusals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shared essentials | 142 | 66.973 | 40 | 1,986 | 1,977 | 14 | 9 |
+| Early restoration | 267 | 62.053 | 50 | 2,000 | 1,964 | 0 | 36 |
+
+A strict run stops at the first unavailable project. That rule reverses the ranking. The flexible rule holds only the affected regional slot and keeps the remaining schedule. For example, on seed 50047 the Delta lacks capacity for the 2095 port in the early plan. Holding that slot protects provision through 2099 but leaves a different inheritance. Shared essentials first misses a need in 2099 on seed 50066.
+
+The [validation report](spec/search-results.json) also records habitat minima, cumulative carbon and minimum support across regions. After maximizing habitat, the search rewards higher support in the least supportive region. The game has no final support bonus. Its construction rules already slow replenishment below 40. This is a local search over a limited set of decisions. Neither the search nor the weather sample establishes a global optimum. [Repeat the search and validation](REPLAY.md#search-for-a-schedule).
+
+### Fixed schedules and controls
 
 **Can a player finish building by 2050?** For seeds 0–599, shuffle the six v1 Shared essentials projects with Fisher–Yates. Each region uses that same order, then holds for nine terms. Keep trade and conservation on. Draw one gas limit from 0–24 TWh and two percentages from 0–100 for recovery and hydro investment per history. Use the fixed seasons. Replay exactly the same proposals under both editions. This independent protocol allows reproduction without the original reviewer’s random draws.
 
@@ -70,11 +87,13 @@ The [strategic depth study](spec/depth.md) compares nine rules on seeds 0–399 
 
 Habitat and transition wins require a complete campaign without shortages. Habitat rewards the highest final score. Transition rewards the lowest total regional emissions with every region at 40 or more support at handover. Ties share credit. The last five rules each change one aspect of maintenance.
 
-**A reliable recipe remains.** Maintenance meets needs on every seed after skipping three blocked Delta renewals. Advancing the port after restoration preserves more habitat and wins the transition comparison more often. On the eight aggregate measures in the specification, port first dominates wind first. Wind first still earns 16 transition wins on individual seeds. A rule that could choose after seeing each entire history could match maintenance on provision and reach 61,384 total habitat points, up from 57,380 for maintenance. That extra 10.01 points per game assumes perfect information.
+**Within these nine rules**, maintenance meets needs on every seed after skipping three blocked Delta renewals. Advancing the port after restoration preserves more habitat and wins the transition comparison more often. On the eight aggregate measures in the specification, port first dominates wind first. Wind first still earns 16 transition wins on individual seeds. A rule that could choose after seeing each entire history could match maintenance on provision and reach 61,384 total habitat points, up from 57,380 for maintenance. That extra 10.01 points per game assumes perfect information.
 
 **When is the second chance too late?** Both restoration orders work on 76 seeds. Port first alone works on 232. Neither works on 92 and wind first alone never works. On all 92 common failures the first shortage predates service in 2076. The 2075 swap cannot prevent that earlier loss. Seeds 4, 0 and 1 are the first examples of the three populated groups respectively. Other interventions remain untested.
 
 **Do late decisions matter?** For each council we changed one of eight decisions at a time on the first 32 seeds. Of 120 changes, 48 turned at least one successful history into a shortage and 12 left all tracked measures unchanged throughout this sample. In 2075, dropping the scheduled project in the Delta, Basin or Highlands caused shortages on 32, 31 and 32 seeds respectively. In 2095, dropping any one regional project left the measured outcomes unchanged on all 32 seeds. Closing trade or reversing conservation that term caused shortages on all 32. The 2099 cutoff limits what a late project can affect. [Reproduce the 7,440 histories](REPLAY.md#check-the-strategy-comparison).
+
+**What changes in 2100?** The preceding measurements stop at the 2099 harvest. With fixed seasons and rising emissions, Shared essentials leaves five active works per region. Holding all three 2095 slots leaves four each. The two ports and Basin irrigation renewed in 2095 would have lasted until 2125. Restore a Highland field in that slot instead and its 1,000 km² matures at handover. The [handover test](tests/review.rs) checks the preview, adopted outcome and ageing without simulating an extra harvest. The report makes that difference visible without assigning a value to future yields.
 
 ## World consistency review
 
@@ -129,7 +148,7 @@ The isolated control uses no projects, 25% recovery, 50% hydro investment and a 
 
 ## Paired weather trials
 
-Start with **Shared essentials** and rising outside emissions. In one history exchange only the 2050 port projects for holds. Use the same seed on both sides, then repeat for seeds 0 through 4,095. All 4,096 pairs completed. Building ports reduced cumulative unmet food by 258–15,364 kt per campaign. No trials tied or worsened on that measure. With ports, 4,085 histories met every essential need. Without them, none did. Reproduce the [paired report](experiments/paired-weather.json) with `target/release/dst paired-sweep 4096`.
+For the archived World v1 freight comparison, start with **Shared essentials** and rising outside emissions. In one history exchange only the 2050 port projects for holds. Use the same seed on both sides, then repeat for seeds 0 through 4,095. All 4,096 pairs completed. Building ports reduced cumulative unmet food by 258–15,364 kt per campaign. No trials tied or worsened on that measure. With ports, 4,085 histories met every essential need. Without them, none did. Reproduce the [paired report](experiments/paired-weather.json) with `target/release/dst paired-sweep 4096`.
 
 The fixed seasons are a separate case. The first shipment difference occurs in 2064 and the first unmet need without ports in 2089. In 2098 the Delta needs 3,632 kt and harvests 2,104 kt on each path. The port history adds 310 kt of opening grain less 16 kt spoilage and 1,234 kt of imports. The alternative has empty stores and imports 1,200 kt. **The difference is 294 kt of usable grain and 34 kt of extra imports.** The [Atka case](spec/ports-case.json) checks both, including the first affected years.
 
@@ -241,7 +260,7 @@ The [Rust DST runner](src/dst.rs) used seeds 0 through 4,095 with generator and 
 
 The [basin runner](src/dst/basin.rs) exercised 4,096 seeds over 307,200 years. Each history has 15 five-year policy periods. Replaying the same commands as 75 single years preserved every output. The [Atka checks](spec/ecodyco.md) accepted all 75 baseline rows and rejected the altered combustion account.
 
-The 305 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, seven World v2 cases and eleven experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
+The 311 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, eight World v2 cases and sixteen experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
 
 ## Limits of the delta results
 

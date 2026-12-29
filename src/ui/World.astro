@@ -67,7 +67,7 @@ b,button{letter-spacing:-.01em}
 .place{position:absolute;transform:translate(-50%,-50%);border:1.5px solid #f4edcb;color:var(--cream);background:#102a31ee;padding:6px 12px;border-radius:7px;box-shadow:0 3px 7px #062e3666;white-space:nowrap;line-height:1.27}
 .place small{display:block;color:#a8ddc0;font-size:12px}
 .place small.warn{color:#ffb08a}
-.place:hover,.place[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:#ffce72;box-shadow:0 0 0 3px #cf753a}
+.place:hover,.place:not([inert])[aria-pressed=true],.place[inert].p1{background:var(--cream);color:var(--ink);border-color:#ffce72;box-shadow:0 0 0 3px #cf753a}
 .place[aria-pressed=true] small,.place:hover small{color:#076552}
 .place[aria-pressed=true] small.warn,.place:hover small.warn{color:var(--rust)}
 .p0{left:23%;top:33%}.p1{left:76%;top:26%}.p2{left:64%;top:74%}
@@ -191,17 +191,18 @@ thead{font-size:12px;color:var(--slate)}
    <span class="stamp">Field exercise · Rising emissions</span>
    <h2>Trace the shortage</h2>
    <p id="prediction"></p>
-   <p>Follow shipments and stored grain. Look for the first shortage anywhere without ports. Then explain the difference in River Delta in 2098.</p>
-   <div class="bar"><button id="decisionYear">2050 vote</button><button id="shipmentYear">First changed shipment</button><button id="shortageYear">First gap</button><button id="droughtYear">2098 Delta</button></div>
+   <p>Find the first shortage under <b>Let expire</b>. Select Foundry Basin and compare incoming grain in both columns for that year.</p>
+   <div class="bar"><button id="decisionYear">2050 vote</button><button id="shipmentYear">First changed shipment</button><button id="shortageYear">First gap</button><button id="droughtYear">2080 expiry</button></div>
    <form id="quiz">
     <label>First year with a shortage<input type="number" id="firstGap" min="2025" max="2099" required/></label>
-    <label>Extra stored grain used · kt<input type="number" id="reserve" min="0" max="100000" required/></label>
-    <label>Extra imports that year · kt<input type="number" id="shipment" min="0" max="100000" required/></label>
+    <label>Extra from Highlands with renewal · kt<input type="number" id="highlands" min="0" max="100000" required/></label>
+    <label>Less from Delta with renewal · kt<input type="number" id="delta" min="0" max="100000" required/></label>
     <button id="checkAnswer">Check my explanation</button>
     <output id="feedback" aria-live="polite"></output>
    </form>
-   <details id="hint"><summary>Show a hint</summary><p>Start with opening grain and deduct spoilage. Compare the usable amount with the alternate history. Then compare actual imports, since a route can have spare capacity.</p></details>
+   <details id="hint"><summary>Show a hint</summary><p>In Routes, read the number before the slash. Subtract the smaller shipment from the larger on each incoming route. One sender can replace another.</p></details>
    <p class="fine" id="helpLog"></p>
+   <button id="inspectRoutes">Food ledger ↓</button>
    <button id="tryBasin">Next exercise · Foundry Basin in 2055 →</button>
   </aside>
   <Renewal />
@@ -228,9 +229,16 @@ thead{font-size:12px;color:var(--slate)}
     <p class="notice" id="impact" aria-live="polite"></p>
     <button id="pass">Adopt plan</button>
     <p id="projection" class="fine"></p>
+    <button hidden id="showLegacy" aria-controls="inheritance">See the 2100 handover ↓</button>
     <p class="fine" id="hunger" style="margin-top:8px"></p>
   </aside>
  </div>
+ <section id="inheritance" class="accounts" tabindex="-1" aria-labelledby="legacyTitle" hidden>
+   <span class="stamp" id="legacyStatus"></span>
+   <h2 id="legacyTitle">What the 2100 council inherits</h2>
+   <p>After the last harvest, retiring works leave service and restored fields mature. Age counts years since construction or renewal.</p>
+   <div id="legacyGrid"></div>
+ </section>
  <section class="accounts" id="regionAccounts">
   <div class="row"><h2 id="regionTitle">Regional accounts</h2><label>Inspect <select id="region" aria-label="Region"></select></label></div>
   <div class="ledger" id="ledger"></div>

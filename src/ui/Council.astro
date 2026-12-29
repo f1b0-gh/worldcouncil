@@ -20,6 +20,15 @@ const delegates = [
 #delegates b{font-size:12px}
 #delegates .office{color:#813921;font-weight:600}
 #termStatus{font-size:13px;color:var(--slate);margin:7px 0 0}
+#inheritance{margin-block:18px}
+#inheritance h2{margin-block:7px}
+#legacyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:18px}
+#legacyGrid article{background:#e8efdf;border-radius:10px;padding:14px}
+#legacyGrid p{font-size:14px;margin-top:6px}
+#legacyGrid h3{font:23px Georgia,serif}
+#legacyGrid ul{list-style:none;padding:0;margin:10px 0 0}
+#legacyGrid li{font-size:13px;border-top:1px solid #c0cbbe;padding:6px 0}
+@media(max-width:850px){#legacyGrid{grid-template-columns:1fr}}
 #parcels{height:38px;display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:8px 0}
 #parcels span{border-radius:3px;background:#bdded5;position:relative;overflow:hidden}
 #parcels svg{height:100%;width:100%;display:block}

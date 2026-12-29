@@ -175,6 +175,23 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
     } else {
         Value::Null
     };
+    let handover = if active && year >= 2095 {
+        let last = rows.last().ok_or(Error::Balance("missing handover"))?;
+        let regions=[0,1,2].map(|i|{
+            let r=last.regions[i];
+            let after=next.regions()[i];
+            let works=after.expiries(next.year()).into_iter().map(|(project,expires)|{
+                let remaining=expires-next.year();
+                json!({"project":project,"expires":expires,"age":super::Region::service_years()-remaining})
+            }).collect::<Vec<_>>();
+            json!({"works":works,"support":r.support,"grain":r.remaining,"metal":r.production.metal.end.high,
+                "timber":r.production.timber.end.high,"fuel":r.production.gas.end.high,"habitat":after.inherited_land().habitat,
+                "capacity":after.capacity(),"caretaker":after.caretaker()})
+        });
+        json!({"year":next.year(),"adopted":done,"regions":regions})
+    } else {
+        Value::Null
+    };
     let summary = Summary::from_rows(rows);
     let offset = if done { 70 } else { campaign.plans.len() * 5 };
     let council = Summary::from_rows(
@@ -184,7 +201,7 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
     Ok(
         json!({"view":{"edition":if active{"world-v2"}else{"world-v1"},"year":year,"done":done,
             "termGaps":rows.as_chunks::<5>().0.iter().map(|term|Summary::from_rows(term).first_gap.is_some()).collect::<Vec<_>>(),
-            "briefing":briefing,"mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
+            "handover":handover,"briefing":briefing,"mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
             "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
             "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
         }}),

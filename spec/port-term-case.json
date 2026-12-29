@@ -1,0 +1,18 @@
+[
+  {
+    "added": 1015,
+    "buildFirst": true,
+    "displaced": 797,
+    "expires": true,
+    "gap": 218,
+    "harvest": 2024,
+    "lapseFirst": 2086,
+    "need": 4239,
+    "onlyBuild": true,
+    "onlyRenewal": true,
+    "renewClear": true,
+    "sameOpening": true,
+    "skipFirst": 2079,
+    "year": 2086
+  }
+]

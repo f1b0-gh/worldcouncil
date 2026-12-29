@@ -1,6 +1,6 @@
 # worldcouncil
 
-**In 2050, would you build three freight ports?** Two councils face the same drought 48 years later. One built the ports. The other saved its construction capacity. Follow the shipments and the grain left in storage to explain who goes hungry.
+**Would you build a port in 2050?** Foundry Basin depends on grain from its neighbours. Your port lasts 30 years. In 2075 you get a second vote. Compare shipments to find out who goes hungry when the port closes.
 
 [Play the 2050 port decision](https://f1b0-gh.github.io/worldcouncil/) · [Download the offline game](https://github.com/f1b0-gh/worldcouncil/raw/refs/heads/main/worldcouncil-offline.zip)
 
@@ -16,13 +16,13 @@ Choose **Return to my campaign** to play your own council. You have fifteen five
 - Works expire after 30 years. Renew a port early at half price or spend that term restoring a field. **Pin my plan** lets you try both.
 - Regional emissions respond to your decisions. The rest of the world drives most of the warming. Population growth slows during shortages. The simulation omits deaths and migration.
 
-New campaigns use **World v2**. The port exercise, strategy atlas and earlier downloads retain World v1 rules. The browser saves your campaign and draft locally when storage is available. Download adopted decisions to continue on another device. For offline play, unpack the ZIP and open `world/index.html`.
+Both lessons and new campaigns use **World v2**. The strategy atlas and older v1 journals retain their original rules. At your final council, check which works, reserves, habitats and public support you leave in 2100. The browser saves your campaign and draft locally when storage is available. Download adopted decisions to continue on another device. For offline play, unpack the ZIP and open `world/index.html`.
 
 For a first playtest, [start a temporary campaign](https://f1b0-gh.github.io/worldcouncil/#playtest). Follow the prompts through the port exercise, two councils and the Basin decision. Your existing save stays untouched. You can download your notes before leaving.
 
 ## How the game works
 
-The same [Rust engine](src/world/mod.rs) runs natively and in the browser via WebAssembly. Deterministic simulation tests replay weather, decisions and transfers. Check the [port exercise](tests/futures.rs), [Basin decision](tests/renewal.rs) and [campaign rules](tests/mandate.rs) with `cargo test --locked`. The [balance study](BALANCE.md#world-v2-decisions) compares policies on the same weather seeds.
+The same [Rust engine](src/world/mod.rs) runs natively and in the browser via WebAssembly. Deterministic simulation tests replay weather, decisions and transfers. Check the [port exercise](tests/review.rs), [Basin decision](tests/renewal.rs) and [campaign rules](tests/mandate.rs) with `cargo test --locked`. The [balance study](BALANCE.md#can-early-restoration-beat-maintenance) compares an optimized schedule with Shared essentials on 2,000 weather seeds. Try the [early restoration plan](examples/early-restoration.json) with **Load file**.
 
 [Architecture](ARCHITECTURE.md) · [Specifications](spec/index.md) · [Replay instructions](REPLAY.md) · [Other games and guides](knowledge/index.md)
 

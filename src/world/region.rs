@@ -149,6 +149,12 @@ impl Region {
         self.capacity
     }
 
+    pub(super) fn inherited_land(self) -> Land {
+        self.land
+    }
+    pub(super) fn service_years() -> u32 {
+        u32::from(LIFETIME) * 5
+    }
     pub(super) fn area(self) -> u64 {
         self.land.total()
     }

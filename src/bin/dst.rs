@@ -40,10 +40,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             dst::world::record_edition(number()?.parse()?, worldcouncil::world::Edition::V2)?
         }
         "balance" => dst::balance::report()?,
+        "optimize" => json!({"kind":"world","campaign":dst::search::optimize()?}),
         "depth" => dst::depth::study(number()?.parse()?)?,
         "world" => serde_json::to_value(dst::world::observations()?)?,
         "renewal" => dst::renewal::observations()?,
         "renewal-sweep" => dst::renewal::sweep(number()?.parse()?)?,
+        "port-term" => dst::futures::port_term()?,
         "ports" => dst::futures::ports()?,
         "river" => serde_json::to_value(dst::futures::river()?)?,
         "atlas" => serde_json::to_value(dst::futures::atlas()?)?,
@@ -62,14 +64,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "retry" => serde_json::to_value(dst::interruptions()?)?,
         "case" => dst::campaign(number()?.parse()?, &mut stats, true)?,
-        "replay" | "minimize" | "reproduce" | "inventory" => {
+        "replay" | "minimize" | "reproduce" | "inventory" | "validate" => {
             let mut data = Vec::new();
             io::stdin().take(1_048_577).read_to_end(&mut data)?;
             if data.len() > 1_048_576 {
                 return Err(Error::Invalid("Trace too long").into());
             }
             let trace = serde_json::from_slice(&data)?;
-            if cmd == "inventory" {
+            if cmd == "validate" {
+                let worldcouncil::protocol::Request::World {
+                    campaign,
+                    action: None,
+                } = serde_json::from_value(trace)?
+                else {
+                    return Err(Error::Invalid("Supply a world journal without a draft").into());
+                };
+                dst::search::validate(&campaign)?
+            } else if cmd == "inventory" {
                 dst::futures::inventory(&serde_json::from_value::<Vec<_>>(trace)?)?
             } else {
                 match cmd.as_str() {
@@ -109,7 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {
             return Err(Error::Invalid(
-                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, depth COUNT, renewal, renewal-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
+                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, depth COUNT, optimize, validate, renewal, renewal-sweep COUNT, port-term, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
             )
             .into());
         }
@@ -183,6 +194,10 @@ fn requests() -> worldcouncil::Result<Vec<Value>> {
     }
     cases.push(json!({"kind":"explore","task":{"type":"renewal","phase":"brief"}}));
     for side in 0..2 {
+        for phase in ["vote", "review"] {
+            cases
+                .push(json!({"kind":"explore","task":{"type":"harbor","phase":phase,"side":side}}));
+        }
         for phase in ["decision", "review"] {
             cases.push(
                 json!({"kind":"explore","task":{"type":"renewal","phase":phase,"side":side}}),
@@ -190,6 +205,10 @@ fn requests() -> worldcouncil::Result<Vec<Value>> {
         }
         cases.push(json!({"kind":"explore","task":{"type":"ports","side":side}}));
     }
+    cases.push(json!({"kind":"explore","task":{"type":"harbor","phase":"review","side":1,"answer":{"year":2086,"highlands":1015,"delta":797}}}));
+    cases.push(serde_json::from_str(include_str!(
+        "../../examples/early-restoration.json"
+    ))?);
     let c = worldcouncil::world::Campaign::default();
     cases.push(json!({"kind":"explore","task":{"type":"pin","position":{"campaign":c}}}));
     cases.push(

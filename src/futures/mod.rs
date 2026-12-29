@@ -12,6 +12,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 pub mod atlas;
+pub mod harbor;
 pub mod renewal;
 pub mod river;
 
@@ -53,6 +54,11 @@ pub enum Task {
     Ports {
         side: usize,
         answer: Option<Answer>,
+    },
+    Harbor {
+        phase: harbor::Phase,
+        side: usize,
+        answer: Option<harbor::Answer>,
     },
     Renewal {
         phase: renewal::Phase,
@@ -96,6 +102,11 @@ pub fn first_shipment(a: &[Year], b: &[Year]) -> Option<u32> {
 
 pub fn explore(task: Task) -> Result<Value> {
     match task {
+        Task::Harbor {
+            phase,
+            side,
+            answer,
+        } => harbor::study(phase, side, answer),
         Task::Renewal { phase, side } => renewal::study(phase, side),
         Task::Ports { side, answer } => {
             let [a, b] = ports(None);
@@ -231,6 +242,7 @@ fn ledger(f: &Forecast) -> Result<Vec<Value>> {
 }
 enum Comparison {
     Pinned,
+    Harbor,
     Ports(Option<Answer>),
     Renewal([&'static str; 2]),
 }
@@ -246,10 +258,11 @@ fn compare(pair: [Forecast; 2], side: usize, mode: Comparison) -> Result<Value> 
     let summaries = pair.each_ref().map(|f| Summary::from_rows(&f.rows));
     let titles = match mode {
         Comparison::Pinned => ["Pinned", "Alternate"],
+        Comparison::Harbor => ["Renew", "Let expire"],
         Comparison::Ports(_) => ["With ports", "No ports"],
         Comparison::Renewal(titles) => titles,
     };
-    let example = matches!(mode, Comparison::Ports(_));
+    let example = matches!(mode, Comparison::Ports(_) | Comparison::Harbor);
     let editable = matches!(mode, Comparison::Pinned) && side == 1;
     let check = if let Comparison::Ports(Some(attempt)) = mode {
         let with = food(&a.rows[73], 0, true)?;

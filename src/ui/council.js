@@ -72,10 +72,49 @@ function setupCouncil({el,text,n,label,current}) {
   }
   el("reviewTerm").onclick=()=>show(false);
   el("previewTerm").onclick=()=>show(true);
+  el("showLegacy").onclick=()=>{
+    el("inheritance").focus({preventScroll:true});
+    el("inheritance").scrollIntoView({block:"start"});
+  };
+  function inheritance(v) {
+    el("inheritance").hidden=!v.handover;
+    if(!v.handover)return;
+    text("legacyStatus",v.handover.adopted?"Final handover · 2100":"Draft handover · 2100");
+    const grid=el("legacyGrid");
+    grid.replaceChildren();
+    v.handover.regions.forEach((r,i)=>{
+      const card=document.createElement("article");
+      const add=(tag,copy)=>{
+        const child=document.createElement(tag);
+        child.textContent=copy;
+        card.append(child);
+      };
+      add("h3",v.names[i]);
+      add("p","Support "+r.support+"/100 · "+(r.caretaker?"Caretaker council":n(r.capacity/1000)+" capacity"));
+      add("p",n(r.habitat)+" km² of mature habitat · "+n(r.grain)+" kt of grain");
+      const stocks=document.createElement("details");
+      const heading=document.createElement("summary");
+      heading.textContent="Industrial reserves";
+      stocks.append(heading,n(r.metal)+" kt of metal · "+n(r.timber)+" kt of timber · "+n(r.fuel)+" GWh of gas");
+      card.append(stocks);
+      const list=document.createElement("ul");
+      for(const work of r.works){
+        const li=document.createElement("li");
+        li.textContent=label[work.project][0]+" · "+work.age+" years old · due "+work.expires;
+        list.append(li);
+      }
+      if(list.children.length)card.append(list);
+      else add("p","No council works remain in service.");
+      grid.append(card);
+    });
+  }
   function display(v,action) {
     const active=!!v.briefing && !v.comparison && !v.trial;
     el("councilBrief").hidden=!active;
+    el("showLegacy").hidden=!active || !v.handover;
+    el("inheritance").hidden=true;
     if(!active)return;
+    inheritance(v);
     el("reviewTerm").disabled=!v.briefing.adopted;
     el("previewTerm").hidden=!v.briefing.draft;
     show(!!v.briefing.draft && action!=="adopt");

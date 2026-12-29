@@ -49,7 +49,7 @@ A complete campaign contains fifteen plans. The last production year is 2099. Th
 
 ## Editions and mandates
 
-A fresh `{"kind":"world"}` request creates [World v2](spec/mandate.md). The [protocol](src/protocol.rs) handles this separately from an explicit campaign without an edition, which always means [World v1](spec/world.md). The port lesson and strategy atlas use fixed v1 histories. A pinned comparison and the river district inherit the player’s edition. Rust rejects comparisons across editions, pathways or weather seeds.
+A fresh `{"kind":"world"}` request creates [World v2](spec/mandate.md). The [protocol](src/protocol.rs) handles this separately from an explicit campaign without an edition, which always means [World v1](spec/world.md). The port and Basin lessons use v2. The strategy atlas retains its v1 histories. A pinned comparison and the river district inherit the player’s edition. Rust rejects comparisons across editions, pathways or weather seeds.
 
 The regional [mandate](src/world/region.rs) counts five-year terms of service for fixed works and each new turbine site. A renewal resets the clock and occupies the local project slot. At handover, expiring wind releases its land. An expiring granary can release its final batch once. The closing inventory determines what the next harvest can use.
 
@@ -91,11 +91,19 @@ The [world interface](src/ui/world.js) writes the accepted campaign and draft un
 
 The [Rust view](src/world/view.rs) derives two five-year reports from the same annual records. The last adopted term ends at the current state. The draft ends at the projected successor. Each report includes regional deficits, food flows, severe years and the construction rights that pass to the next council. The [Astrok panel](src/ui/Council.astro) switches reports without advancing the simulation. The [map](src/ui/Atlas.astro) and land strip show the inspected harvest. A striped timeline block indicates a term with at least one shortage.
 
+In 2095 the resolver also returns a draft `handover`. After adoption it returns the same report marked final. Final grain, industrial stocks and support come from the closing 2099 accounts. The [successor region](src/world/region.rs) supplies capacity, authority, mature land and works still active in 2100. A renewal resets age. A work due in 2100 is already gone. There are exactly 75 climate steps.
+
 Opening `#playtest` starts a fresh World v2 campaign in memory. The adapter bypasses the regular campaign save on both read and write. The [study controls](src/ui/studies.js) retain first choices, attempts, hints and up to 200 accepted campaign actions per page load. Additional actions increment an omitted count. Downloads require a click and contain no browser identifier. Reloading clears the notes. Loading an example records its selection. A draft action in a pinned comparison stays outside this history.
 
 ## Trace the 2050 port decision
 
-The [comparison interface](src/ui/studies.js) keeps the original campaign and draft while it sends `explore` requests. [`futures::ports`](src/futures/mod.rs) builds two complete histories with the same seasons and rising outside emissions. In the second history, all three regions hold capacity instead of building ports in 2050. Both histories use the same world engine.
+The [comparison interface](src/ui/studies.js) keeps the original campaign and draft while it sends `explore` requests. The [World v2 lesson](src/futures/harbor.rs) creates three journals. The first pair differs only in the Basin’s 2050 vote. Building puts a port in service in 2051. Both options deliver the same amount through 2074. Holding leaves a shortage in 2079. The next comparison always starts from the built port. Renewing in 2075 extends service to 2105. Without renewal the port closes in 2080.
+
+In 2086 the Basin needs 4,239 kt, harvests 2,024 kt and has no grain in reserve. With the expired port, the Highlands send 1,200 kt and the Delta 797 kt. Renewal allows the Highlands to send 2,215 kt, displacing the Delta’s shipment. Of the extra 1,015 kt, only 218 kt closes a shortage. The [observer](src/dst/futures.rs) reconstructs the flows and checks the [renewal contract](spec/port-term.md).
+
+### Archived World v1 comparison
+
+[`futures::ports`](src/futures/mod.rs) builds two complete histories with the same seasons and rising outside emissions. In the second history, all three regions hold capacity instead of building ports in 2050. Both histories use the same world engine.
 
 Food shipments first differ in 2064. The first shortage without ports occurs in 2089. In the 2098 drought, River Delta has the same need and harvest on both paths. The table measures food in kilotonnes (kt).
 
@@ -129,13 +137,17 @@ Run these commands from the repository root with Rust installed.
 cargo test --locked --test world invalid_plans_and_replayed_browser_actions
 cargo test --locked --test futures ports_isolate_one_decision_and_identify_both_sources
 cargo build --locked --release --bin dst
-target/release/dst ports
+target/release/dst port-term
 target/release/dst mandate-record 7 | target/release/dst replay
 ```
 
-The port report should match [the reviewed observation](spec/ports-case.json). The final command should return `{"matched":true}`. A World DST record includes the campaign, seed, generator and scheduler versions, model and specification digests, and annual observations. The smaller player download contains the inputs needed to play again.
+The port report should match [the reviewed observation](spec/port-term-case.json). The final command should return `{"matched":true}`. A World DST record includes the campaign, seed, generator and scheduler versions, model and specification digests, and annual observations. The smaller player download contains the inputs needed to play again.
 
-The [Rust tests](tests/mandate.rs) compare observations with public fixtures. The separate [Atka CLI](spec/index.md) can evaluate the predicates with access to that project. The [native and WebAssembly comparison](REPLAY.md#run-the-models-directly) checks that the two builds agree on the same requests. The [scenario results](BALANCE.md) document what the model can establish and where its assumptions limit interpretation.
+The [Rust tests](tests/mandate.rs) compare observations with public fixtures. The [public predicate tests](tests/predicates.rs) evaluate the JSON expressions used in these contracts. The full [Atka CLI](spec/index.md) requires separate access.
+
+The [schedule optimizer](src/dst/search.rs) tries project replacements and conservation changes using fixed seasons and 16 training seeds. It exports a playable campaign. The validation command reads the frozen journal and compares it with maintenance on a separate set of 2,000 seeds. Both policies use the production transitions and the independent route and annual balance checks.
+
+The [native and WebAssembly comparison](REPLAY.md#run-the-models-directly) checks that the two builds agree on the same requests. The [scenario results](BALANCE.md) document what the model can establish and where its assumptions limit interpretation.
 
 ## How the game ships
 
