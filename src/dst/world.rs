@@ -1,25 +1,27 @@
-//! Independent observers for World v1. A recorded history contains the
+//! Independent observers for both World editions. A recorded history contains the
 //! ordered council decisions as well as full annual EcoDyco accounts.
 use crate::{
     Error, Result,
-    climate::{Climate, Pathway},
+    climate::Pathway,
     draw,
     ecodyco::Policy,
-    world::{self, Campaign, PROJECTS, Plan, Trade, World, Year, flows, report},
+    world::{self, Campaign, Edition, PROJECTS, Plan, Trade, World, Year, flows, report},
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 pub const CASE: &str = "world.annual_v1";
 
-fn sample(seed: u32) -> Result<(Campaign, Vec<Year>)> {
+pub const MANDATE: &str = "world.mandate_v2";
+
+fn sample(seed: u32, edition: Edition) -> Result<(Campaign, Vec<Year>)> {
     let pathway = match seed % 3 {
         0 => Pathway::Decline,
         1 => Pathway::Steady,
         _ => Pathway::Rise,
     };
     let weather_seed = Some(draw(seed, 0x7700, 0));
-    let mut state = World::new(pathway, weather_seed)?;
+    let mut state = World::open(pathway, weather_seed, edition)?;
     let mut plans = Vec::new();
     let mut years = Vec::with_capacity(75);
     for k in 0..15 {
@@ -46,6 +48,7 @@ fn sample(seed: u32) -> Result<(Campaign, Vec<Year>)> {
     }
     Ok((
         Campaign {
+            edition,
             pathway,
             weather_seed,
             plans,
@@ -58,7 +61,10 @@ pub fn check(input: &Campaign, years: &[Year]) -> Result<()> {
     if input.plans.len() != 15 || years.len() != 75 {
         return Err(Error::Balance("world history length"));
     }
-    let mut climate = Climate::world();
+    if input.edition == Edition::V2 {
+        check_mandates(input, years)?;
+    }
+    let mut climate = input.edition.climate();
     let mut reported = 0;
     let mut released = 0;
     let mut people = [10_000_000, 12_000_000, 8_000_000];
@@ -143,18 +149,90 @@ pub fn check(input: &Campaign, years: &[Year]) -> Result<()> {
     Ok(())
 }
 
+// Reconstruct service dates from the journal, independently of the region timers.
+fn check_mandates(input: &Campaign, years: &[Year]) -> Result<()> {
+    use world::Project::*;
+    for (i, base_wind) in [3000, 2000, 4000].into_iter().enumerate() {
+        let mut support = 65u64;
+        let mut capacity = 2500u64;
+        let mut caretaker = false;
+        for (term, period) in years.as_chunks::<5>().0.iter().enumerate() {
+            let plan = input.plans[term];
+            let work = plan.projects[i];
+            let renewal = term >= 5 && input.plans[term - 5].projects[i] == work;
+            let cost = match work {
+                Hold => 0,
+                Restore => 1500,
+                Canals | Seeds | Retrofit | Granary | Port if renewal => 500,
+                _ => 1000,
+            };
+            if cost > capacity || (caretaker && work != Hold) {
+                return Err(Error::Balance("ineligible regional construction"));
+            }
+            capacity -= cost;
+            let mut severe = 0;
+            for (k, y) in period.iter().enumerate() {
+                let r = y.regions[i];
+                let prior = &input.plans[term.saturating_sub(5)..term + usize::from(k != 0)];
+                let wind = prior.iter().filter(|p| p.projects[i] == Wind).count() as u64;
+                let port = prior.iter().any(|p| p.projects[i] == Port);
+                let made = r.production.produced.total();
+                let credit = if support < 40 {
+                    (made / 20).min(120)
+                } else {
+                    made / 10
+                };
+                let loss = u64::from(plan.trade)
+                    + 2 * u64::from(plan.sufficiency)
+                    + (20 * r.food_gap).div_ceil(r.food_need)
+                    + (15 * r.power_gap).div_ceil(r.home_need)
+                    + u64::from(r.habitat_score < 35);
+                support = (support + 2).saturating_sub(loss).min(100);
+                capacity = (capacity + credit).min(if support < 40 { 1000 } else { 3000 });
+                severe += usize::from(10 * r.food_gap >= r.food_need);
+                if k == 4 {
+                    if caretaker {
+                        capacity = capacity.max(1000);
+                    }
+                    caretaker = !caretaker && severe >= 3;
+                    if caretaker {
+                        capacity = 0;
+                    }
+                }
+                if r.capacity != capacity
+                    || r.support != support
+                    || r.land.wind != base_wind + wind * 1000
+                    || r.port != port
+                {
+                    return Err(Error::Replay(format!(
+                        "regional mandate {i} in {}",
+                        y.weather.year
+                    )));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn exercise(seed: u32) -> Result<()> {
-    let (campaign, live) = sample(seed)?;
-    check(&campaign, &live)?;
-    let (_, replayed) = world::replay(&campaign)?;
-    if live != replayed {
-        return super::compare(&json!(live), &json!(replayed), "years");
+    for edition in [Edition::V1, Edition::V2] {
+        let (campaign, live) = sample(seed, edition)?;
+        check(&campaign, &live)?;
+        let (_, replayed) = world::replay(&campaign)?;
+        if live != replayed {
+            return super::compare(&json!(live), &json!(replayed), "years");
+        }
     }
     Ok(())
 }
 
 pub fn record(seed: u32) -> Result<Value> {
-    let (campaign, years) = sample(seed)?;
+    record_edition(seed, Edition::V1)
+}
+
+pub fn record_edition(seed: u32, edition: Edition) -> Result<Value> {
+    let (campaign, years) = sample(seed, edition)?;
     let model = Sha256::digest(crate::v1_text(concat!(
         include_str!("../world/mod.rs"),
         include_str!("../world/region.rs"),
@@ -163,9 +241,18 @@ pub fn record(seed: u32) -> Result<Value> {
         include_str!("../ecodyco/economy.rs"),
         include_str!("../climate.rs")
     )));
-    let spec = Sha256::digest(include_bytes!("../../spec/world.json"));
+    let (case, spec) = match edition {
+        Edition::V1 => (
+            CASE,
+            Sha256::digest(include_bytes!("../../spec/world.json")),
+        ),
+        Edition::V2 => (
+            MANDATE,
+            Sha256::digest(include_bytes!("../../spec/mandate.json")),
+        ),
+    };
     Ok(
-        json!({"case":CASE,"version":1,"seed":seed,"generator":"splitmix64-v1","scheduler":1,
+        json!({"case":case,"version":1,"seed":seed,"generator":"splitmix64-v1","scheduler":1,
         "model":hex::encode(model),"spec":hex::encode(spec),"campaign":campaign,"years":years}),
     )
 }

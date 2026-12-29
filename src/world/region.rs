@@ -1,6 +1,6 @@
 //! Regional annual production. Water is in GL, area in km², food in kt,
 //! power in GWh, and carbon in tonnes of carbon. Workers are in hundreds.
-use super::{Plan, Project};
+use super::{Edition, Plan, Project};
 use crate::{
     Error, Result,
     ecodyco::{Economy, Grid, Industry, Production},
@@ -24,6 +24,7 @@ impl Land {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Region {
+    mandate: Option<Mandate>,
     industry: Industry,
     ceiling: u64,
     river_gl: u64,
@@ -40,6 +41,39 @@ pub struct Region {
     capacity: u64,
     hardship: bool,
     land_carbon: u64,
+}
+
+// Timers count five-year terms. Baseline wind is outside the council's fleet.
+const FIXED: [Project; 5] = [
+    Project::Canals,
+    Project::Seeds,
+    Project::Retrofit,
+    Project::Granary,
+    Project::Port,
+];
+const LIFETIME: u8 = 6;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+struct Mandate {
+    works: [u8; 5],
+    wind: [u8; 7],
+    severe: u8,
+    caretaker: bool,
+}
+
+impl Mandate {
+    fn commission(&mut self, project: Project) -> Result<()> {
+        if let Some(i) = FIXED.iter().position(|&p| p == project) {
+            self.works[i] = LIFETIME;
+        }
+        if project == Project::Wind {
+            *self
+                .wind
+                .iter_mut()
+                .find(|t| **t == 0)
+                .ok_or(Error::Balance("wind sites"))? = LIFETIME;
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -83,6 +117,34 @@ impl Account {
 }
 
 impl Region {
+    pub fn caretaker(&self) -> bool {
+        self.mandate.is_some_and(|m| m.caretaker)
+    }
+    pub fn expiries(&self, year: u32) -> Vec<(Project, u32)> {
+        let Some(m) = self.mandate else { return vec![] };
+        let mut dates: Vec<_> = FIXED
+            .into_iter()
+            .zip(m.works)
+            .chain(m.wind.into_iter().map(|t| (Project::Wind, t)))
+            .filter(|(_, t)| *t > 0)
+            .map(|(p, t)| (p, year + u32::from(t) * 5))
+            .collect();
+        dates.sort_by_key(|(_, date)| *date);
+        dates
+    }
+    pub(super) fn cost(&self, project: Project) -> u64 {
+        if let Some(m) = self.mandate
+            && let Some(i) = FIXED.iter().position(|&p| p == project)
+            && m.works[i] == 1
+        {
+            return 500;
+        }
+        match project {
+            Project::Hold => 0,
+            Project::Restore if self.mandate.is_some() => 1500,
+            _ => 1000,
+        }
+    }
     pub(super) fn capacity(self) -> u64 {
         self.capacity
     }
@@ -93,7 +155,7 @@ impl Region {
     pub(super) fn carbon_store(self) -> u64 {
         self.land_carbon
     }
-    pub(super) fn opening() -> [Self; 3] {
+    pub(super) fn opening(edition: Edition) -> [Self; 3] {
         // Delta, foundry basin, uplands. Each zone covers 1,000 km².
         [
             (100000, 1200, 65, 11, 6, 3),
@@ -101,6 +163,7 @@ impl Region {
             (80000, 1650, 135, 14, 5, 4),
         ]
         .map(|(workers, river_gl, hydro_scale, f, h, w)| Self {
+            mandate: (edition == Edition::V2).then(Mandate::default),
             industry: Industry::new(workers),
             ceiling: workers * 3 / 2,
             river_gl,
@@ -130,8 +193,13 @@ impl Region {
         if project == Project::Hold {
             return true;
         }
-        if self.capacity < 1000 {
+        if self.caretaker() || self.capacity < self.cost(project) {
             return false;
+        }
+        if let Some(m) = self.mandate
+            && let Some(i) = FIXED.iter().position(|&p| p == project)
+        {
+            return m.works[i] <= 1;
         }
         match project {
             Project::Hold => true,
@@ -153,8 +221,9 @@ impl Region {
                 "Project needs capacity, land or an unused upgrade",
             ));
         }
-        if project != Project::Hold {
-            self.capacity -= 1000;
+        self.capacity -= self.cost(project);
+        if let Some(m) = &mut self.mandate {
+            m.commission(project)?;
         }
         let l = &mut self.land;
         match project {
@@ -252,9 +321,11 @@ impl Region {
         } else {
             target.max(self.condition.saturating_sub(4))
         };
-        self.capacity = (self.capacity
-            + production.produced.total() / if self.support < 40 { 20 } else { 10 })
-        .min(3000);
+        let mut credit = production.produced.total() / if self.support < 40 { 20 } else { 10 };
+        if self.mandate.is_some() && self.support < 40 {
+            credit = credit.min(120);
+        }
+        self.capacity = (self.capacity + credit).min(3000);
         Ok(Account {
             people,
             drought,
@@ -285,8 +356,10 @@ impl Region {
         })
     }
 
-    pub(super) fn finish(&mut self, row: &mut Account, handover: bool) {
+    pub(super) fn finish(&mut self, row: &mut Account, handover: bool, plan: Plan) {
         // A newly commissioned store can take its first harvest at the close.
+        // A retiring store releases its last batch once, even without replacement.
+        self.grain = 0;
         if self.granary {
             self.grain = row.surplus.min(2500);
             row.remaining = self.grain;
@@ -300,7 +373,47 @@ impl Region {
         let loss = (row.food_gap * 20).div_ceil(row.food_need)
             + (row.power_gap * 15).div_ceil(row.home_need)
             + u64::from(row.habitat_score < 35);
-        self.support = (self.support + 2).saturating_sub(loss).min(100);
+        let policy = if self.mandate.is_some() {
+            plan.support_cost()
+        } else {
+            0
+        };
+        self.support = (self.support + 2).saturating_sub(loss + policy).min(100);
+        if let Some(m) = &mut self.mandate {
+            if self.support < 40 {
+                self.capacity = self.capacity.min(1000);
+            }
+            m.severe += u8::from(row.food_gap * 10 >= row.food_need);
+            if handover {
+                if m.caretaker {
+                    // A recovery term cannot lock the player out permanently.
+                    self.capacity = self.capacity.max(1000);
+                    m.caretaker = false;
+                } else if m.severe >= 3 {
+                    m.caretaker = true;
+                    self.capacity = 0;
+                }
+                m.severe = 0;
+                for t in &mut m.works {
+                    *t = t.saturating_sub(1);
+                }
+                [
+                    self.canals,
+                    self.seeds,
+                    self.retrofit,
+                    self.granary,
+                    self.port,
+                ] = m.works.map(|t| t > 0);
+                for t in &mut m.wind {
+                    if *t == 1 {
+                        self.land.wind -= 1000;
+                        self.land.open += 1000;
+                    }
+                    *t = t.saturating_sub(1);
+                }
+            }
+        }
+        row.capacity = self.capacity;
         row.support = self.support;
     }
 }

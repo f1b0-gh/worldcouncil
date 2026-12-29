@@ -1,4 +1,19 @@
 <style is:global is:inline>
+#predict{align-self:center;margin:0;padding:clamp(16px,2.4vw,36px);border-top:5px solid var(--sea)}
+#predict h2{font-size:clamp(28px,3vw,44px);margin-top:8px}
+#predict p{font-size:16px;margin-block:16px}
+#predict .bar{display:grid;align-items:end;gap:12px;margin-bottom:0}
+#predict select{width:100%;margin-top:3px}
+#predict button{padding:11px}
+#reveal{background:var(--sea);color:var(--paper);border-color:var(--sea)}
+#reveal:hover{background:var(--ink)}
+main:has(#predict:not([hidden])) :is(#paths,#plan,#examples,#regionAccounts,#field,.intro,.hud,.timeline,.place small,#routes){display:none}
+main:has(#predict:not([hidden])){display:grid;gap:22px;align-items:center;margin-block:clamp(20px,5vw,68px);grid-template-columns:1.55fr 1fr}
+#predict:not([hidden]) ~ #board{grid-area:1/1;display:block;min-width:0}
+@media(max-width:980px){
+  main:has(#predict:not([hidden])){grid-template-columns:1fr;gap:12px;margin-block:14px}
+  #predict:not([hidden]) ~ #board{width:100%;max-width:560px;justify-self:center}
+}
 #paths,.study{margin:14px 0}
 #paths{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #paths .stamp{margin-right:8px}
@@ -60,11 +75,12 @@
  <button id="river">River district</button>
  <button id="atlas">Strategy atlas</button>
 </nav>
-<section hidden id="predict" class="study">
- <h2>Will the grain arrive?</h2>
- <p>Rising emissions. The same seasons. In 2050, one council builds three ports and another saves its capacity. Every other decision is identical. What will happen in River Delta in 2098?</p>
+<section id="predict" class="study">
+ <span class="stamp">Guided exercise · World v1</span>
+ <h2>The 2050 port decision</h2>
+ <p>In 2050, one council builds three freight ports. Another saves its capacity. Both face the same drought in 2098. Will enough grain reach River Delta?</p>
  <div class="bar"><label>Your prediction<select id="guess"><option value="skip">Explore without guessing</option><option>Both meet demand</option><option>Only ports meet demand</option><option>Both have shortages</option><option>Only holds meet demand</option></select></label>
- <button id="reveal">Compare the two histories →</button><button id="cancelPredict">Cancel</button></div>
+ <button id="reveal">Compare the two histories →</button><button id="cancelPredict">Go to my campaign →</button></div>
 </section>
 <section hidden class="study" id="studyBar">
  <div class="row"><span id="studyName" class="stamp"></span>

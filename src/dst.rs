@@ -8,6 +8,7 @@ use crate::{
     session::*,
 };
 use serde_json::{Value, json};
+pub mod balance;
 pub mod basin;
 pub mod futures;
 pub mod world;
@@ -361,13 +362,26 @@ fn regenerate(trace: &Value) -> Result<Value> {
         .as_u64()
         .and_then(|n| u32::try_from(n).ok())
         .ok_or(Error::Invalid("Invalid trace seed"))?;
-    match trace["case"].as_str() {
+    let mut regenerated = match trace["case"].as_str() {
         Some(basin::CASE) => basin::record(seed),
         Some(world::CASE) => world::record(seed),
+        Some(world::MANDATE) => world::record_edition(seed, crate::world::Edition::V2),
         Some(futures::CASE) => futures::record(seed),
         Some("delta.annual") => campaign(seed, &mut Coverage::default(), true),
         _ => Err(Error::Invalid("Unknown replay case")),
+    }?;
+    // Accept the published v1 source fingerprints only for their own case.
+    // Every input, observation and specification still has to match.
+    let previous = match trace["case"].as_str() {
+        Some(world::CASE) => "3fb908e93c3700ce46d088897957efd1bff4aaec8c2ca928b5e8797c86aeee9d",
+        Some(futures::CASE) => "d75015d1a41cd2b01201bdc0995dc557570ffede3a5ee457e0a08563f5b0babd",
+        Some(basin::CASE) => "4b1e53544ae3c0b84391e211a2151b6642ad9876b7fab9279cb6b0cf2fb9a72e",
+        _ => return Ok(regenerated),
+    };
+    if trace["model"] == previous {
+        regenerated["model"] = json!(previous);
     }
+    Ok(regenerated)
 }
 
 pub fn verify(trace: &Value) -> Result<()> {

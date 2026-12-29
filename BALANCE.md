@@ -1,6 +1,38 @@
 # Testing worldcouncil as a system
 
-[Play offline](README.md) · [World rules](spec/world.md) · [World checks](tests/world.rs) · [Delta rules](RULES.md) · [Delta checks](tests/reference.rs)
+[Play offline](README.md) · [World v2 rules](spec/mandate.md) · [World v2 checks](tests/mandate.rs) · [Delta rules](RULES.md) · [Delta checks](tests/reference.rs)
+
+## World v2 decisions
+
+New campaigns start with World v2. The independent DST checks cover both editions on 4,096 seeds each, totalling 8,192 campaigns and 1,843,200 regional years. Reproduce them with `cargo run --locked --release --bin dst -- world-sweep 4096`. The port lesson and atlas retain v1 for reproducibility. Run `cargo run --locked --release --bin dst -- balance` to repeat the [matched experiments](src/dst/balance.rs). The following results measure specific schedules. They do not measure player skill or rule out a better strategy.
+
+**Can a player finish building by 2050?** For seeds 0–599, shuffle the six v1 Shared essentials projects with Fisher–Yates. Each region uses that same order, then holds for nine terms. Keep trade and conservation on. Draw one gas limit from 0–24 TWh and two percentages from 0–100 for recovery and hydro investment per history. Use the fixed seasons. Replay exactly the same proposals under both editions. This independent protocol allows reproduction without the original reviewer’s random draws.
+
+| Outside emissions | Edition | All needs met | Shortages | Plan refused |
+| --- | --- | ---: | ---: | ---: |
+| Steady | v1 | 426 | 113 | 61 |
+| Steady | v2 | 0 | 518 | 82 |
+| Rising | v1 | 425 | 113 | 62 |
+| Rising | v2 | 0 | 518 | 82 |
+
+A refusal means a project in the prescribed schedule became unavailable. The player can choose a different project or hold. These trials stop at refusal and never count it as a completed game. A completed game counts as clear only if all three regions meet household power and food needs in every year.
+
+**Does habitat compete with maintenance?** In v1 under rising emissions, adding habitat restoration in every region in 2055, 2060 and 2065 raises final habitat from 145 to 270 out of 300 with fixed seasons. Both plans meet needs across all 400 weather seeds. In v2 the same continuous policies erode support and the three rounds of restoration become infeasible on all 400 seeds.
+
+The v2 [Shared essentials schedule](src/world/report.rs) invests in wind and freight early in the Basin, water and crops elsewhere. It relaxes conservation in five terms to rebuild support and renews infrastructure before expiry. Hold the full fixed-season schedule constant across weather seeds 0–399. Compare it with an alternative that restores a field in each region in 2040 instead of funding two granaries and improved Basin crops.
+
+| Outside emissions | Plan | All needs met | Shortages | Refused | Fixed-season habitat / 300 | Fixed-season emissions MtC |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Steady | Maintenance | 400 | 0 | 0 | 149 | 65.909 |
+| Steady | Restore in 2040 | 231 | 169 | 0 | 192 | 65.556 |
+| Rising | Maintenance | 397 | 0 | 3 | 142 | 66.973 |
+| Rising | Restore in 2040 | 53 | 44 | 303 | 183 | 66.480 |
+
+Both choices meet all needs in the separate fixed seasons. Restoration improves habitat and reduces emissions in that example. The alternative loses reliability under variable weather. These choices do not establish an optimum. The support costs, caretaker threshold and service lives are design assumptions that still need player testing.
+
+**What happens after hunger?** The isolated v1 Basin could reach 2099 with a harvest of 74 kt for 4,369 kt of demand, zero support and full construction capacity under steady emissions. In v2, five severe years in the idle opening term put the Basin under caretaker control in 2030. It can build again in 2035. The [mandate case](spec/mandate-case.json) checks both handovers. Hardship slows population growth. The model omits migration and mortality.
+
+**What can regional emissions change?** World v2 starts at 1.37 °C above 1850–1900, using the estimated human contribution for 2025 from [Forster et al.](https://essd.copernicus.org/articles/18/3889/2026/). The steady idle case closes 2034 at 1.641291 °C, a rise of about 0.27 °C in ten ticks. The historical human-induced rate for 2016–2025 provides a comparison only. The game’s deep ocean state and future response remain illustrative. Under rising emissions, the two v2 fixed-season examples in the table end just 0.000001 °C apart. The map highlights regional carbon emissions and labels warming as global context.
 
 ## World consistency review
 
@@ -167,7 +199,7 @@ The [Rust DST runner](src/dst.rs) used seeds 0 through 4,095 with generator and 
 
 The [basin runner](src/dst/basin.rs) exercised 4,096 seeds over 307,200 years. Each history has 15 five-year policy periods. Replaying the same commands as 75 single years preserved every output. The [Atka checks](spec/ecodyco.md) accepted all 75 baseline rows and rejected the altered combustion account.
 
-The 296 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, seven World v1 cases and six experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
+The 300 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, seven World v2 cases and six experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
 
 ## Limits of the delta results
 

@@ -36,6 +36,7 @@ pub fn strategy(pathway: Pathway, kind: u8) -> Campaign {
         }
     }
     Campaign {
+        edition: super::Edition::V1,
         pathway,
         plans,
         weather_seed: None,
@@ -87,4 +88,33 @@ pub fn compare() -> Result<Vec<serde_json::Value>> {
         }
     }
     Ok(results)
+}
+
+/// Sample a maintenance schedule using only opening information.
+pub fn maintained(pathway: Pathway, conserve: bool) -> Result<Campaign> {
+    let mut c = strategy(pathway, if conserve { 1 } else { 2 });
+    c.edition = super::Edition::V2;
+    use Project::*;
+    let supply = [Canals, Seeds, Retrofit, Granary, Port];
+    let basin = [Wind, Port, Retrofit, Seeds, Canals];
+    let demand = [Seeds, Canals, Wind, Granary, Port, Retrofit];
+    let mut state = super::World::open(pathway, None, c.edition)?;
+    for (term, plan) in c.plans.iter_mut().enumerate() {
+        if conserve {
+            let k = term % supply.len();
+            plan.projects = [supply[k], basin[k], supply[k]];
+            plan.energy.recycle_pct = 100;
+            plan.energy.hydro_pct = 100;
+        } else {
+            plan.projects = [demand[term % demand.len()]; 3];
+        }
+        plan.sufficiency = conserve && !matches!(term, 2 | 4 | 6 | 8 | 10);
+        for (project, r) in plan.projects.iter_mut().zip(state.regions()) {
+            if !r.allows(*project) {
+                *project = Project::Hold;
+            }
+        }
+        state = state.council(*plan)?.0;
+    }
+    Ok(c)
 }

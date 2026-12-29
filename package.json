@@ -2,9 +2,10 @@
   "name": "worldcouncil-ui",
   "type": "module",
   "private": true,
+  "license": "Apache-2.0",
   "engines": { "node": "^24.0.0 || ^26.0.0" },
   "scripts": {
-    "build:engine": "cargo build --locked --release --target wasm32-wasip1 --bin worldcouncil",
+    "build:engine": "CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS=\"--remap-path-prefix=$HOME=/builder\" cargo build --locked --release --target wasm32-wasip1 --bin worldcouncil",
     "build": "npm run build:engine && astro build",
     "dev": "npm run build:engine && astro dev",
     "test": "cargo test --locked"

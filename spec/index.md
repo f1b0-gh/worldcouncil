@@ -4,7 +4,17 @@ okf_version: "0.3"
 
 # worldcouncil specifications
 
-[Comparisons, the river district and the atlas](futures.md) extend World v1 with replayable experiments.
+[World v2](mandate.md) adds renewal, political costs and a temporary caretaker council. Run the public checks from the repository root with Rust alone.
+
+```sh
+cargo test --locked --test mandate
+cargo run --locked --bin dst -- mandate
+cargo run --locked --release --bin dst -- balance
+```
+
+The [observed case](mandate-case.json) is generated through the same transitions used by the game. The [predicate](mandate.json) specifies policy costs, a loss of authority, recovery, renewal and initial warming. With access to the private Atka CLI, run `atka evaluate spec/mandate.json mandate spec/mandate-case.json`.
+
+[Comparisons, the river district and the atlas](futures.md) describe the original experiments. The port decision and atlas retain World v1. The river district and pinned comparisons use the current campaign’s edition.
 
 [World v1](world.md) defines the common climate, regional supplies, policy order and bilateral transfers. The following commands check the rising-emissions Shared essentials campaign with the Atka CLI described below.
 

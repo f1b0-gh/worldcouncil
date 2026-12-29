@@ -1,4 +1,4 @@
-//! World v1. One immutable opening atmosphere, three concurrent regional
+//! One immutable opening atmosphere, three concurrent regional
 //! accounts, a clearing step, then one climate advance. No I/O or host RNG.
 mod region;
 pub mod report;
@@ -42,6 +42,26 @@ pub enum Project {
     Expand,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Edition {
+    // Historical downloads do not have an edition field.
+    #[default]
+    V1,
+    V2,
+}
+impl Edition {
+    fn original(&self) -> bool {
+        *self == Self::V1
+    }
+    pub(crate) fn climate(self) -> Climate {
+        let mut climate = Climate::world();
+        if self == Self::V2 {
+            climate.surface = crate::climate::MicroKelvin::world_2025();
+        }
+        climate
+    }
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Plan {
@@ -61,6 +81,9 @@ impl Default for Plan {
     }
 }
 impl Plan {
+    pub fn support_cost(self) -> u64 {
+        u64::from(self.trade) + 2 * u64::from(self.sufficiency)
+    }
     pub fn continuing(self) -> Self {
         Self {
             projects: [Project::Hold; 3],
@@ -72,6 +95,8 @@ impl Plan {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Campaign {
+    #[serde(default, skip_serializing_if = "Edition::original")]
+    pub edition: Edition,
     pub pathway: Pathway,
     pub weather_seed: Option<u32>,
     pub plans: Vec<Plan>,
@@ -79,9 +104,19 @@ pub struct Campaign {
 impl Default for Campaign {
     fn default() -> Self {
         Self {
+            edition: Edition::V1,
             pathway: Pathway::Steady,
             weather_seed: None,
             plans: Vec::new(),
+        }
+    }
+}
+
+impl Campaign {
+    pub fn current() -> Self {
+        Self {
+            edition: Edition::V2,
+            ..Self::default()
         }
     }
 }
@@ -205,16 +240,19 @@ pub struct World {
 
 impl World {
     pub fn new(pathway: Pathway, weather_seed: Option<u32>) -> Result<Self> {
+        Self::open(pathway, weather_seed, Edition::V1)
+    }
+    pub fn open(pathway: Pathway, weather_seed: Option<u32>, edition: Edition) -> Result<Self> {
         pathway.outside(2025)?;
         Ok(Self {
             year: 2025,
-            climate: Climate::world(),
+            climate: edition.climate(),
             scenario: Scenario {
                 pathway,
                 horizon: 2100,
                 weather_seed,
             },
-            regions: Region::opening(),
+            regions: Region::opening(edition),
             cumulative_tc: 0,
         })
     }
@@ -253,7 +291,7 @@ impl World {
             Trade::default()
         };
         for (region, row) in self.regions.iter_mut().zip(&mut regions) {
-            region.finish(row, (year + 1).is_multiple_of(5));
+            region.finish(row, (year + 1).is_multiple_of(5), plan);
         }
         self.cumulative_tc += regions.iter().map(Account::emitted_tc).sum::<u64>();
         let sector_mtc = self.cumulative_tc / 1_000_000 - before.cumulative_tc / 1_000_000;
@@ -281,6 +319,12 @@ impl World {
         }
         for (i, project) in plan.projects.iter().enumerate() {
             if !self.regions[i].allows(*project) {
+                if self.regions[i].caretaker() {
+                    return Err(Error::Refused(format!(
+                        "{} is under caretaker control. Hold construction this term.",
+                        NAMES[i]
+                    )));
+                }
                 return Err(Error::Refused(format!(
                     "{} lacks the capacity or land for this project, or has already built it.",
                     NAMES[i]
@@ -301,7 +345,7 @@ pub fn replay(campaign: &Campaign) -> Result<(World, Vec<Year>)> {
     if campaign.plans.len() > 15 {
         return Err(Error::Invalid("At most fifteen world councils"));
     }
-    let mut world = World::new(campaign.pathway, campaign.weather_seed)?;
+    let mut world = World::open(campaign.pathway, campaign.weather_seed, campaign.edition)?;
     let mut rows = Vec::with_capacity(campaign.plans.len() * 5);
     for &plan in &campaign.plans {
         let (next, period) = world.council(plan)?;

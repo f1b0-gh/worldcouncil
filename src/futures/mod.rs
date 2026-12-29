@@ -109,8 +109,11 @@ pub fn explore(task: Task) -> Result<Value> {
         } => {
             if left.campaign.pathway != right.campaign.pathway
                 || left.campaign.weather_seed != right.campaign.weather_seed
+                || left.campaign.edition != right.campaign.edition
             {
-                return Err(Error::Invalid("Branches must share a pathway and weather"));
+                return Err(Error::Invalid(
+                    "Branches must share rules, pathway and weather",
+                ));
             }
             let a = left.forecast()?;
             let mut b = right.forecast()?;

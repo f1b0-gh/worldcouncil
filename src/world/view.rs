@@ -1,7 +1,7 @@
 //! The browser submits a policy journal and a single action. Projections run
 //! on a copy and never enter the journal. Only the Rust reducer adopts plans.
 use super::{
-    Campaign, NAMES, PROJECTS, Plan, Year, replay,
+    Campaign, Edition, NAMES, PROJECTS, Plan, Year, replay,
     report::{self, Summary},
 };
 use crate::{Error, Result, climate::Pathway};
@@ -56,7 +56,11 @@ pub(crate) fn resolve(mut campaign: Campaign, action: Option<Action>) -> Result<
             );
         }
         Some(Action::Example { pathway, conserve }) => {
-            campaign = report::strategy(pathway, if conserve { 1 } else { 2 });
+            campaign = if campaign.edition == Edition::V2 {
+                report::maintained(pathway, conserve)?
+            } else {
+                report::strategy(pathway, if conserve { 1 } else { 2 })
+            };
         }
         None => {}
     }
@@ -71,8 +75,10 @@ pub(crate) fn resolve(mut campaign: Campaign, action: Option<Action>) -> Result<
             .unwrap_or_default()
             .continuing()
     });
+    let mut next = state;
     if !done || draft.is_some() {
         let (mut projection, period) = state.council(plan)?;
+        next = projection;
         rows.extend(period);
         while projection.year() < 2100 {
             let (next, period) = projection.council(plan.continuing())?;
@@ -84,6 +90,7 @@ pub(crate) fn resolve(mut campaign: Campaign, action: Option<Action>) -> Result<
         campaign,
         plan,
         state,
+        next,
         rows,
     })
 }
@@ -92,6 +99,7 @@ pub(crate) struct Forecast {
     pub campaign: Campaign,
     pub plan: Plan,
     pub state: super::World,
+    next: super::World,
     pub rows: Vec<Year>,
 }
 
@@ -104,6 +112,7 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
         campaign,
         plan,
         state,
+        next,
         rows,
     } = forecast;
     let year = state.year();
@@ -112,14 +121,30 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
         .regions()
         .map(|region| PROJECTS.map(|p| region.allows(p)));
     let capacity = state.regions().map(|region| region.capacity());
+    let active = campaign.edition == Edition::V2;
+    let mandates = state
+        .regions()
+        .iter()
+        .zip(next.regions())
+        .map(|(r, successor)| {
+            json!({
+                "costs":PROJECTS.map(|p|r.cost(p)),
+                "caretaker":r.caretaker(),"expiry":r.expiries(year),
+                "nextCaretaker":successor.caretaker(),"nextCapacity":successor.capacity()
+            })
+        })
+        .collect::<Vec<_>>();
     let summary = Summary::from_rows(rows);
     let offset = if done { 70 } else { campaign.plans.len() * 5 };
     let council = Summary::from_rows(
         rows.get(offset..offset + 5)
             .ok_or(Error::Balance("world preview length"))?,
     );
-    Ok(json!({"view":{"edition":"world-v1","year":year,"done":done,
-        "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
-        "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
-    }}))
+    Ok(
+        json!({"view":{"edition":if active{"world-v2"}else{"world-v1"},"year":year,"done":done,
+            "mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
+            "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
+            "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
+        }}),
+    )
 }

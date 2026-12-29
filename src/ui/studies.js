@@ -22,7 +22,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
       returnYear=el("year").value;
       returnRegion=el("region").value;
     }
-    hide("predict",true);
+    predict(false);
     hide("paths open switchCampaign exampleNote",exploring);
     hide("studyBar",!exploring);
     hide("pairLedger chooseSide",!comparison);
@@ -56,7 +56,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
         el("year").value=2098;
         el("region").value=0;
       }
-      text("studyName",c.example?"2050 · Freight ports":"Plan comparison");
+      text("studyName",c.example?"World v1 · 2050 freight ports":"Plan comparison");
       text("studyNote",c.example?"The only changed decision is whether all three regions build ports in 2050. The map shows the selected history.":
         (c.editable?"Change the alternate draft or undo a council. Your pinned plan and original decisions stay intact.":"The pinned plan is read-only. Switch to Alternate to try a change.")+
         (c.decisions.length?" Different councils · "+c.decisions.join(", "):" The policies match."));
@@ -82,12 +82,16 @@ function setupStudies({el,text,n,run,render,select,current}) {
     saved=district=advice=null;
     el("year").value=returnYear;
     el("region").value=returnRegion;
-    render(original);
+    render(original,true);
     el(opener==="reveal"?"ports":opener)?.focus();
   };
   el("pin").onclick=()=>request({type:"pin",position:position()},"side1");
-  el("ports").onclick=()=>{el("predict").hidden=false;el("guess").focus();};
-  el("cancelPredict").onclick=()=>{el("predict").hidden=true;el("ports").focus();};
+  function predict(active) {
+    el("predict").hidden=!active;
+    document.querySelectorAll(".place").forEach(button=>button.inert=active);
+  }
+  el("ports").onclick=()=>{predict(true);el("guess").focus();};
+  el("cancelPredict").onclick=()=>{predict(false);el("ports").focus();};
   el("reveal").onclick=()=>{
     attempts=0; hints.clear();el("quiz").reset();el("hint").open=false;text("feedback","");logHelp();
     request({type:"ports",side:1},"side1");
@@ -186,7 +190,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
     const policies={technology:"Standard demand. Crops first, then irrigation, wind, grain, ports and retrofits.",
       sufficiency:"Lower waste and cooling. Irrigation, crops, retrofits, wind, grain and ports.",
       conservation:"Sufficiency plus two rounds of habitat restoration in every region."};
-    text("atlasMethod",advice.paired+" of "+advice.trials+" weather seeds were feasible for all three strategies. Each plan is fixed before the weather is drawn. Select a priority to reorder them.");
+    text("atlasMethod","World v1 · "+advice.paired+" of "+advice.trials+" weather seeds were feasible for all three strategies. Each plan is fixed before the weather is drawn. Select a priority to reorder them.");
     el("advisers").replaceChildren();
     for(const t of advice.strategies){
       const article=document.createElement("article");
@@ -208,5 +212,5 @@ function setupStudies({el,text,n,run,render,select,current}) {
       el("advisers").append(article);
     }
   }
-  return {original:()=>saved,display,ledger,edit};
+  return {original:()=>saved,display,ledger,edit,predict};
 }

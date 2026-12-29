@@ -38,6 +38,12 @@ h1,h2{font:normal clamp(38px,4vw,60px)/1.07 Georgia,serif;letter-spacing:-.04em}
 h2{font-size:clamp(25px,2.4vw,34px)}
 h3{font-size:16px}
 .intro{margin:20px 0}
+body:has(#predict:not([hidden])) :is(.guideLink,.campaignVersion){display:none}
+#saving.warn,.explain.warn{color:var(--rust);font-weight:600}
+#climateContext{color:#c1dfd3;font-size:12px;margin-top:8px}
+#assetDates{font-size:13px;margin:6px 0}
+#assetDates p{margin-block:5px}
+#policyCost{display:block;margin-top:6px}
 .intro p{color:var(--slate);margin-top:5px}
 #outside{margin-left:7px}
 label,small,.fine{font-size:13px;color:var(--slate)}
@@ -123,7 +129,7 @@ thead{font-size:12px;color:var(--slate)}
 <Engine />
 <header>
  <div class="brand"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13483e"/><path d="M7 25 21 5 17 20Z" fill="#ffb16b"/><path d="M17 20 29 11 15 31 7 25Z" fill="#e1edcd"/></svg>worldcouncil</div>
- <nav><a href={links.delta}>Delta</a><a href={links.ecodyco}>EcoDyco</a><a href="#examples">Scenarios</a><a href="#field">Guide</a></nav>
+ <nav><span class="fine" id="saving" role="status"></span><a class="guideLink" href="#field">Guide</a></nav>
 </header>
 <main>
  <div class="intro row">
@@ -136,7 +142,7 @@ thead{font-size:12px;color:var(--slate)}
   <section class="map" aria-label="World outlook">
     <div class="hud">
       <div><span>Regional population</span><strong id="population"></strong></div>
-      <div><span>Global warming</span><strong id="surface"></strong></div>
+      <div><span>Regional emissions</span><strong id="emitted"></strong></div>
       <div><span>Food shortfall</span><strong id="food"></strong></div>
       <div><span>Power shortfall</span><strong id="power"></strong></div>
     </div>
@@ -147,6 +153,7 @@ thead{font-size:12px;color:var(--slate)}
       </div>
       <input type="range" min="2025" max="2099" id="year" value="2025" aria-label="Inspect year">
       <p id="shipments"></p>
+      <p id="climateContext">Global warming <span id="surface"></span> · Driven mainly by emissions outside these regions.</p>
     </div>
   </section>
   <section id="pairLedger" class="study" hidden>
@@ -181,9 +188,14 @@ thead{font-size:12px;color:var(--slate)}
     <div class="stamp" id="period"></div>
     <div id="controls">
       <div id="projects"></div>
-      <p class="fine">Each project costs 1 capacity. Industry replenishes it over time.</p>
+      <p class="fine" id="costRule"></p>
+      <details id="assetPanel"><summary>Works and renewal dates</summary>
+        <p class="fine">Works last 30 years. Renew fixed works in their last term for 0.5 capacity. Retired wind sites return to open land.</p>
+        <div id="assetDates"></div>
+      </details>
       <label class="check"><input type="checkbox" id="trade">Share surplus food and power</label>
       <label class="check"><input type="checkbox" id="sufficiency">Reduce food waste and cooling use</label>
+      <small id="policyCost"></small>
       <details>
         <summary>Energy &amp; recycling policy</summary>
         <label class="slider">Annual gas limit (TWh)<input type="range" min="0" max="24" id="gas"/><output id="gasValue" for="gas"></output></label>
@@ -194,6 +206,7 @@ thead{font-size:12px;color:var(--slate)}
     <p class="notice" id="impact" aria-live="polite"></p>
     <button id="pass">Adopt plan</button>
     <p id="projection" class="fine"></p>
+    <p class="fine" id="hunger" style="margin-top:8px"></p>
   </aside>
  </div>
  <section class="accounts" id="regionAccounts">
@@ -210,13 +223,13 @@ thead{font-size:12px;color:var(--slate)}
     <h2 id="saveTitle">Explore a different future</h2>
     <p id="exampleNote">Load a complete 75-year example under the selected outside pathway. Undo councils to try a different ending. Download your current decisions before switching runs.</p>
     <div class="row"><nav id="switchCampaign"><button id="care">Shared essentials</button><button id="build">Build for demand</button><button id="reset">New campaign</button></nav>
-    <nav><a class="button" download="worldcouncil-v1.json" id="save">Download decisions ↓</a><button id="open">Load file</button><input id="file" type="file" accept=".json,application/json" hidden></nav></div>
-    <p class="fine">This campaign stays in your tab. The download includes adopted plans. Your delta save stays separate.</p>
+    <nav><a class="button" download="worldcouncil-v2.json" id="save">Download decisions ↓</a><button id="open">Load file</button><input id="file" type="file" accept=".json,application/json" hidden></nav></div>
+    <p class="fine">Autosave keeps the campaign and draft in this browser when storage is available. Downloads include adopted plans only. The Delta game has a separate save.</p>
     <details id="history"><summary>Adopted plans</summary><ol id="journal"></ol></details>
  </section>
  <div id="field"><Guide name="world" prefix="../" /></div>
 </main>
-<footer><span>worldcouncil · World v1 · Fictional regions</span><a href={links.delta}>Return to The Inheritance of Water</a></footer>
+<footer><span>worldcouncil · <span class="campaignVersion"><span id="edition">World v2</span> · </span>Fictional regions</span><nav><a href={links.delta}>The Inheritance of Water</a><a href={links.ecodyco}>EcoDyco</a><a href={links.heatwave}>Heatwave</a></nav></footer>
 <script is:inline set:html={studies}></script>
 <script is:inline set:html={client}></script>
 </body>

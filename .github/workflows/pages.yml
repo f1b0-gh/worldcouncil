@@ -17,6 +17,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: '1.99.1'
+      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,16 +28,27 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: rustup target add wasm32-wasip1
+      - name: Pin the compiler and source paths used in the offline WASM build
+        run: |
+          echo "RUSTUP_HOME=$HOME/.rustup" >> "$GITHUB_ENV"
+          echo "CARGO_HOME=$HOME/.cargo" >> "$GITHUB_ENV"
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-wasip1
       - run: cargo test --locked
       - run: npm ci --ignore-scripts
+      - name: Compare every offline file with the published archive
+        run: |
+          npm run build
+          unzip -q worldcouncil-offline.zip -d "$RUNNER_TEMP/offline"
+          diff -qr dist "$RUNNER_TEMP/offline"
+      - name: Play the port exercise and campaign in Chrome
+        run: cargo test --locked --test browser -- --ignored
       - name: Build the game and field guides for GitHub Pages
         env:
           SITE_BASE: /${{ github.event.repository.name }}/
-          ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build -- --base "$SITE_BASE"
       - name: Check published routes
         run: |
+          grep -q 'The 2050 port decision' dist/index.html
           grep -q 'Three regions, one climate' dist/index.html
           grep -q 'The Inheritance of Water' dist/delta/index.html
           test -s dist/ecodyco/index.html

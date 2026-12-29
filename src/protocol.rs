@@ -55,7 +55,7 @@ pub enum Request {
         task: Box<crate::futures::Task>,
     },
     World {
-        #[serde(default)]
+        #[serde(default = "world::Campaign::current")]
         campaign: world::Campaign,
         action: Option<world::view::Action>,
     },

@@ -74,6 +74,10 @@ impl MtC {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct MicroKelvin(i64);
 impl MicroKelvin {
+    /// 2025 human-induced warming estimate, used as an opening proxy in World v2.
+    pub(crate) fn world_2025() -> Self {
+        Self(1_370_000)
+    }
     pub fn value(self) -> i64 {
         self.0
     }

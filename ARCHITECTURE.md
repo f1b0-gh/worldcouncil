@@ -36,7 +36,7 @@ sequenceDiagram
 
 ### What changes the journal?
 
-Try **Drip irrigation** in River Delta in 2025. The interface disables projects already built. The [browser action test](tests/world.rs) also sends a duplicate request directly to Rust to verify that the engine enforces the rule.
+Try **Drip irrigation** in River Delta in 2025. The interface disables a new fixed project until its last term of service. The [browser action test](tests/world.rs) also sends a duplicate request directly to Rust to verify that the engine enforces the rule.
 
 | Action | Adopted plans | Current council | What appears on the timeline |
 | --- | ---: | ---: | --- |
@@ -47,6 +47,14 @@ Try **Drip irrigation** in River Delta in 2025. The interface disables projects 
 
 A complete campaign contains fifteen plans. The last production year is 2099. The 2100 handover has no extra harvest or climate step.
 
+## Editions and mandates
+
+A fresh `{"kind":"world"}` request creates [World v2](spec/mandate.md). The [protocol](src/protocol.rs) handles this separately from an explicit campaign without an edition, which always means [World v1](spec/world.md). The port lesson and strategy atlas use fixed v1 histories. A pinned comparison and the river district inherit the player’s edition. Rust rejects comparisons across editions, pathways or weather seeds.
+
+The regional [mandate](src/world/region.rs) counts five-year terms of service for fixed works and each new turbine site. A renewal resets the clock and occupies the local project slot. At handover, expiring wind releases its land. An expiring granary can release its final batch once. The closing inventory determines what the next harvest can use.
+
+After transfers, the region updates support and counts years with at least 10% unmet food. Three such years in a term trigger one caretaker term with zero opening capacity. Operating rules still apply. The following handover restores at least one unit of capacity. The [DST observer](src/dst/world.rs) reconstructs support, construction credit, caretaker terms, wind sites and active ports from the journal and annual accounts.
+
 ## One year across three regions
 
 [`World::tick`](src/world/mod.rs) owns the calendar and the one shared atmosphere. Each region owns its land, industry and inventories. The order of operations determines which resources can be used this year.
@@ -56,7 +64,7 @@ A complete campaign contains fifteen plans. The last production year is 2099. Th
 3. **Settle trade.** [`Trade::settle`](src/world/mod.rs) moves food and electricity from surplus to unmet demand when sharing is enabled. Each shipment has a sender, receiver and limit. Imported power can cover household needs. It cannot restart that year’s planting. Regions then close their grain accounts and update support.
 4. **Advance climate once.** Add regional combustion and land releases in tonnes of carbon. Pass whole megatonnes to [`Climate::step`](src/climate.rs), carry the remainder forward and add the outside pathway once. The closing temperature affects next year’s demand and river flow. [`Year::audit`](src/world/mod.rs) checks the accounts before the step returns.
 
-The [world specification](spec/world.md) gives the units, opening carbon budget and annual equations. A shortage is a possible outcome. A shipment that creates grain is an accounting error.
+The [v1 specification](spec/world.md) gives the units, opening carbon budget and annual equations. A shortage is a possible outcome. A shipment that creates grain is an accounting error.
 
 ### Where EcoDyco fits
 
@@ -68,7 +76,7 @@ The basin supplies its own river energy, demand law and emissions scale. The wor
 
 | Game | Rust entry point | State and recovery |
 | --- | --- | --- |
-| Three regions | [`world`](src/world/view.rs) | The tab holds the campaign and draft. A `worldcouncil-v1.json` download contains the outside pathway, optional weather seed and ordered adopted plans. Loading replays them from 2025. Drafts and projected balances stay out of the file. |
+| Three regions | [`world`](src/world/view.rs) | Browser storage holds the campaign and draft. A `worldcouncil-v2.json` download contains the edition, outside pathway, optional weather seed and ordered adopted plans. Loading replays them from 2025. Drafts and projected balances stay out of the file. |
 | Delta | [`open`, `delta`, `finish`](src/session.rs) | The browser keeps an adopted journal in local storage and an interrupted adoption ticket in session storage. Unadopted edits disappear on reload. |
 | EcoDyco basin | [`ecodyco`](src/ecodyco/mod.rs) | The current and pinned runs stay in the tab. The [basin interface](src/ui/ecodyco.js) downloads replay input as `basin-v1.json`. The native runner can recompute its annual accounts. |
 | Before the Heatwave | [`valley`, `heat`](src/heatwave.rs) | A new valley takes a browser-supplied seed. Branches replay the same hidden copper condition. Reloading starts a new valley. Orders and receipts are simulated. |
@@ -76,6 +84,8 @@ The basin supplies its own river energy, demand law and emissions scale. The wor
 **Why does the delta need a second message?** Adopting a delta plan changes browser storage. Rust first returns a proposed write and a ticket identifying the decision, parent history, revision and plan. The [browser transport](src/ui/transport.js) records the ticket, checks the previous journal and attempts the write. It reports success or failure through `finish`. Rust exposes the new session only on success.
 
 If the tab reloads between those steps, `open` receives the saved journal and pending ticket. An exact retry of a recorded decision returns the existing result. Reusing the ID for a different plan fails. The [recovery specification](spec/replay.md) covers interruptions before and after the write. The browser still depends on storage availability.
+
+The [world interface](src/ui/world.js) writes the accepted campaign and draft under `worldcouncil.world`. It checks for a changed value before writing, using a browser lock when available. It excludes alternate histories and projections. On reload, Rust replays adopted plans and validates the draft. An unreadable save remains in place until explicit discard. Failed writes and conflicting tabs trigger a warning and leave file export available. Only the delta uses the separate retry ticket protocol.
 
 ## Trace the 2050 port decision
 
@@ -106,15 +116,15 @@ cargo test --locked --test world invalid_plans_and_replayed_browser_actions
 cargo test --locked --test futures ports_isolate_one_decision_and_identify_both_sources
 cargo build --locked --release --bin dst
 target/release/dst ports
-target/release/dst world-record 7 | target/release/dst replay
+target/release/dst mandate-record 7 | target/release/dst replay
 ```
 
 The port report should match [the reviewed observation](spec/ports-case.json). The final command should return `{"matched":true}`. A World DST record includes the campaign, seed, generator and scheduler versions, model and specification digests, and annual observations. The smaller player download contains the inputs needed to play again.
 
-The [Atka CLI](spec/index.md) evaluates observations separately from the game. The [native and WebAssembly comparison](README.md#run-the-models-directly) checks that the two builds agree on the same requests. The [scenario results](BALANCE.md) document what the model can establish and where its assumptions limit interpretation.
+The [Rust tests](tests/mandate.rs) compare observations with public fixtures. The separate [Atka CLI](spec/index.md) can evaluate the predicates with access to that project. The [native and WebAssembly comparison](REPLAY.md#run-the-models-directly) checks that the two builds agree on the same requests. The [scenario results](BALANCE.md) document what the model can establish and where its assumptions limit interpretation.
 
 ## How the game ships
 
 [`npm run build`](package.json) compiles the Rust executable for `wasm32-wasip1` and builds static pages with Astro and Astrok. [Engine.astro](src/ui/Engine.astro) embeds the binary, worker and transport in each page. [Guide.astro](src/ui/Guide.astro) renders the [Markdown field guides](knowledge/index.md) and links to their downloadable sources.
 
-The [routes](src/pages/%5B...game%5D.astro) preserve the offline entry points. The downloaded campaign opens at `world/index.html` and the delta at `index.html`. The [Pages workflow](.github/workflows/pages.yml) runs the Rust tests, builds with the repository base path, checks the routes and guide files, then publishes `dist/`. The hosted campaign opens at [the site root](https://f1b0-gh.github.io/worldcouncil/) and the delta at [`delta/`](https://f1b0-gh.github.io/worldcouncil/delta/). Both run the simulation on the player’s device.
+The [routes](src/pages/%5B...game%5D.astro) preserve the offline entry points. The downloaded campaign opens at `world/index.html` and the delta at `index.html`. The [Pages workflow](.github/workflows/pages.yml) runs the Rust tests, compares the unpacked ZIP byte for byte with a fresh offline build, plays the [browser test](tests/browser.rs), then builds with the repository base path, checks routes and guide files and publishes `dist/`. The hosted campaign opens at [the site root](https://f1b0-gh.github.io/worldcouncil/) and the delta at [`delta/`](https://f1b0-gh.github.io/worldcouncil/delta/). Both run the simulation on the player’s device.

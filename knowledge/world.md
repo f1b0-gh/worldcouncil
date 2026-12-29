@@ -3,25 +3,37 @@ type: Guide
 title: How to govern three regions
 ---
 
+## Start with the port decision
+
+Predict whether the Delta will have enough grain in 2098. Compare the two histories and check your explanation. **Return to my campaign** takes you to the council. The exercise and strategy atlas use the original World v1 rules. A new campaign uses World v2.
+
 ## Your first council
 
 The River Delta grows food, Foundry Basin has the most people and the Highlands have the wettest catchment. Each has its own industry, fields, grid, water and political support. All share one atmosphere.
 
 Start in 2025. The Basin is short of food. Turn on **Share surplus food and power** and follow the route across the map. The exporting region can send only its surplus. Select a region to read its accounts. Gold routes carry food and white routes carry power.
 
-Each decision covers five years. You can fund one project per region. Choose **Hold capacity** to defer construction. Changes are drafts until you adopt them. Undo reopens the last decision. Downloads include the outside pathway and adopted plans. Load the file here to resume. A new campaign unlocks the outside pathway selector.
+Each decision covers five years. You can fund one project per region. Choose **Hold capacity** to defer construction. Changes are drafts until you adopt them. Undo reopens the last decision. Downloads include the outside pathway and adopted plans. Load the file here to resume. A new campaign unlocks the outside pathway selector. The browser saves your campaign and draft locally when possible. A download contains only adopted decisions. Loading an older file keeps World v1 rules until you choose **New campaign**.
+
+## Keep the council working
+
+Every year a region earns two support points before losses. Sharing costs one and cutting waste and cooling costs two. Keeping both on draws down support even in good years. Below 40 support, a region can bank at most one unit of construction capacity and rebuild at most 0.12 per year.
+
+If a region misses at least 10% of its food needs in three years of a term, a caretaker takes over for the next five years. You can still change trade and energy policy. The region must hold construction until the following election, when at least one unit of capacity returns. Shortages slow population growth. The simulation omits mortality and migration.
+
+Check **Works and renewal dates**. Projects normally cost one unit. Renew fixed works during their final term for half a unit, or wait until they expire and rebuild at full price. Each occupies a project slot. Works last 30 years including the year of construction. Retiring turbines release their land. Restoring a field costs 1.5 units and permanently changes land use until you clear it again.
 
 ## What to inspect
 
 The timeline shows past decisions, the current draft and a projection with the same operating policy and no further construction. Jump to the 2098 drought to inspect what the final council could inherit. Compare the bills for household power and food with actual deliveries. A year with enough food across all regions can still have local shortages when a route is too small.
 
-The regional population indicator sums the three regions. The temperature anomaly and atmospheric CO₂ concentration apply worldwide. Habitat is an index of mature area and ecological condition. It affects fisheries. Smaller habitats and heavier timber extraction slow recovery. Support below 40 halves how quickly industry renews construction capacity.
+The regional population indicator sums the three regions. The temperature anomaly and atmospheric CO₂ concentration apply worldwide. Habitat is an index of mature area and ecological condition. It affects fisheries. Smaller habitats and heavier timber extraction slow recovery. Regional emissions measure your choices directly. The outside pathway drives most of the temperature change.
 
 ## Try two strategies
 
-**Shared essentials** reduces food waste and cooling use. The councils share surpluses and invest in irrigation, crops, cool buildings, wind, grain reserves and freight ports. A granary can carry 2,500 kilotonnes into the next harvest. It loses 5% each year. Two ports are needed to expand a route from 1,200 to 3,000 kilotonnes a year.
+**Shared essentials** keeps routes open. The Basin builds wind and ports early while the Delta and Highlands start with water and crops. Some terms return to normal demand to recover political support. A granary can carry 2,500 kilotonnes into the next harvest. It loses 5% each year. Two ports are needed to expand a route from 1,200 to 3,000 kilotonnes a year.
 
-**Build for demand** keeps standard consumption and invests first in crops. Try both examples with steady outside emissions and then with rising emissions. Undo later councils to make a different choice.
+**Build for demand** keeps standard consumption and invests first in crops. Both examples hold construction where the next scheduled project is unavailable. Try both examples with steady outside emissions and then with rising emissions. Undo later councils to make a different choice.
 
 New construction takes effect after the first harvest. Restoration needs five years to mature. Clearing habitat releases carbon and reduces future habitat benefits. Energy investment goes to hydro and gas. Metal recovery competes with industry for power. Gas limits apply separately to each region.
 
@@ -45,4 +57,4 @@ Try **Repair once** and use **Next works** twice to inspect the first overhaul. 
 
 ## Ask the advisers
 
-**Strategy atlas** tests three fixed plans with the same 32 weather seeds under the outside emissions pathway you selected. It starts again in 2025. Choose a priority and inspect a trial where a different plan does better. Each trial uses the same weather as its alternative. The order can change with a different sample size. A first-place plan can still leave people short of food.
+**Strategy atlas** uses World v1 to test three fixed plans with the same 32 weather seeds under the outside emissions pathway you selected. It starts again in 2025. Choose a priority and inspect a trial where a different plan does better. Each trial uses the same weather as its alternative. The order can change with a different sample size. A first-place plan can still leave people short of food.

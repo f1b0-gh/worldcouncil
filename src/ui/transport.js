@@ -13,7 +13,7 @@ function connect(game, render, experiment) {
   const report = text => {status.textContent = text || storageWarning;status.hidden = !status.textContent;};
   let saved = null, busy = false, focus, ready = false;
   function opening() {
-    if (game === "world") return {kind:game};
+    if (game === "world") return experiment.open();
     if (game === "ecodyco") return {kind:game,experiment:experiment()};
     if (game === "delta") return {kind:"open",save:saved,retry};
     return {kind:"valley",seed:crypto.getRandomValues(new Uint32Array(1))[0]};
@@ -61,6 +61,10 @@ function connect(game, render, experiment) {
     if (game === "delta") {
       try { sessionStorage.removeItem(retryKey); } catch { /* Storage is disabled. */ }
     }
+    if (game === "world" && !ready && data.error && experiment.recover()) {
+      send({kind:game});
+      return;
+    }
     if (data.error && retry) {
       retry = null;
       storageWarning = "An interrupted plan could not be restored. Check the latest saved council.";
@@ -77,7 +81,8 @@ function connect(game, render, experiment) {
   worker.onerror = () => failed("The local simulation could not start. Reload the page to retry.");
   byId("discard").onclick = () => {
     if (!confirm("Permanently discard this unreadable save?")) return;
-    if (localStorage.getItem(key) === saved) localStorage.removeItem(key);
+    if (game === "world") experiment.discard();
+    else if (localStorage.getItem(key) === saved) localStorage.removeItem(key);
     location.reload();
   };
   send(opening(),null,byId("wasm").textContent);

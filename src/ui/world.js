@@ -16,6 +16,60 @@
     expand:["Clear habitat","Add 1,000 km² of fields and release 100,000 tC."]
   };
   let view, link, jump = true;
+  // Only persist Rust-accepted journals and drafts. Study views are temporary.
+  const key = "worldcouncil.world";
+  let saved = null, blocked = false, dirty = false, revision = 0;
+  function warn(message) {
+    blocked = true;
+    el("saving").className = "warn";
+    text("saving",message+" Download decisions before leaving.");
+  }
+  window.addEventListener("beforeunload",event=>{
+    if (dirty) { event.preventDefault(); event.returnValue=true; }
+  });
+  const storage = {
+    open(){
+      try {
+        saved = localStorage.getItem(key);
+        if (saved !== null) {
+          if (saved.length>65536) throw Error();
+          const {campaign,draft} = JSON.parse(saved);
+          if (!campaign) throw Error();
+          return {kind:"world",campaign,action:draft==null?null:{type:"preview",plan:draft}};
+        }
+      } catch {
+        if (!storage.recover()) warn("Autosave unavailable.");
+      }
+      return {kind:"world"};
+    },
+    recover(){
+      if (saved===null || blocked) return false;
+      warn("Unreadable save preserved.");
+      el("discard").hidden=false;
+      return true;
+    },
+    discard(){
+      if (localStorage.getItem(key)===saved) localStorage.removeItem(key);
+    },
+    persist({campaign,draft,done}){
+      const value = JSON.stringify({campaign,draft:done?null:draft});
+      const current = ++revision;
+      dirty = true;
+      if (blocked) return;
+      const write = () => {
+        if (blocked || current!==revision) return;
+        if (localStorage.getItem(key)!==saved) return warn("Save changed in another tab.");
+        if (value!==saved) localStorage.setItem(key,value);
+        saved=value;
+        dirty=false;
+        text("saving","Saved in this browser");
+      };
+      try {
+        if (navigator.locks) navigator.locks.request(key,write).catch(()=>warn("Autosave unavailable."));
+        else write();
+      } catch { warn("Autosave unavailable."); }
+    }
+  };
   const places = [...document.querySelectorAll(".place")];
   const sliders = ["gas","recycle","hydro"];
   const projectInputs = [];
@@ -81,6 +135,7 @@
     text("yearLabel",y.year);
     text("phase",y.year < view.year ? "Adopted" : y.year < view.year + 5 ? "Draft" : "Projection");
     text("population",n(y.population/1e6)+" M");
+    text("emitted",n(y.emissions/1000)+" ktC");
     text("surface","+"+n(y.surface/1e6)+" °C");
     for (const [id,gap,unit] of [["food",y.foodGap," kt"],["power",y.powerGap," GWh"]]) {
       text(id,n(gap)+unit);
@@ -125,12 +180,22 @@
       n(y.outside)+" MtC from the rest of the world. The next year inherits "+n(y.carry)+" tC in the regional account.");
   }
   const sync = id => text(id+"Value",el(id).value+(id==="gas"?"":"%"));
-  function render(result) {
+  function render(result, returning = false) {
     if (studies.display(result)) return;
     const first = !view;
     view = result;
     if (first) setup();
     const {campaign,draft,done,year,council,summary} = view;
+    const modern = view.edition==="world-v2";
+    text("edition",modern?"World v2":"World v1");
+    if (first && saved===null && !blocked && !location.hash) studies.predict(true);
+    if (!first && !returning && !studies.original() && !view.comparison && !view.trial) storage.persist(view);
+    if (first && saved!==null && !blocked) text("saving","Restored from this browser");
+    el("assetPanel").hidden=el("policyCost").hidden=!modern;
+    text("costRule",modern?"Projects cost 1 capacity, restoration 1.5 and renewals 0.5. Below 40 support, capacity is capped at 1 and grows by at most 0.12 a year.":"World v1 · Each project costs 1 capacity. Industry replenishes it over time.");
+    text("policyCost","Annual support per region · +2 before losses, −1 for sharing, −2 for conservation. Selected cost "+view.supportCost+".");
+    text("hunger",(modern?"Three years with at least 10% of food needs unmet in one term trigger a caretaker council. Local building pauses for five years. ":"")+"Shortages slow population growth. The model includes neither deaths nor migration.");
+    el("assetDates").replaceChildren();
     el("outside").value = campaign.pathway;
     el("outside").disabled = !!campaign.plans.length || !!view.comparison || !!view.trial;
     el("outside").title = campaign.plans.length ? "Start a new campaign to change the pathway." : "";
@@ -143,11 +208,29 @@
     if (el("controls").inert) el("pass").hidden = true;
     if (view.comparison?.editable) text("heading","Alternate plan");
     projectInputs.forEach((input,i) => {
-      [...input.options].forEach((opt,j)=>{opt.disabled=!view.legal[i][j];});
+      const m = view.mandates[i];
+      [...input.options].forEach((opt,j)=>{
+        opt.disabled=!view.legal[i][j];
+        const price=m.costs[j];
+        opt.textContent=(price===500?"Renew · ":"")+label[opt.value][0]+(modern && price?" · "+n(price/1000):"");
+      });
       input.value = draft.projects[i];
       input.previousElementSibling.querySelector("small").textContent=n(view.capacity[i]/1000)+" capacity";
       const hint = input.nextElementSibling;
       hint.textContent = label[input.value][1] || (view.legal[i].some((v,j)=>v && j) ? "" : "No available projects this term.");
+      hint.classList.toggle("warn",modern && (m.caretaker || m.nextCaretaker));
+      if (modern && !done) {
+        const dates = m.expiry.map(([p,d])=>label[p][0]+" "+d);
+        const row = document.createElement("p");
+        row.textContent=view.names[i]+" · "+(dates.join(", ") || "No works due");
+        el("assetDates").append(row);
+        const expiring=m.expiry.filter(([,d])=>d===year+5).map(([p])=>label[p][0]);
+        const end=view.years[year-2025+4].regions[i];
+        const warning = m.caretaker?"Caretaker · building resumes in "+(year+5)+".":
+          m.nextCaretaker?"Caretaker next term · construction suspended.":
+          expiring.length?"Due in "+(year+5)+" · "+expiring.join(", ")+".":"";
+        hint.textContent=[hint.textContent,warning,"Term end · "+end.support+" support · "+n(m.nextCapacity/1000)+" capacity"].filter(Boolean).join(" ");
+      }
       hint.hidden = !hint.textContent;
     });
     el("trade").checked = draft.trade;
@@ -179,12 +262,13 @@
     const data = JSON.stringify({kind:"world",campaign:journal})+"\n";
     link = URL.createObjectURL(new Blob([data],{type:"application/json"}));
     el("save").href = link;
+    el("save").download = journal.edition==="v2"?"worldcouncil-v2.json":"worldcouncil-v1.json";
     if (jump) el("year").value = done ? 2098 : year;
     jump=false;
     text("dry",campaign.weatherSeed==null ? "2098 drought" : "2098");
     inspect();
   }
-  const run = connect("world",render);
+  const run = connect("world",render,storage);
   function draft() {
     return {projects:projectInputs.map(input=>input.value),trade:el("trade").checked,sufficiency:el("sufficiency").checked,
       energy:{gasLimit:el("gas").valueAsNumber,recyclePct:el("recycle").valueAsNumber,hydroPct:el("hydro").valueAsNumber}};
@@ -207,11 +291,11 @@
   el("end").onclick=()=>select(2099);
   el("now").onclick=()=>select(view.done?2099:view.year);
   function switchRun(action,campaign) {
-    if (view.campaign.plans.length && !confirm("Replace this tab’s current council history? Download the decisions first if you want to keep them.")) return;
+    if ((view.campaign.plans.length || (saved && !blocked)) && !confirm("Replace the current campaign and draft? Download adopted decisions first to keep them.")) return;
     submit(action,campaign);
     window.scrollTo(0,0);
   }
-  el("reset").onclick=()=>switchRun(null,{pathway:el("outside").value,plans:[]});
+  el("reset").onclick=()=>switchRun(null,{edition:"v2",pathway:el("outside").value,plans:[]});
   for (const id of ["care","build"]) el(id).onclick=()=>switchRun({type:"example",pathway:el("outside").value,conserve:id==="care"});
   el("open").onclick=()=>el("file").click();
   el("file").onchange=async()=>{

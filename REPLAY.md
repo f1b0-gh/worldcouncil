@@ -1,0 +1,83 @@
+# Reproduce worldcouncil experiments
+
+[Build the game](README.md#build-and-check-the-game) before comparing the native and WebAssembly engines. The Rust commands below run independently of the browser. The browser test requires Chrome, a matching chromedriver and curl on your path.
+
+```sh
+cargo test --locked --test browser -- --ignored
+```
+
+The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save.
+
+## Refresh the offline archive
+
+The Pages workflow compares every unpacked file with a clean build. To update the archive on Linux with Node 26 and the standard Rustup paths, run
+
+```sh
+export RUSTUP_TOOLCHAIN=1.99.1
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-wasip1
+npm ci --ignore-scripts
+npm run build
+(cd dist && zip -qr - .) > worldcouncil-offline.zip
+```
+
+## Replay a Delta experiment
+
+The [native runner](src/main.rs) reads one JSON request per line on standard input. The [browser worker](src/ui/worker.js) transports the same requests. For example, try the first council with recycling.
+
+```sh
+echo '{"kind":"trace","commands":[{"projects":["wind"],"policy":{"mill":"recycle","cap":8,"first":"homes"}}]}' | cargo run --quiet --locked --bin worldcouncil
+```
+
+The five annual balances show a one-unit food shortfall in 2028. The 2030 council inherits five ready metal and two scrap. Each response includes the affordable project masks described in the [reference fixtures](tests/fixtures/README.md).
+
+The [DST runner](src/dst.rs) accepts a seed and records decisions, storage interruptions and observations. The default tests exercise 256 campaigns. To reproduce a single history and the wider sweep, run
+
+```sh
+cargo build --locked --release --bin dst
+target/release/dst case 6 | target/release/dst replay
+target/release/dst sweep 4096
+```
+
+## Replay the three-region campaign
+
+The [Rust world engine](src/world/mod.rs) accepts a campaign journal. Use the same input in native Rust and WASI. For example, from the project root run
+
+```sh
+cargo build --locked --release --bins
+echo '{"kind":"world"}' | target/release/worldcouncil
+echo '{"kind":"world","action":{"type":"example","pathway":"rise","conserve":true}}' | target/release/worldcouncil
+target/release/dst balance
+target/release/dst mandate-record 7 | target/release/dst replay
+target/release/dst world-report
+target/release/dst world-record 7 | target/release/dst replay
+target/release/dst world-sweep 4096
+```
+
+The default request starts World v2. The balance command compares both editions. The older `world-report` and `world-record` commands keep the v1 scenarios, while `mandate-record` generates a v2 history. The sweep checks both editions per seed.
+
+Feed a browser download to `target/release/worldcouncil < worldcouncil-v2.json`. The response contains the adopted campaign and all 75 annual views, including projected years. To submit another choice, send the same campaign and an `action` with `type` set to `preview` or `adopt` and a `plan` in the shape of the returned `view.draft`. The `undo` action needs no plan. The [DST record](src/dst/world.rs) includes detailed physical accounts, seed, versions, model digest and specification digest.
+
+## Run the models directly
+
+Build both Rust executables. The first request runs the climate model alone. The second runs the coupled basin. `climateTrace` accepts consecutive years from 2025. `ecodyco` accepts one or more periods totalling 1–75 years. Each policy applies for its full period.
+
+```sh
+cargo build --locked --release --bins
+echo '{"kind":"climateTrace","emissions":[{"year":2025,"sectorMtc":1200,"outsideMtc":8300}]}' | target/release/worldcouncil
+echo '{"kind":"ecodyco","experiment":{"pathway":"steady","economy":"solow","periods":[{"years":75,"policy":{"gasLimit":16,"recyclePct":25,"hydroPct":50}}]}}' | target/release/worldcouncil
+target/release/dst basin-case 6 | target/release/worldcouncil
+target/release/dst basin-record 6 | target/release/dst replay
+target/release/dst basin-sweep 4096
+```
+
+To replay a downloaded basin run, pass its file to `target/release/worldcouncil < basin-v1.json`. Read `view.years` for the annual accounts. In the climate-only response read `years`. A row is labelled with the year of production, with closing temperatures and the opening pressure. All numerical results use the [specified integer units](spec/ecodyco.md).
+
+`basin-case` expands a seed into editable input. `basin-record` also captures the model and specification digests, generator version, schedule and annual observations. Pipe a record to `dst replay` to check every field against a fresh run.
+
+With Wasmtime installed, compare the reference inputs, climate histories and coupled runs against native Rust after the site build.
+
+```sh
+target/release/dst requests | wasmtime run target/wasm32-wasip1/release/worldcouncil.wasm | target/release/dst compare
+```
+
+Expect 300 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.

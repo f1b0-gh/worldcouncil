@@ -1,0 +1,32 @@
+{
+  "profile":"atka-obligations/2",
+  "interface":{"operation":"world.mandate_v2","inputs":["year"],"key":["year"],"exits":["observed"]},
+  "behavior":{
+    "policy":"mandate","initial":"world_2025",
+    "state":{"share":"u64","conserve":"u64","crisis":"u64","canBuild":"u64","restored":"bool","expired":"bool","renewed":"bool","opening":"u64","rise":"u64"},
+    "transitions":{"Check":{"kind":"action","action":"check","payload":{"year":"u64"}}}
+  },
+  "observations":{
+    "year":{"event":{"event":"Check","field":"year"}},
+    "share":{"state":"share"},"conserve":{"state":"conserve"},"crisis":{"state":"crisis"},
+    "canBuild":{"state":"canBuild"},"restored":{"state":"restored"},
+    "expired":{"state":"expired"},"renewed":{"state":"renewed"},"opening":{"state":"opening"},"rise":{"state":"rise"}
+  },
+  "properties":{"mandate":{
+    "kind":"invariant","reads":["year","share","conserve","crisis","canBuild","restored","expired","renewed","opening","rise"],
+    "predicate":{"all":[
+      {"eq":[{"read":"year"},{"u64":2025}]},
+      {"eq":[{"read":"share"},{"u64":1}]},
+      {"eq":[{"read":"conserve"},{"u64":2}]},
+      {"le":[{"u64":3},{"read":"crisis"}]},
+      {"eq":[{"read":"canBuild"},{"u64":0}]},
+      {"read":"restored"},
+      {"read":"expired"},
+      {"read":"renewed"},
+      {"eq":[{"read":"opening"},{"u64":1370000}]},
+      {"le":[{"u64":260000},{"read":"rise"}]},
+      {"le":[{"read":"rise"},{"u64":280000}]}
+    ]}
+  }},
+  "clauses":{"mandate":{"property":"mandate","imports":[]}}
+}

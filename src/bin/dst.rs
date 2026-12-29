@@ -35,6 +35,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "handover" => serde_json::to_value(dst::handover()?)?,
         "climate" => serde_json::to_value(dst::climate_report()?)?,
         "world-report" => serde_json::to_value(worldcouncil::world::report::compare()?)?,
+        "mandate" => dst::balance::mandate()?,
+        "mandate-record" => {
+            dst::world::record_edition(number()?.parse()?, worldcouncil::world::Edition::V2)?
+        }
+        "balance" => dst::balance::report()?,
         "world" => serde_json::to_value(dst::world::observations()?)?,
         "ports" => dst::futures::ports()?,
         "river" => serde_json::to_value(dst::futures::river()?)?,
@@ -84,7 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     dst::world::exercise(seed)
                         .map_err(|e| Error::Replay(format!("seed {seed}: {e}")))?;
                 }
-                json!({"worlds":count,"years":count*75,"regionYears":count*225})
+                json!({"worlds":count*2,"years":count*150,"regionYears":count*450})
             } else if cmd == "basin-sweep" {
                 for seed in 0..count {
                     dst::basin::exercise(seed)
@@ -101,7 +106,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {
             return Err(Error::Invalid(
-                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, world-record SEED, world-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
+                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
             )
             .into());
         }
@@ -163,10 +168,13 @@ fn requests() -> worldcouncil::Result<Vec<Value>> {
         .collect();
     cases.push(json!({"kind":"climateTrace","emissions":emissions}));
     cases.push(json!({"kind":"world"}));
+    cases.push(json!({"kind":"world","campaign":worldcouncil::world::Campaign::default()}));
     for (i, pathway) in ["decline", "steady", "rise"].into_iter().enumerate() {
         cases.push(
             json!({"kind":"world","action":{"type":"example","pathway":pathway,"conserve":true}}),
         );
+        let current = dst::world::record_edition(i as u32, worldcouncil::world::Edition::V2)?;
+        cases.push(json!({"kind":"world","campaign":current["campaign"]}));
         let trace = dst::world::record(i as u32)?;
         cases.push(json!({"kind":"world","campaign":trace["campaign"]}));
     }
