@@ -92,8 +92,16 @@ pub fn compare() -> Result<Vec<serde_json::Value>> {
 
 /// Sample a maintenance schedule using only opening information.
 pub fn maintained(pathway: Pathway, conserve: bool) -> Result<Campaign> {
+    maintained_for(pathway, conserve, super::Edition::V2)
+}
+
+pub fn maintained_for(
+    pathway: Pathway,
+    conserve: bool,
+    edition: super::Edition,
+) -> Result<Campaign> {
     let mut c = strategy(pathway, if conserve { 1 } else { 2 });
-    c.edition = super::Edition::V2;
+    c.edition = edition;
     use Project::*;
     let supply = [Canals, Seeds, Retrofit, Granary, Port];
     let basin = [Wind, Port, Retrofit, Seeds, Canals];

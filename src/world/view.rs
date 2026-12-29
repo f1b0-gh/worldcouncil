@@ -24,7 +24,7 @@ fn show_year(y: &Year) -> Value {
         json!({
             "population":r.people,"food":r.harvest,"need":r.food_need,"foodGap":r.food_gap,
             "home":r.home_served,"demand":r.home_need,"powerGap":r.power_gap,"habitat":r.habitat_score,
-            "land":r.land,"river":r.river_gl,"water":r.irrigation_gl,"ecological":r.ecological_gl,
+            "land":r.land,"river":r.river_gl,"water":r.irrigation_gl,"ecological":r.ecological_gl,"restoration":r.restoration,
             "grain":r.remaining,"stored":r.stored,"spoiled":r.spoiled,"surplus":r.surplus,
             "farmPower":r.farm_power,"clean":r.renewables,"hydro":p.hydro.generated,
             "gas":p.gas.used,"metal":p.metal.end.high,"timber":p.timber.end.high,"fuel":p.gas.end.high,
@@ -56,8 +56,8 @@ pub(crate) fn resolve(mut campaign: Campaign, action: Option<Action>) -> Result<
             );
         }
         Some(Action::Example { pathway, conserve }) => {
-            campaign = if campaign.edition == Edition::V2 {
-                report::maintained(pathway, conserve)?
+            campaign = if campaign.edition != Edition::V1 {
+                report::maintained_for(pathway, conserve, campaign.edition)?
             } else {
                 report::strategy(pathway, if conserve { 1 } else { 2 })
             };
@@ -140,6 +140,47 @@ fn term(rows: &[Year], end: usize, successor: &super::World) -> Result<Value> {
     Ok(json!({"year":years[0].weather.year,"regions":regions}))
 }
 
+// The handover judges only the last term and the works still available in 2100.
+fn readiness(rows: &[Year], i: usize, region: super::Region) -> (&'static str, &'static str) {
+    use super::Project;
+    let last = rows[74].regions[i];
+    let shortages = rows[70..]
+        .iter()
+        .filter(|y| {
+            let a = y.regions[i];
+            a.food_gap > 0 || a.power_gap > 0
+        })
+        .count();
+    let works = region.expiries(2100);
+    let active = |p| works.iter().any(|(project, _)| *project == p);
+    if region.caretaker() {
+        ("rebuild", "A caretaker term blocks construction.")
+    } else if shortages >= 3 {
+        (
+            "rebuild",
+            "At least three of the last five years had shortages.",
+        )
+    } else if shortages > 0 {
+        ("fragile", "A shortage occurred in the last council term.")
+    } else if last.support < 40 {
+        ("fragile", "Support below 40 slows construction.")
+    } else if !active(Project::Canals) {
+        ("fragile", "No drip irrigation survives the handover.")
+    } else if last.remaining == 0 && !active(Project::Port) {
+        ("fragile", "No grain reserves or active freight port.")
+    } else if works.iter().any(|(_, date)| *date == 2105) && region.capacity() < 500 {
+        (
+            "fragile",
+            "Works expire in 2105 with less than 0.5 capacity available.",
+        )
+    } else {
+        (
+            "ready",
+            "Five years of needs met with irrigation and a food buffer.",
+        )
+    }
+}
+
 pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
     let Forecast {
         campaign,
@@ -154,7 +195,7 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
         .regions()
         .map(|region| PROJECTS.map(|p| region.allows(p)));
     let capacity = state.regions().map(|region| region.capacity());
-    let active = campaign.edition == Edition::V2;
+    let active = campaign.edition != Edition::V1;
     let mandates = state
         .regions()
         .iter()
@@ -180,11 +221,12 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
         let regions=[0,1,2].map(|i|{
             let r=last.regions[i];
             let after=next.regions()[i];
+            let (verdict,reason)=readiness(rows,i,after);
             let works=after.expiries(next.year()).into_iter().map(|(project,expires)|{
                 let remaining=expires-next.year();
                 json!({"project":project,"expires":expires,"age":super::Region::service_years()-remaining})
             }).collect::<Vec<_>>();
-            json!({"works":works,"support":r.support,"grain":r.remaining,"metal":r.production.metal.end.high,
+            json!({"verdict":verdict,"reason":reason,"works":works,"support":r.support,"grain":r.remaining,"metal":r.production.metal.end.high,
                 "timber":r.production.timber.end.high,"fuel":r.production.gas.end.high,"habitat":after.inherited_land().habitat,
                 "capacity":after.capacity(),"caretaker":after.caretaker()})
         });
@@ -199,9 +241,9 @@ pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
             .ok_or(Error::Balance("world preview length"))?,
     );
     Ok(
-        json!({"view":{"edition":if active{"world-v2"}else{"world-v1"},"year":year,"done":done,
+        json!({"view":{"edition":match campaign.edition {Edition::V1=>"world-v1",Edition::V2=>"world-v2",Edition::V3=>"world-v3"},"year":year,"done":done,
             "termGaps":rows.as_chunks::<5>().0.iter().map(|term|Summary::from_rows(term).first_gap.is_some()).collect::<Vec<_>>(),
-            "handover":handover,"briefing":briefing,"mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
+            "waterPerZone":if campaign.edition==Edition::V3 {super::WATER_PER_ZONE}else{0},"handover":handover,"briefing":briefing,"mandates":mandates,"supportCost":if active {plan.support_cost()}else{0},
             "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
             "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
         }}),

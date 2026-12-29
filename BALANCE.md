@@ -2,9 +2,43 @@
 
 [Play offline](README.md) · [World v2 rules](spec/mandate.md) · [World v2 checks](tests/mandate.rs) · [Delta rules](RULES.md) · [Delta checks](tests/reference.rs)
 
+## World v3 water trial
+
+[Play the separate water trial](https://f1b0-gh.github.io/worldcouncil/?edition=v3) · [Water rules](spec/water.md) · [Replay](REPLAY.md#replay-the-water-trial)
+
+In v2, adding habitat can increase the flow available to farms. In v3 the bonus stops at 100 GL. A restored zone claims 20 GL each year before irrigation, beginning in the year of the vote. This is a game design assumption. The model gives every zone the same annual claim, including wet and dry years.
+
+**Can a council still restore most fields safely?** The [eight-field v2 schedule](examples/early-restoration.json) under v3 rising emissions misses 7,019 kt of food in fixed seasons and clears zero of 2,000 weather histories. The unchanged maintenance schedule clears 1,994. Both schedules meet fixed-season household power needs.
+
+A [deterministic local search](src/dst/water.rs) starts with Shared essentials and adds one restoration at a time. An exploratory search concentrated five fields in the Delta. Its habitat score stops increasing after two. To compare additional habitat, the measured search limits each region to the area that can earn points. Only the optimizer has this limit. It adjusts conservation and other construction as well. Each row represents a whole schedule.
+
+The [seven frozen plans](spec/water-plans.json) used fixed seasons and 16 training seeds under rising emissions. Validation replays the same plans on 2,000 other seeds (90000–91999) per outside pathway. The default count replaces a blocked regional project with Hold. **Strict** stops the campaign on the first refusal. All flexible successes also completed every scheduled restoration. The habitat and food columns use fixed seasons under rising emissions.
+
+| Restored zones | Habitat / 300 | Food gap · kt | Rising clear | Rising strict | Steady clear | Declining clear |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 142 | 0 | 1,994 | 1,987 | 2,000 | 2,000 |
+| 1 | 159 | 0 | 1,984 | 1,942 | 2,000 | 2,000 |
+| 2 | 177 | 0 | 1,952 | 1,763 | 2,000 | 2,000 |
+| 3 | 190 | 0 | 1,147 | 1,055 | 1,584 | 1,584 |
+| 4 | 203 | 43 | 554 | 524 | 2,000 | 2,000 |
+| 5 | 218 | 108 | 170 | 119 | 1,386 | 1,386 |
+| 6 | 232 | 2,413 | 54 | 41 | 1,386 | 1,386 |
+
+**Why do four fields sometimes beat three?** Two decisions differ. The four-field plan conserves in 2025 and replaces the Basin’s 2045 wind project with restoration. In a follow-up on the same seeds, switching on conservation in the three-field schedule raised its steady and declining successes to 2,000 each. Switching it off in the four-field schedule lowered both to 1,584. Under rising emissions, with both conserving in 2025, the three-field plan clears 1,440 and the four-field plan clears 554. The [original results](spec/water-results.json) still report the schedules selected before validation. Better plans can exist. These experiments do not establish an optimum or measure player enjoyment.
+
+Repeat the follow-up with the same runner. The fourth and fifth entries are the plans with three and four fields.
+
+```sh
+jq -c '.[3].plans[0].sufficiency=true | .[4].plans[0].sufficiency=false' spec/water-plans.json | target/release/dst water-validate
+```
+
+**What do the lessons teach?** The opening contains no restoration and keeps the same port and freight results. In the 2055 Basin lesson, putting wind first leaves a cumulative 1,109 kt food gap. Port first covers the 2079 gap, then leaves 43 kt unmet in 2099. The [400 strict trials](spec/water-weather.json) yield 397 successes for renewal, 26 for wind first and 140 for port first. The amended port-first rule clears 142. Those trials use seeds 0–399 and a different schedule from the search above.
+
+The 2100 readiness verdict is a separate handover measure. For example, under rising emissions and fixed seasons, the Basin inherits irrigation and earns **Ready** with the last Shared essentials renewal. If that regional slot stays idle, it earns **Fragile**. Both meet needs through 2099. The [Rust tests](tests/water.rs) check both outcomes.
+
 ## World v2 decisions
 
-New campaigns start with World v2. The independent DST checks cover both editions on 4,096 seeds each, totalling 8,192 campaigns and 1,843,200 regional years. Reproduce them with `cargo run --locked --release --bin dst -- world-sweep 4096`. The port lesson uses v2. The archived freight comparison and atlas preserve v1. Run `cargo run --locked --release --bin dst -- balance` to repeat the [matched experiments](src/dst/balance.rs). The following results measure specific schedules. They do not measure player skill or rule out a better strategy.
+The regular campaign starts with World v2. The independent DST checks cover three editions on 4,096 seeds each, totalling 12,288 campaigns and 2,764,800 regional years. Reproduce them with `cargo run --locked --release --bin dst -- world-sweep 4096`. The port lesson uses v2. The archived freight comparison and atlas preserve v1. Run `cargo run --locked --release --bin dst -- balance` to repeat the [matched experiments](src/dst/balance.rs). The following results measure specific schedules. They do not measure player skill or rule out a better strategy.
 
 ### Can early restoration beat maintenance?
 
@@ -282,7 +316,7 @@ The [Rust DST runner](src/dst.rs) used seeds 0 through 4,095 with generator and 
 
 The [basin runner](src/dst/basin.rs) exercised 4,096 seeds over 307,200 years. Each history has 15 five-year policy periods. Replaying the same commands as 75 single years preserved every output. The [Atka checks](spec/ecodyco.md) accepted all 75 baseline rows and rejected the altered combustion account.
 
-The 311 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, eight World v2 cases and sixteen experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
+The 316 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, eight World v2 cases, one World v3 case and twenty experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
 
 ## Limits of the delta results
 

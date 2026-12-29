@@ -130,6 +130,12 @@ fn play_compare_reload_and_finish() {
     b.expect("el('year').value==='2075' && el('region').value==='1' && el('edition').innerText==='World v2'");
     b.expect("!el('challenge').hidden && el('supplyRows').rows.length===12 && el('pairedTotals').hidden && !el('pairedTotals').textContent && el('councilBrief').hidden");
     b.expect("document.documentElement.scrollWidth<=390 && el('challenge').getBoundingClientRect().top < document.querySelector('.map').getBoundingClientRect().top");
+    b.expect("!el('numbers').open && el('firstGap').closest('details')===el('numbers')");
+    b.click("sourceDelta");
+    b.expect("el('sourceFeedback').textContent.startsWith('Try again')");
+    b.click("sourceHighlands");
+    b.expect("el('sourceFeedback').textContent.startsWith('Correct') && !el('numbers').open");
+    b.script("el('numbers').open=true");
     b.click("droughtYear");
     b.expect("el('dock1').style.display==='none' && el('year').value==='2080'");
     b.click("side0");
@@ -172,7 +178,7 @@ fn play_compare_reload_and_finish() {
     b.expect("el('seasonStudy').innerText.includes('305')");
     b.script("el('debrief').open=true;el('reflection').value='Keep the field';window.originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.noteFile=this.download;fetch(this.href).then(r=>r.json()).then(data=>window.notes=data)}");
     b.click("saveNotes");
-    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstExplanation.highlands===1015 && window.notes.portVote==='build' && window.notes.portRenewal==='expire' && window.notes.firstGapGuess===2060 && window.notes.gapAttempts===2 && !window.notes.revealedYear && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
+    b.expect("window.noteFile==='worldcouncil-playtest.json' && window.notes?.firstSource.source==='delta' && window.notes.firstExplanation.highlands===1015 && window.notes.portVote==='build' && window.notes.portRenewal==='expire' && window.notes.firstGapGuess===2060 && window.notes.gapAttempts===2 && !window.notes.revealedYear && window.notes.firstProject==='restoreField' && window.notes.firstOrder==='windFirst' && window.notes.basinAttempts===2 && window.notes.reflection==='Keep the field'");
     b.script("HTMLAnchorElement.prototype.click=window.originalClick");
     b.click("exitStudy");
     b.expect("el('edition').textContent==='World v2' && !el('plan').hidden");
@@ -277,6 +283,30 @@ fn play_compare_reload_and_finish() {
         json!({"url":format!("file://{}?test=resume",path.display())}),
     );
     b.expect("el('period').textContent.startsWith('2100') && el('pilot').hidden");
+    b.post(
+        "/url",
+        json!({"url":format!("file://{}?edition=v3",path.display())}),
+    );
+    b.expect("el('edition').textContent==='World v3' && el('period').textContent.startsWith('2025') && el('project0').textContent.includes('reserves 20 GL/year')");
+    b.script("el('project0').value='restore';el('project0').dispatchEvent(new Event('change',{bubbles:true}))");
+    b.expect("el('balance').textContent.includes('20 of 20 GL') && JSON.parse(localStorage.getItem('worldcouncil.world.v3'))?.draft.projects[0]==='restore'");
+    b.post("/refresh", json!({}));
+    b.expect("el('project0').value==='restore' && el('waterRule').innerText.includes('100 GL')");
+    b.click("exploreToggle");
+    b.click("basinLesson");
+    b.click("restoreField");
+    b.click("showBasin");
+    b.click("portFirst");
+    b.expect("el('year').value==='2099' && el('basinReading').textContent.includes('43 kt short')");
+    b.script("el('seasonStudy').open=true");
+    b.expect("el('seasonStudy').innerText.includes('140') && el('seasonsV2').hidden");
+    b.click("exitStudy");
+    b.expect("el('project0').value==='restore' && JSON.parse(localStorage.getItem('worldcouncil.world')).campaign.plans.length===15");
+    b.post(
+        "/url",
+        json!({"url":format!("file://{}?test=back",path.display())}),
+    );
+    b.expect("el('edition').textContent==='World v2' && el('period').textContent.startsWith('2100') && el('verdictSummary').innerText.includes('of 3 regions')");
     b.script("localStorage.setItem('worldcouncil.world',JSON.stringify({campaign:{pathway:'wrong',plans:[]}}))");
     b.post("/refresh", json!({}));
     b.expect("!el('discard').hidden && el('period').textContent.startsWith('2025') && localStorage.getItem('worldcouncil.world').includes('wrong')");

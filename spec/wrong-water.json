@@ -1,0 +1,13 @@
+[
+  {
+    "balanced": true,
+    "capped": true,
+    "expected": 20,
+    "remaining": 80,
+    "requested": 20,
+    "river": 1300,
+    "used": 0,
+    "year": 2025,
+    "zones": 1
+  }
+]

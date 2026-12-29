@@ -35,6 +35,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "handover" => serde_json::to_value(dst::handover()?)?,
         "climate" => serde_json::to_value(dst::climate_report()?)?,
         "world-report" => serde_json::to_value(worldcouncil::world::report::compare()?)?,
+        "water-search" => serde_json::to_value(dst::water::search()?)?,
+        "water" => dst::water::observations()?,
+        "water-record" => {
+            dst::world::record_edition(number()?.parse()?, worldcouncil::world::Edition::V3)?
+        }
         "mandate" => dst::balance::mandate()?,
         "mandate-record" => {
             dst::world::record_edition(number()?.parse()?, worldcouncil::world::Edition::V2)?
@@ -44,6 +49,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "depth" => dst::depth::study(number()?.parse()?)?,
         "world" => serde_json::to_value(dst::world::observations()?)?,
         "renewal" => dst::renewal::observations()?,
+        "water-basin" => dst::renewal::sweep_for(400, worldcouncil::world::Edition::V3)?,
         "renewal-sweep" => dst::renewal::sweep(number()?.parse()?)?,
         "port-term" => dst::futures::port_term()?,
         "ports" => dst::futures::ports()?,
@@ -64,14 +70,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "retry" => serde_json::to_value(dst::interruptions()?)?,
         "case" => dst::campaign(number()?.parse()?, &mut stats, true)?,
-        "replay" | "minimize" | "reproduce" | "inventory" | "validate" => {
+        "replay" | "minimize" | "reproduce" | "inventory" | "water-validate" | "validate" => {
             let mut data = Vec::new();
             io::stdin().take(1_048_577).read_to_end(&mut data)?;
             if data.len() > 1_048_576 {
                 return Err(Error::Invalid("Trace too long").into());
             }
             let trace = serde_json::from_slice(&data)?;
-            if cmd == "validate" {
+            if cmd == "water-validate" {
+                dst::water::validate(serde_json::from_value(trace)?)?
+            } else if cmd == "validate" {
                 let worldcouncil::protocol::Request::World {
                     campaign,
                     action: None,
@@ -103,7 +111,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     dst::world::exercise(seed)
                         .map_err(|e| Error::Replay(format!("seed {seed}: {e}")))?;
                 }
-                json!({"worlds":count*2,"years":count*150,"regionYears":count*450})
+                json!({"worlds":count*3,"years":count*225,"regionYears":count*675})
             } else if cmd == "basin-sweep" {
                 for seed in 0..count {
                     dst::basin::exercise(seed)
@@ -120,7 +128,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {
             return Err(Error::Invalid(
-                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, depth COUNT, optimize, validate, renewal, renewal-sweep COUNT, port-term, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
+                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, water, water-basin, water-search, water-validate, water-record SEED, mandate-record SEED, world-record SEED, world-sweep COUNT, depth COUNT, optimize, validate, renewal, renewal-sweep COUNT, port-term, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
             )
             .into());
         }
@@ -209,6 +217,11 @@ fn requests() -> worldcouncil::Result<Vec<Value>> {
     cases.push(serde_json::from_str(include_str!(
         "../../examples/early-restoration.json"
     ))?);
+    for side in 0..2 {
+        cases.push(json!({"kind":"explore","task":{"type":"renewal","edition":"v3","phase":"review","side":side}}));
+        cases.push(json!({"kind":"explore","task":{"type":"harbor","edition":"v3","phase":"review","side":side,"answer":{"source":"highlands"}}}));
+    }
+    cases.push(json!({"kind":"world","campaign":{"edition":"v3","pathway":"rise","plans":[]},"action":{"type":"example","pathway":"rise","conserve":true}}));
     let c = worldcouncil::world::Campaign::default();
     cases.push(json!({"kind":"explore","task":{"type":"pin","position":{"campaign":c}}}));
     cases.push(

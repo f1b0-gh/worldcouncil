@@ -140,10 +140,16 @@ fn evaluate(base: &Campaign, count: u32, adaptive: bool) -> Result<Trials> {
 }
 
 pub fn sweep(count: u32) -> Result<Value> {
+    sweep_for(count, world::Edition::V2)
+}
+pub fn sweep_for(count: u32, edition: world::Edition) -> Result<Value> {
+    if edition == world::Edition::V1 {
+        return Err(Error::Invalid("No renewal in v1"));
+    }
     if !(1..=4096).contains(&count) {
         return Err(Error::Invalid("Choose 1 to 4096 weather seeds"));
     }
-    let [renew, restore, reschedule] = renewal::schedules()?;
+    let [renew, restore, reschedule] = renewal::schedules()?.map(|c| Campaign { edition, ..c });
     Ok(json!({"seeds":count,"renew":evaluate(&renew,count,false)?,
         "restore":evaluate(&restore,count,false)?,"reschedule":evaluate(&reschedule,count,false)?,
         "adaptive":evaluate(&restore,count,true)?}))

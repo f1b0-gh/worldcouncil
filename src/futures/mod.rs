@@ -56,11 +56,13 @@ pub enum Task {
         answer: Option<Answer>,
     },
     Harbor {
+        edition: Option<crate::world::Edition>,
         phase: harbor::Phase,
         side: usize,
         answer: Option<harbor::Answer>,
     },
     Renewal {
+        edition: Option<crate::world::Edition>,
         phase: renewal::Phase,
         #[serde(default)]
         side: usize,
@@ -100,14 +102,30 @@ pub fn first_shipment(a: &[Year], b: &[Year]) -> Option<u32> {
         .map(|(x, _)| x.weather.year)
 }
 
+fn lesson(edition: Option<crate::world::Edition>) -> Result<crate::world::Edition> {
+    use crate::world::Edition;
+    match edition {
+        Some(Edition::V1) => Err(Error::Invalid(
+            "This lesson requires an edition with renewals",
+        )),
+        Some(edition) => Ok(edition),
+        None => Ok(Edition::V2),
+    }
+}
+
 pub fn explore(task: Task) -> Result<Value> {
     match task {
         Task::Harbor {
+            edition,
             phase,
             side,
             answer,
-        } => harbor::study(phase, side, answer),
-        Task::Renewal { phase, side } => renewal::study(phase, side),
+        } => harbor::study(lesson(edition)?, phase, side, answer),
+        Task::Renewal {
+            edition,
+            phase,
+            side,
+        } => renewal::study(lesson(edition)?, phase, side),
         Task::Ports { side, answer } => {
             let [a, b] = ports(None);
             compare(

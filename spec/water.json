@@ -1,0 +1,31 @@
+{
+  "profile":"atka-obligations/2",
+  "interface":{"operation":"world.water_v3","inputs":["year"],"key":["year"],"exits":["observed"]},
+  "behavior":{
+    "policy":"water","initial":"world_2025",
+    "state":{"balanced":"bool","capped":"bool","requested":"u64","used":"u64","zones":"u64","expected":"u64","remaining":"u64","river":"u64"},
+    "transitions":{"Check":{"kind":"action","action":"check","payload":{"year":"u64"}}}
+  },
+  "observations":{
+    "year":{"event":{"event":"Check","field":"year"}},
+    "balanced":{"state":"balanced"},
+    "capped":{"state":"capped"},
+    "requested":{"state":"requested"},
+    "used":{"state":"used"},
+    "zones":{"state":"zones"},
+    "expected":{"state":"expected"},
+    "remaining":{"state":"remaining"},
+    "river":{"state":"river"}
+  },
+  "properties":{"water":{
+    "kind":"invariant","reads":["balanced","capped","expected","remaining","requested","river","used","year","zones"],
+    "predicate":{"all":[
+      {"read":"balanced"},{"read":"capped"},
+      {"eq":[{"read":"requested"},{"read":"expected"}]},
+      {"le":[{"read":"used"},{"read":"requested"}]},
+      {"le":[{"read":"remaining"},{"read":"river"}]},
+      {"any":[{"not":{"eq":[{"read":"year"},{"u64":2025}]}},{"all":[{"eq":[{"read":"zones"},{"u64":1}]},{"eq":[{"read":"used"},{"u64":20}]}]}]}
+    ]}
+  }},
+  "clauses":{"water":{"property":"water","imports":[]}}
+}

@@ -8,7 +8,7 @@ use crate::{
     climate::{Climate, Emissions, Observation, Pathway, Scenario},
     ecodyco::Policy,
 };
-pub use region::{Account, Land, Region};
+pub use region::{Account, Land, Region, Reserve, WATER_PER_ZONE};
 use serde::{Deserialize, Serialize};
 
 pub const NAMES: [&str; 3] = ["River Delta", "Foundry Basin", "Highlands"];
@@ -49,6 +49,7 @@ pub enum Edition {
     #[default]
     V1,
     V2,
+    V3,
 }
 impl Edition {
     fn original(&self) -> bool {
@@ -56,7 +57,7 @@ impl Edition {
     }
     pub(crate) fn climate(self) -> Climate {
         let mut climate = Climate::world();
-        if self == Self::V2 {
+        if !self.original() {
             climate.surface = crate::climate::MicroKelvin::world_2025();
         }
         climate
@@ -195,7 +196,7 @@ impl Year {
             let (power_in, power_out) = flows(&self.transfer.power, i);
             if r.land.total() != 24000
                 || after.regions[i].area() != 24000
-                || r.irrigation_gl + r.ecological_gl > r.river_gl
+                || r.irrigation_gl + r.ecological_gl + r.reserved_gl() > r.river_gl
                 || r.land_store_tc + r.land_tc != before.regions[i].carbon_store()
                 || r.pressure() != before.climate.pressure()
                 || p.metal.end.total() != 800000

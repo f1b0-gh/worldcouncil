@@ -1,6 +1,7 @@
 ---
 import weather from "../../spec/renewal-weather.json";
-const trials = [
+import water from "../../spec/water-weather.json";
+const trials = (weather: typeof water) => [
   ["Renew", weather.renew],
   ["Restore · wind first", weather.restore],
   ["Restore · port first", weather.reschedule],
@@ -42,14 +43,14 @@ const trials = [
  </div>
  <div id="orderResult" hidden>
   <h3>Would you make the same choice again?</h3>
-  <p>In these seasons both orders preserve the field. The first harvest with the new works is in 2076. Compare the route from the Highlands in 2079.</p>
+  <p id="orderLesson"></p>
   <details id="seasonStudy">
    <summary>Compare {weather.seeds} weather histories</summary>
    <p>Each row repeats one schedule on the same {weather.seeds} weather seeds under rising emissions.</p>
-   <table aria-label="Weather trials by outcome">
+   {[weather,water].map((data,index)=><table id={index?"seasonsV3":"seasonsV2"} hidden aria-label="Weather trials by outcome">
     <thead><tr><th>Schedule</th><th>Needs met</th><th>Gaps</th><th>Refused</th></tr></thead>
-    <tbody>{trials.map(([name,t])=><tr><th scope="row">{name}</th><td>{t.clear}</td><td>{t.gaps}</td><td>{t.refused}</td></tr>)}</tbody>
-   </table>
+    <tbody>{trials(data).map(([name,t])=><tr><th scope="row">{name}</th><td>{t.clear}</td><td>{t.gaps}</td><td>{t.refused}</td></tr>)}</tbody>
+   </table>)}
    <p>A refused schedule asks for work the council cannot approve. It ends before handover. The other columns count completed games.</p>
    <p>Renewal is more reliable across these seasons. Rebuilding the port early preserves more habitat in the fixed example.</p>
   </details>

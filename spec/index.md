@@ -34,11 +34,21 @@ Require 75 accepted rows, one accepted 2098 fixture and one violation at row zer
 
 [Climate and EcoDyco](ecodyco.md) defines the basin's production, carbon and heat accounts. It includes a 75-year Atka check and a negative control that charges the gas allowance instead of actual use.
 
+## Water trial
+
+[World v3](water.md) adds a restoration reserve and caps the river bonus. Run `cargo test --locked --test water` to check the opening, restoration, clearing, both lessons and the 2100 verdicts. With access to Atka, the first check below accepts 75 rows. The second rejects the missing reserve at row zero.
+
+```sh
+cargo run --locked --release --bin dst -- water > target/water.json
+atka evaluate spec/water.json water target/water.json
+atka evaluate spec/water.json water spec/wrong-water.json
+```
+
 ## Running the checks
 
 Run `cargo test --locked` from the project root to compare the Rust simulation with the published examples. The game and Rust tests run independently of Atka.
 
-Run `cargo test --locked --test predicates` to evaluate all twelve published JSON predicates and eight negative controls with Rust. This check supports the scalar expressions used here. It reads the saved depth observations, which the council tests regenerate separately. It checks the other predicates against fresh Rust observations.
+Run `cargo test --locked --test predicates` to evaluate all thirteen published JSON predicates and nine negative controls with Rust. This check supports the scalar expressions used here. It reads the saved depth observations, which the council tests regenerate separately. It checks the other predicates against fresh Rust observations.
 
 Running the Atka compiler or its own evaluator requires access to the separate private Atka project. These examples use `atka-obligations/2` and `evaluate`, checked with revision `35865bddf8310caec67b32b89f7685ccdc878db3`. If you have Atka checked out alongside worldcouncil, run these commands from the worldcouncil root.
 

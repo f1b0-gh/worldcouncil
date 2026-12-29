@@ -1,11 +1,16 @@
 // The original rendered campaign stays in this tab while the Rust worker
 // replays experiments. Study controls never submit a journal replacement.
-function setupStudies({el,text,n,run,render,select,current}) {
+function setupStudies({el,text,n,run,render,select,current,edition}) {
+  const title="World "+edition;
+  const water=edition==="v3";
+  text("lessonEdition",title+" · Foundry Basin · 2050");
+  el("seasonsV2").hidden=water;
+  el("seasonsV3").hidden=!water;
   let saved, district, advice, returnYear, returnRegion, opener;
   const hints = new Set();
   let attempts = 0, checked = false, found = false;
   let basinPhase, choice, order, portChoice, selectingRenewal=false;
-  const notes={version:3,playtest:location.hash==="#playtest",actions:[],omittedActions:0,firstGapGuess:null,gapAttempts:0,revealedYear:false,portVote:null,portRenewal:null,firstExplanation:null,firstProject:null,firstOrder:null,
+  const notes={version:4,edition,firstSource:null,playtest:location.hash==="#playtest",actions:[],omittedActions:0,firstGapGuess:null,gapAttempts:0,revealedYear:false,portVote:null,portRenewal:null,firstExplanation:null,firstProject:null,firstOrder:null,
     firstOrderUsedHint:false,basinAttempts:0};
   let usedHint=false;
   const hide = (ids,hidden) => ids.split(" ").forEach(id=>el(id).hidden=hidden);
@@ -14,6 +19,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
     return {campaign,draft:done ? null : draft};
   };
   function request(task,target) {
+    if(task.type==="harbor" || task.type==="renewal")task.edition=edition;
     if (!saved) opener = document.activeElement?.id;
     const id = target ?? document.activeElement?.id;
     run({task},id && "#"+CSS.escape(id));
@@ -51,8 +57,8 @@ function setupStudies({el,text,n,run,render,select,current}) {
     el("outside").disabled=true;
     if (portVote) {
       selectingRenewal=true;
-      text("edition","World v2");
-      text("studyName","World v2 · Foundry Basin · 2075");
+      text("edition",title);
+      text("studyName",title+" · Foundry Basin · 2075");
       text("studyNote","Rising emissions · Fixed seasons · Your original campaign is safe.");
       const [built,held]=portVote.delivered;
       text("buildEffect","From 2050 to 2074 the Basin received "+n(built)+" kt of grain with the port and "+n(held)+" kt without it. So far, the extra capacity has made no difference.");
@@ -64,13 +70,13 @@ function setupStudies({el,text,n,run,render,select,current}) {
     }
     if (brief) {
       basinPhase="brief";
-      text("edition","World v2");
-      text("studyName","World v2 · Foundry Basin · 2055");
+      text("edition",title);
+      text("studyName",title+" · Foundry Basin · 2055");
       text("studyNote","Rising emissions · Fixed seasons · Your original campaign is safe.");
       text("portExpiry",renewal.expiry);
       text("basinCapacity",n(renewal.capacity/1000));
       text("renewPrice",n(renewal.renewCost/1000)+" capacity");
-      text("restorePrice",n(renewal.restoreCost/1000)+" capacity");
+      text("restorePrice",n(renewal.restoreCost/1000)+" capacity"+(water?" · reserves 20 GL/year":""));
       el(notes.playtest?"pilot":"studyBar").scrollIntoView({block:"start"});
       return true;
     }
@@ -97,7 +103,7 @@ function setupStudies({el,text,n,run,render,select,current}) {
         el("region").value=1;
         el(notes.playtest?"pilot":"studyBar").scrollIntoView({block:"start"});
       }
-      text("studyName",c.example?"World v2 · The 2075 renewal":"Plan comparison");
+      text("studyName",c.example?title+" · The 2075 renewal":"Plan comparison");
       text("studyNote",c.example?"Both councils built the Basin port in 2050. Only its 2075 renewal changes.":
         (c.editable?"Change the alternate draft or undo a council. Your pinned plan and original decisions stay intact.":"The pinned plan is read-only. Switch to Alternate to try a change.")+
         (c.decisions.length?" Different councils · "+c.decisions.join(", "):" The policies match."));
@@ -114,8 +120,14 @@ function setupStudies({el,text,n,run,render,select,current}) {
         text("prediction",portChoice?"You let the port expire.":"You renewed the port.");
         if(c.check) {
           attempts++;checked=true;
+          if("source" in c.check){
+            text("sourceFeedback",c.check.source?
+              "Correct. The Highlands sent more grain. Some replaced Delta shipments and the rest covered the shortfall.":
+              "Try again. Compare the incoming routes at the first gap. Which shipment grows with renewal?");
+          } else {
           const feedback=[["year","first shortage"],["highlands","Highlands shipments"],["delta","Delta shipments"]].filter(([key])=>!c.check[key]).map(([,name])=>name);
           text("feedback",feedback.length?"Check "+feedback.join(", ")+".":"Correct. The Highlands sent 1,015 kt more. That replaced 797 kt from the Delta and covered 218 kt of unmet need.");
+          }
           logHelp();
         }
       }
@@ -153,6 +165,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
     portChoice=side;
     notes.portRenewal??=side?"expire":"renew";
     checked=false;
+    el("numbers").open=false;
+    text("sourceFeedback","");
+    for(const b of el("sources").children)b.setAttribute("aria-pressed","false");
     el("quiz").reset();el("hint").open=false;text("feedback","");logHelp();
     request({type:"harbor",phase:"review",side},"side"+side);
   };
@@ -164,6 +179,13 @@ function setupStudies({el,text,n,run,render,select,current}) {
   el("shipmentYear").onclick=()=>{hints.add("shipment year");logHelp();select(current().comparison.firstShipment);};
   el("shortageYear").onclick=()=>{hints.add("first gap");logHelp();select(current().comparison.summaries[1].firstGap);};
   el("droughtYear").onclick=()=>{el("region").value=1;select(2080);};
+  for(const [id,source] of [["sourceDelta","delta"],["sourceHighlands","highlands"],["sourceStorage","storage"]]){
+    el(id).onclick=()=>{
+      notes.firstSource??={source,hints:[...hints]};
+      for(const b of el("sources").children)b.setAttribute("aria-pressed",String(b.id===id));
+      request({type:"harbor",phase:"review",side:current().comparison.side,answer:{source}},id);
+    };
+  }
   el("quiz").onsubmit=e=>{
     e.preventDefault();
     const answer={year:el("firstGap").valueAsNumber,highlands:el("highlands").valueAsNumber,delta:el("delta").valueAsNumber};
@@ -261,15 +283,21 @@ function setupStudies({el,text,n,run,render,select,current}) {
   };
   el("reorder").onclick=()=>basin("decision",1);
   el("inspectService").onclick=()=>{el("region").value=1;select(basinPhase==="decision"?2060:2076);};
-  el("inspectRoutes").onclick=el("inspectFood").onclick=()=>{
+  el("inspectRoutes").onclick=()=>{
+    el("region").value=1;
+    el("shortageYear").click();
+    inspectLedger();
+  };
+  el("inspectFood").onclick=inspectLedger;
+  function inspectLedger(){
     el("pairLedger").focus({preventScroll:true});
     el("pairLedger").scrollIntoView({block:"start"});
-  };
+  }
   function basinResults(r,c){
     const review=r.phase==="review";
-    const gapSide=review?0:1;
+    const gapSide=review?(water?c.side:0):1;
     const gapYear=c.summaries[gapSide].firstGap;
-    if(basinPhase!==r.phase){
+    if(basinPhase!==r.phase || (water && review)){
       el("year").value=found?gapYear:2055;
       el("region").value=1;
       el(notes.playtest?"pilot":"studyBar").scrollIntoView({block:"start"});
@@ -279,12 +307,15 @@ function setupStudies({el,text,n,run,render,select,current}) {
     hide("inspectGap basinFindings",!found);
     hide("orderChoice",review || !found);
     hide("orderResult",!review);
-    text("studyName","World v2 · Foundry Basin · Rising emissions");
+    text("studyName",title+" · Foundry Basin · Rising emissions");
     text("studyNote",review?
       "Both councils restored a field in 2055. Only the order of the port and wind projects changes.":
       "Only the 2055 Basin project changes. All fifteen council decisions are replayed with the same seasons.");
     text("basinStage",review?"3 of 3 · Handover":"2 of 3 · A second chance");
-    text("basinHeading",review?"Which order works?":found?"What did the field cost?":"Trace the shortage");
+    if(review) text("orderLesson",water?
+      "The earlier port protects the Basin in 2079. In 2099 irrigation competes with the field’s annual 20 GL reserve.":
+      "Both orders preserve the field. The first harvest with the new works is in 2076. Compare shipments in 2079.");
+    text("basinHeading",review?"Which order saves more grain?":found?"What did the field cost?":"Trace the shortage");
     text("basinVote",review?(order?"You put the port first.":"You put wind first."):
       (choice?"You restored the field.":"You renewed the port."));
     text("inspectService",review?"First service · 2076":"Port status · 2060");

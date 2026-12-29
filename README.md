@@ -16,7 +16,9 @@ Choose **Return to my campaign** to play your own council. You have fifteen five
 - Works expire after 30 years. Renew a port early at half price or spend that term restoring a field. **Pin my plan** lets you try both.
 - Regional emissions respond to your decisions. The rest of the world drives most of the warming. Population growth slows during shortages. The simulation omits deaths and migration.
 
-Both lessons and new campaigns use **World v2**. The strategy atlas and older v1 journals retain their original rules. At your final council, check which works, reserves, habitats and public support you leave in 2100. The browser saves your campaign and draft locally when storage is available. Download adopted decisions to continue on another device. For offline play, unpack the ZIP and open `world/index.html`.
+The default campaign and its lessons use **World v2**. The strategy atlas and older v1 journals retain their original rules. At your final council, check which works, reserves, habitats and public support you leave in 2100. The browser saves your campaign and draft locally when storage is available. Download adopted decisions to continue on another device. For offline play, unpack the ZIP and open `world/index.html`.
+
+[Try the World v3 water rules](https://f1b0-gh.github.io/worldcouncil/?edition=v3) in a separate save. Restoring a field reserves 20 GL per year before irrigation. Try the 2055 Basin decision in each edition and see what happens in 2099. The 2100 report judges each region’s readiness and explains the verdict. The [water study](BALANCE.md#world-v3-water-trial) compares seven plans under three emissions pathways.
 
 For a first playtest, [start a temporary campaign](https://f1b0-gh.github.io/worldcouncil/#playtest). Follow the prompts through the port exercise, two councils and the Basin decision. Your existing save stays untouched. You can download your notes before leaving.
 

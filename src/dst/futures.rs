@@ -120,8 +120,13 @@ pub fn river_rows(history: &[Annual], world: &[Year]) -> Result<Vec<Value>> {
         let available = yard + due + s.recovered;
         let spent = s.yard + s.committed;
         let inlet = a.river_gl + storage;
-        let outlet =
-            a.irrigation_gl + a.ecological_gl + w.intake + w.closing + w.settlement + w.outlet;
+        let outlet = a.irrigation_gl
+            + a.ecological_gl
+            + a.reserved_gl()
+            + w.intake
+            + w.closing
+            + w.settlement
+            + w.outlet;
         if r.year != 2025 + n as u32
             || s.total() != 1500
             || due != s.arrived
@@ -131,7 +136,7 @@ pub fn river_rows(history: &[Annual], world: &[Year]) -> Result<Vec<Value>> {
             || scrap + s.retired + worn != s.scrap + s.recovered
             || s.recovered != scrap.min(120)
             || w.opening != storage
-            || w.inflow + a.irrigation_gl + a.ecological_gl != a.river_gl
+            || w.inflow + a.irrigation_gl + a.ecological_gl + a.reserved_gl() != a.river_gl
             || w.inflow != w.intake + w.upstream_out
             || w.opening + w.retained != w.released + w.closing
             || w.downstream != w.settlement + w.outlet

@@ -111,6 +111,7 @@ fn public_contracts_accept_rust_observations_and_reject_negative_controls() -> R
         json!(dst::world::observations()?),
         Some("wrong-trade"),
     );
+    check("water", dst::water::observations()?, Some("wrong-water"));
     check("mandate", dst::balance::mandate()?, None);
     check("ports", dst::futures::ports()?, Some("wrong-freight"));
     check(

@@ -1,0 +1,151 @@
+{
+  "adaptive": {
+    "advanced": 400,
+    "clear": 142,
+    "firstHolds": [
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 172,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 233,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 299,
+        "year": 2095
+      }
+    ],
+    "firstRefusals": [],
+    "gaps": 258,
+    "refused": 0
+  },
+  "renew": {
+    "advanced": 0,
+    "clear": 397,
+    "firstHolds": [],
+    "firstRefusals": [
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 172,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 233,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 299,
+        "year": 2095
+      }
+    ],
+    "gaps": 0,
+    "refused": 3
+  },
+  "reschedule": {
+    "advanced": 0,
+    "clear": 140,
+    "firstHolds": [],
+    "firstRefusals": [
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 172,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 233,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 299,
+        "year": 2095
+      }
+    ],
+    "gaps": 257,
+    "refused": 3
+  },
+  "restore": {
+    "advanced": 0,
+    "clear": 26,
+    "firstHolds": [],
+    "firstRefusals": [
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 172,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 233,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "caretaker",
+        "region": "Foundry Basin",
+        "seed": 274,
+        "year": 2080
+      },
+      {
+        "project": "port",
+        "reason": "caretaker",
+        "region": "Foundry Basin",
+        "seed": 293,
+        "year": 2080
+      },
+      {
+        "project": "port",
+        "reason": "capacity",
+        "region": "River Delta",
+        "seed": 299,
+        "year": 2095
+      },
+      {
+        "project": "port",
+        "reason": "caretaker",
+        "region": "Foundry Basin",
+        "seed": 328,
+        "year": 2080
+      },
+      {
+        "project": "canals",
+        "reason": "capacity",
+        "region": "Foundry Basin",
+        "seed": 345,
+        "year": 2095
+      }
+    ],
+    "gaps": 367,
+    "refused": 7
+  },
+  "seeds": 400
+}

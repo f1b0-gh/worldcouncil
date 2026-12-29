@@ -17,6 +17,16 @@
   };
   let view, link, jump = true;
   const pilot=location.hash==="#playtest";
+  const waterTrial=new URLSearchParams(location.search).get("edition")==="v3";
+  const edition=waterTrial?"v3":"v2";
+  if(waterTrial){
+    el("trialLabel").hidden=false;
+    text("trialLabel",pilot?"World v3 · Water trial":"World v3 · Water trial · Separate save");
+    text("waterTrial","Return to regular campaign");
+    el("waterTrial").href=location.pathname;
+    text("autosaveNote","This water trial has a separate local save. Download decisions to keep a copy of adopted plans.");
+  }
+  if(pilot) el("waterTrial").hidden=true;
   function promptTrial(v,first) {
     if(!pilot)return;
     el("pilot").hidden=false;
@@ -26,7 +36,7 @@
     if(v.renewal){
       task=v.renewal.phase==="review"?
         "3 / 3 · Would your choice work in different weather? Check the seasons, then open Keep playtest notes to write your answer and download it.":
-        "3 / 3 · Choose freely in 2055. Can you keep the restored field and feed everyone?";
+        "3 / 3 · Choose freely in 2055. How much hunger can changing the order prevent?";
     } else if(v.comparison?.example || v.portVote || first) {
       task="1 / 3 · Choose what to build in 2050 and whether to renew in 2075. Explain the shipments, then return to your campaign.";
       el("tryBasin").hidden=true;
@@ -43,7 +53,7 @@
     }
   }
   // Only persist Rust-accepted journals and drafts. Study views are temporary.
-  const key = "worldcouncil.world";
+  const key = waterTrial?"worldcouncil.world.v3":"worldcouncil.world";
   let saved = null, blocked = false, dirty = false, revision = 0;
   function warn(message) {
     blocked = true;
@@ -54,8 +64,11 @@
     if (dirty) { event.preventDefault(); event.returnValue=true; }
   });
   const storage = {
+    fresh(){
+      return {kind:"world",campaign:{edition,pathway:"steady",plans:[]}};
+    },
     open(){
-      if(pilot)return {kind:"world"};
+      if(pilot)return this.fresh();
       try {
         saved = localStorage.getItem(key);
         if (saved !== null) {
@@ -67,7 +80,7 @@
       } catch {
         if (!storage.recover()) warn("Autosave unavailable.");
       }
-      return {kind:"world"};
+      return this.fresh();
     },
     recover(){
       if (saved===null || blocked) return false;
@@ -222,6 +235,7 @@
     text("carbon","Global CO₂ reached "+n(y.ppm/1000)+" ppm. The regions emitted "+n(y.emissions)+
       " tC. After carrying fractions forward, the climate received "+n(y.sector)+" MtC from these regions and "+
       n(y.outside)+" MtC from the rest of the world. The next year inherits "+n(y.carry)+" tC in the regional account.");
+    if(a.restoration) el("balance").append(" Restoring and restored habitat received "+n(a.restoration.used)+" of "+n(a.restoration.requested)+" GL reserved before irrigation.");
   }
   const sync = id => text(id+"Value",el(id).value+(id==="gas"?"":"%"));
   function render(result, returning = false, action) {
@@ -232,9 +246,12 @@
     if (first) setup();
     councilPanel.display(view,action);
     const {campaign,draft,done,year,council,summary} = view;
-    const modern = view.edition==="world-v2";
-    text("edition",modern?"World v2":"World v1");
-    if (first && saved===null && !blocked && (!location.hash || pilot)) studies.predict(true);
+    const modern = view.edition!=="world-v1";
+    text("edition",view.edition.replace("world-","World "));
+    text("waterRule",view.waterPerZone?
+      "Restoration reserves "+view.waterPerZone+" GL per zone each year from this vote, before irrigation. The habitat flow bonus is capped at 100 GL.":
+      "Each full 4,000 km² of mature habitat adds 100 GL of river flow each year.");
+    if (first && saved===null && !blocked && ((!location.hash && !waterTrial) || pilot)) studies.predict(true);
     if (!first && !returning && !studies.original() && !view.comparison && !view.trial) {
       if (action) studies.record(action,view);
       if(!pilot)storage.persist(view);
@@ -261,7 +278,9 @@
       [...input.options].forEach((opt,j)=>{
         opt.disabled=!view.legal[i][j];
         const price=m.costs[j];
-        opt.textContent=(price===500?"Renew · ":"")+label[opt.value][0]+(modern && price?" · "+n(price/1000):"");
+        opt.textContent=opt.value==="restore" && view.waterPerZone?
+          "Restore · "+n(price/1000)+" · reserves "+view.waterPerZone+" GL/year":
+          (price===500?"Renew · ":"")+label[opt.value][0]+(modern && price?" · "+n(price/1000):"");
       });
       input.value = draft.projects[i];
       input.previousElementSibling.querySelector("small").textContent=n(view.capacity[i]/1000)+" capacity";
@@ -311,7 +330,7 @@
     const data = JSON.stringify({kind:"world",campaign:journal})+"\n";
     link = URL.createObjectURL(new Blob([data],{type:"application/json"}));
     el("save").href = link;
-    el("save").download = journal.edition==="v2"?"worldcouncil-v2.json":"worldcouncil-v1.json";
+    el("save").download = "worldcouncil-"+(journal.edition??"v1")+".json";
     if (jump) el("year").value = done ? 2098 : year;
     jump=false;
     text("dry",campaign.weatherSeed==null ? "2098 drought" : "2098");
@@ -338,7 +357,7 @@
   el("region").onchange=inspect;
   el("year").oninput=inspect;
   const select = year => {el("year").value=year;inspect();};
-  const studies = setupStudies({el,text,n,run,render,select,current:()=>view});
+  const studies = setupStudies({el,text,n,run,render,select,current:()=>view,edition});
   el("prevYear").onclick=()=>select(el("year").valueAsNumber-1);
   el("nextYear").onclick=()=>select(el("year").valueAsNumber+1);
   el("dry").onclick=()=>select(2098);
@@ -349,7 +368,7 @@
     submit(action,campaign);
     window.scrollTo(0,0);
   }
-  el("reset").onclick=()=>switchRun(null,{edition:"v2",pathway:el("outside").value,plans:[]});
+  el("reset").onclick=()=>switchRun(null,{edition,pathway:el("outside").value,plans:[]});
   for (const id of ["care","build"]) el(id).onclick=()=>switchRun({type:"example",pathway:el("outside").value,conserve:id==="care"});
   el("open").onclick=()=>el("file").click();
   el("file").onchange=async()=>{
@@ -360,6 +379,11 @@
       if (file.size>65536) throw Error();
       const data=JSON.parse(await file.text());
       if (data?.kind!=="world" || !data.campaign) throw Error();
+      if((data.campaign.edition==="v3")!==waterTrial){
+        text("status",waterTrial?"Open the regular campaign to load a v1 or v2 file.":"Open the World v3 water trial to load this file.");
+        el("status").hidden=false;
+        return;
+      }
       switchRun(null,data.campaign);
     } catch {
       text("status","Choose a worldcouncil decisions file under 64 KiB.");

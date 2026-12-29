@@ -166,7 +166,7 @@ impl District {
         let a = annual.regions[0];
         let inflow = a
             .river_gl
-            .checked_sub(a.ecological_gl + a.irrigation_gl)
+            .checked_sub(a.ecological_gl + a.irrigation_gl + a.reserved_gl())
             .ok_or(Error::Balance("district inlet"))?;
         let opening = self.storage;
         let intake = (inflow / 4).min(50);

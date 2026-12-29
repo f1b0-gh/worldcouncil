@@ -25,6 +25,7 @@ impl Land {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Region {
     mandate: Option<Mandate>,
+    restored_zones: Option<u64>,
     industry: Industry,
     ceiling: u64,
     river_gl: u64,
@@ -78,6 +79,15 @@ impl Mandate {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct Reserve {
+    pub requested: u64,
+    pub used: u64,
+}
+
+pub const WATER_PER_ZONE: u64 = 20;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Account {
     pub people: u64,
     pub drought: u32,
@@ -86,6 +96,8 @@ pub struct Account {
     pub river_gl: u64,
     pub irrigation_gl: u64,
     pub ecological_gl: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restoration: Option<Reserve>,
     pub home_need: u64,
     pub home_served: u64,
     pub farm_power: u64,
@@ -108,6 +120,9 @@ pub struct Account {
 }
 
 impl Account {
+    pub fn reserved_gl(&self) -> u64 {
+        self.restoration.map_or(0, |w| w.used)
+    }
     pub fn emitted_tc(&self) -> u64 {
         self.production.gas.used * 100 + self.land_tc
     }
@@ -169,7 +184,8 @@ impl Region {
             (80000, 1650, 135, 14, 5, 4),
         ]
         .map(|(workers, river_gl, hydro_scale, f, h, w)| Self {
-            mandate: (edition == Edition::V2).then(Mandate::default),
+            mandate: (edition != Edition::V1).then(Mandate::default),
+            restored_zones: (edition == Edition::V3).then_some(0),
             industry: Industry::new(workers),
             ceiling: workers * 3 / 2,
             river_gl,
@@ -260,6 +276,10 @@ impl Region {
                 l.restoring += 1000;
             }
             Project::Expand => {
+                // Clearing retires restored habitat first, after this harvest.
+                if let Some(zones) = &mut self.restored_zones {
+                    *zones = zones.saturating_sub(1);
+                }
                 l.habitat -= 1000;
                 l.farms += 1000;
                 self.land_carbon -= 100_000;
@@ -284,14 +304,25 @@ impl Region {
         let growth = workers * (self.ceiling - workers)
             / (self.ceiling * if self.hardship { 100 } else { 50 });
         let heat = u64::from(pressure);
-        let river_gl = (self.river_gl + land.habitat / 4000 * 100)
-            .saturating_sub(100 * (u64::from(drought) + heat));
+        let mut bonus = land.habitat / 4000 * 100;
+        if self.restored_zones.is_some() {
+            bonus = bonus.min(100);
+        }
+        let river_gl = (self.river_gl + bonus).saturating_sub(100 * (u64::from(drought) + heat));
         let ecological_gl = river_gl.min(100);
+        // Water is committed at the vote, even though land changes after harvest.
+        let restoration = self.restored_zones.as_mut().map(|zones| {
+            *zones += u64::from(project == Project::Restore);
+            let requested = *zones * WATER_PER_ZONE;
+            Reserve {
+                requested,
+                used: requested.min(river_gl - ecological_gl),
+            }
+        });
+        let available = river_gl - ecological_gl - restoration.map_or(0, |w| w.used);
         let water_cost = if self.canals { 60 } else { 100 };
         let energy_cost = if self.canals { 750 } else { 1000 };
-        let area = land
-            .farms
-            .min((river_gl - ecological_gl) * 1000 / water_cost);
+        let area = land.farms.min(available * 1000 / water_cost);
         let requested_power = (area * energy_cost).div_ceil(1000);
         let home_need = (people
             * (800 + heat * 100)
@@ -352,6 +383,7 @@ impl Region {
             river_gl,
             irrigation_gl,
             ecological_gl,
+            restoration,
             home_need,
             home_served,
             farm_power,

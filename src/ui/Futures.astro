@@ -83,6 +83,10 @@ main:has(#renewalBrief:not([hidden])) .intro,main:has(#renewalPanel:not([hidden]
 #findGap button[type=submit]{background:var(--sea);color:var(--paper)}
 #predict,#predict .bar,#predict label{min-width:0;grid-template-columns:minmax(0,1fr)}
 #challenge output{font-size:14px}
+#sourceFeedback:not(:empty){display:block;background:#e4eedb;border-left:3px solid var(--sea);padding:10px}
+#sources button[aria-pressed=true]{color:var(--paper);background:var(--sea)}
+#waterRule{margin-top:5px}
+#verdictSummary{color:var(--sea);font-weight:bold}
 #riverBox select,#atlasBox select{max-width:100%}
 #riverBox .check{display:flex}
 #districtClock{width:100%;margin:12px 0}
@@ -117,10 +121,11 @@ main:has(#renewalBrief:not([hidden])) .intro,main:has(#renewalPanel:not([hidden]
   <button id="basinLesson">The 2055 Basin decision</button>
   <button id="river">River district</button>
   <button id="atlas">Strategy atlas</button>
+  <a class="button" id="waterTrial" href="?edition=v3">Try World v3 · Separate save</a>
  </div>
 </nav>
 <section id="predict" class="study">
- <span class="stamp">World v2 · Foundry Basin · 2050</span>
+ <span class="stamp" id="lessonEdition">World v2 · Foundry Basin · 2050</span>
  <h2>The 2050 port decision</h2>
  <p>The Basin imports grain. A port lets it receive up to 3,000 kt a year from each region with a port. Without one, the limit is 1,200 kt per route.</p>
  <p>You have one project slot. Would you build a port that lasts 30 years?</p>
@@ -187,7 +192,7 @@ main:has(#renewalBrief:not([hidden])) .intro,main:has(#renewalPanel:not([hidden]
 </section>
 <section class="study" id="riverBox" hidden>
  <div class="row"><h2>Water after the harvest</h2><span class="stamp" id="riverDate"></span></div>
- <p>Manage a sluice downstream of River Delta’s farms. The district can use only the water left after irrigation and the ecological reserve. Try to keep the settlement supplied while leaving water for the estuary.</p>
+ <p>Manage a sluice downstream of River Delta’s farms. The district can use only the water left after both reserves and irrigation. Try to keep the settlement supplied while leaving water for the estuary.</p>
  <form id="riverForm">
  <div class="bar">
  <label>First works<select id="startWorks">{Array.from({length:15},(_,i)=><option>{2025+i*5}</option>)}</select></label>

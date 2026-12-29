@@ -14,6 +14,7 @@ pub mod depth;
 pub mod futures;
 pub mod renewal;
 pub mod search;
+pub mod water;
 pub mod world;
 
 pub fn handover() -> Result<Vec<Value>> {
@@ -367,6 +368,7 @@ fn regenerate(trace: &Value) -> Result<Value> {
         .ok_or(Error::Invalid("Invalid trace seed"))?;
     let mut regenerated = match trace["case"].as_str() {
         Some(basin::CASE) => basin::record(seed),
+        Some(world::WATER) => world::record_edition(seed, crate::world::Edition::V3),
         Some(world::CASE) => world::record(seed),
         Some(world::MANDATE) => world::record_edition(seed, crate::world::Edition::V2),
         Some(futures::CASE) => futures::record(seed),
@@ -375,6 +377,7 @@ fn regenerate(trace: &Value) -> Result<Value> {
     }?;
     // Accept published source fingerprints only for their own case.
     // Every input, observation and specification still has to match.
+    const HARBOR: &str = "25656fb086b6630848ec8d1c653434c374e395ca92708c80c39597cbe4e076c8";
     const COUNCIL: &str = "52beb037f00e44dd732e3b808b707fc8e3e36022af66095400456d7d9f45af81";
     const WORLD_2: &str = "76e961927c745d6c2d025b5d4c7794258c961d006d0f02c2342719dbd2ace656";
     let previous: &[&str] = match trace["case"].as_str() {
@@ -382,9 +385,11 @@ fn regenerate(trace: &Value) -> Result<Value> {
             "3fb908e93c3700ce46d088897957efd1bff4aaec8c2ca928b5e8797c86aeee9d",
             WORLD_2,
             COUNCIL,
+            HARBOR,
         ],
-        Some(world::MANDATE) => &[WORLD_2, COUNCIL],
+        Some(world::MANDATE) => &[WORLD_2, COUNCIL, HARBOR],
         Some(futures::CASE) => &[
+            "078f2f31054d0eaac737770d38d516ee33b92e88bae4f8af382119b0e31d8881",
             "d75015d1a41cd2b01201bdc0995dc557570ffede3a5ee457e0a08563f5b0babd",
             "3ecfe36d460e4f75ff35ab075bd6a87776c80963494f90f3ce87e5c9c862c880",
             "031ea14ac82de78b9c6e9a71cf698af06dc9c038f1a2828cc9a516b972c397b2",

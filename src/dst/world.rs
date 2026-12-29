@@ -1,4 +1,4 @@
-//! Independent observers for both World editions. A recorded history contains the
+//! Independent observers for all World editions. A recorded history contains the
 //! ordered council decisions as well as full annual EcoDyco accounts.
 use crate::{
     Error, Result,
@@ -12,6 +12,7 @@ use sha2::{Digest, Sha256};
 
 pub const CASE: &str = "world.annual_v1";
 
+pub const WATER: &str = "world.water_v3";
 pub const MANDATE: &str = "world.mandate_v2";
 
 fn sample(seed: u32, edition: Edition) -> Result<(Campaign, Vec<Year>)> {
@@ -61,7 +62,7 @@ pub fn check(input: &Campaign, years: &[Year]) -> Result<()> {
     if input.plans.len() != 15 || years.len() != 75 {
         return Err(Error::Balance("world history length"));
     }
-    if input.edition == Edition::V2 {
+    if input.edition != Edition::V1 {
         check_mandates(input, years)?;
     }
     let mut climate = input.edition.climate();
@@ -71,6 +72,7 @@ pub fn check(input: &Campaign, years: &[Year]) -> Result<()> {
     let mut grain = [0; 3];
     let mut hydro = [0; 3];
     let mut land = [600000, 500000, 500000];
+    let mut restored = [0u64; 3];
     for (n, row) in years.iter().enumerate() {
         let year = 2025 + n as u32;
         let plan = input.plans[n / 5];
@@ -85,13 +87,38 @@ pub fn check(input: &Campaign, years: &[Year]) -> Result<()> {
             let (power_in, power_out) = flows(&row.transfer.power, i);
             let crop = r.harvest + r.stored - r.spoiled;
             let home = r.home_need.min(p.served);
-            if r.people != people[i]
+            let mut bonus = r.land.habitat / 4000 * 100;
+            let vote = if n % 5 == 0 {
+                plan.projects[i]
+            } else {
+                world::Project::Hold
+            };
+            let reserve = if input.edition == Edition::V3 {
+                bonus = bonus.min(100);
+                restored[i] += u64::from(vote == world::Project::Restore);
+                let requested = restored[i] * 20;
+                if vote == world::Project::Expand {
+                    restored[i] = restored[i].saturating_sub(1);
+                }
+                Some(world::Reserve {
+                    requested,
+                    used: requested.min(r.river_gl.saturating_sub(100)),
+                })
+            } else {
+                None
+            };
+            let river = ([1200u64, 1100, 1650][i] + bonus)
+                .saturating_sub(100 * u64::from(r.drought + climate.pressure()));
+            if r.restoration != reserve
+                || r.river_gl != river
+                || r.ecological_gl != river.min(100)
+                || r.people != people[i]
                 || r.stored != grain[i]
                 || p.hydro.stored != hydro[i]
                 || r.land_tc + r.land_store_tc != land[i]
                 || r.land.total() != 24000
                 || r.pressure() != climate.pressure()
-                || r.irrigation_gl + r.ecological_gl > r.river_gl
+                || r.irrigation_gl + r.ecological_gl + r.reserved_gl() > r.river_gl
                 || p.metal.end.total() != 800000
                 || p.timber.end.total() != 1200000
                 || p.gas.end.total() != 1800000
@@ -216,7 +243,7 @@ fn check_mandates(input: &Campaign, years: &[Year]) -> Result<()> {
 }
 
 pub fn exercise(seed: u32) -> Result<()> {
-    for edition in [Edition::V1, Edition::V2] {
+    for edition in [Edition::V1, Edition::V2, Edition::V3] {
         let (campaign, live) = sample(seed, edition)?;
         check(&campaign, &live)?;
         let (_, replayed) = world::replay(&campaign)?;
@@ -245,6 +272,10 @@ pub fn record_edition(seed: u32, edition: Edition) -> Result<Value> {
         Edition::V1 => (
             CASE,
             Sha256::digest(include_bytes!("../../spec/world.json")),
+        ),
+        Edition::V3 => (
+            WATER,
+            Sha256::digest(include_bytes!("../../spec/water.json")),
         ),
         Edition::V2 => (
             MANDATE,

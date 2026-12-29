@@ -44,8 +44,8 @@ pub(crate) fn opening(c: &Campaign) -> Result<(world::Region, u32)> {
     Ok((basin, expiry))
 }
 
-pub(super) fn study(phase: Phase, side: usize) -> Result<Value> {
-    let [renew, restore, advance] = schedules()?;
+pub(super) fn study(edition: world::Edition, phase: Phase, side: usize) -> Result<Value> {
+    let [renew, restore, advance] = schedules()?.map(|c| Campaign { edition, ..c });
     let (campaigns, titles) = match phase {
         Phase::Brief => {
             if side != 0 {

@@ -10,7 +10,7 @@ The [test](tests/browser.rs) opens the built offline game with a fresh profile. 
 
 ## Observe a first playthrough
 
-Open [the temporary playtest](https://f1b0-gh.github.io/worldcouncil/#playtest), or open `world/index.html#playtest` from the extracted archive. A new page starts from 2025 and ignores the regular save. Follow the three prompts without reloading. The first vote chooses whether to build. The second vote always starts from the built port. The summary reveals the first shortage date after an explanation attempt. The Basin asks for a year before offering a comparison of the two orders.
+Open [the temporary playtest](https://f1b0-gh.github.io/worldcouncil/#playtest), or open `world/index.html#playtest` from the extracted archive. A new page starts from 2025 and ignores the regular save. Follow the three prompts without reloading. The first vote chooses whether to build. The second vote always starts from the built port. Pick a source for the extra grain. You can also open the optional numeric exercise. The summary reveals the first shortage date after an explanation attempt. The Basin asks for a year before offering a comparison of the two orders.
 
 Ask the player to explain each choice before giving a hint. In the campaign, listen for a distinction between the last adopted term and the draft. After the last choice, ask whether the outcome will hold under different weather. Let the player decide whether to share a copy of **Keep playtest notes**. The download includes entered text. Record any verbal help separately. Automated runs check controls and calculations. Only human sessions can show whether the player understood them.
 
@@ -59,9 +59,29 @@ target/release/dst world-record 7 | target/release/dst replay
 target/release/dst world-sweep 4096
 ```
 
-The default request starts World v2. The balance command compares both editions. The older `world-report` and `world-record` commands keep the v1 scenarios, while `mandate-record` generates a v2 history. The sweep checks both editions per seed.
+The default request starts World v2. The balance command compares v1 and v2. The older `world-report` and `world-record` commands keep the v1 scenarios, while `mandate-record` generates a v2 history. The sweep checks all three editions per seed.
 
 Feed a browser download to `target/release/worldcouncil < worldcouncil-v2.json`. The response contains the adopted campaign and all 75 annual views, including projected years. To submit another choice, send the same campaign and an `action` with `type` set to `preview` or `adopt` and a `plan` in the shape of the returned `view.draft`. The `undo` action needs no plan. The [DST record](src/dst/world.rs) includes detailed physical accounts, seed, versions, model digest and specification digest.
+
+## Replay the water trial
+
+Open [World v3](https://f1b0-gh.github.io/worldcouncil/?edition=v3) or use `world/index.html?edition=v3` offline. This save is separate from the regular campaign. Add `#playtest` to skip reading or writing either save. Use the same names in the native API.
+
+```sh
+cargo build --locked --release --bins
+echo '{"kind":"world","campaign":{"edition":"v3","pathway":"rise","plans":[]}}' | target/release/worldcouncil
+echo '{"kind":"explore","task":{"type":"renewal","edition":"v3","phase":"review","side":1}}' | target/release/worldcouncil
+target/release/dst water-record 7 | target/release/dst replay
+target/release/dst water
+target/release/dst water-basin
+cargo test --locked --test water --test predicates
+target/release/dst water-search > target/water-plans.json
+cmp target/water-plans.json spec/water-plans.json
+target/release/dst water-validate < target/water-plans.json | jq -S . > target/water-results.json
+jq -S . spec/water-results.json | cmp - target/water-results.json
+```
+
+The [search protocol](spec/water.md) separates training and validation. Select any schedule by its index from zero to six and wrap it as a player file. For example, run `jq -c '{kind:"world",campaign:.[2]}' spec/water-plans.json > target/two-fields.json`. Choose **Load file** in the trial to inspect it.
 
 ## Replay the 2050 port decision
 
@@ -143,4 +163,4 @@ With Wasmtime installed, compare the reference inputs, climate histories and cou
 target/release/dst requests | wasmtime run target/wasm32-wasip1/release/worldcouncil.wasm | target/release/dst compare
 ```
 
-Expect 311 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.
+Expect 316 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.

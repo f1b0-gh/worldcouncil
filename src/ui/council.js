@@ -80,6 +80,7 @@ function setupCouncil({el,text,n,label,current}) {
     el("inheritance").hidden=!v.handover;
     if(!v.handover)return;
     text("legacyStatus",v.handover.adopted?"Final handover · 2100":"Draft handover · 2100");
+    text("verdictSummary",v.handover.regions.filter(r=>r.verdict==="ready").length+" of 3 regions ready for the next council");
     const grid=el("legacyGrid");
     grid.replaceChildren();
     v.handover.regions.forEach((r,i)=>{
@@ -90,6 +91,8 @@ function setupCouncil({el,text,n,label,current}) {
         card.append(child);
       };
       add("h3",v.names[i]);
+      add("strong",({ready:"Ready",fragile:"Fragile",rebuild:"Rebuild"})[r.verdict]);
+      add("p",r.reason);
       add("p","Support "+r.support+"/100 · "+(r.caretaker?"Caretaker council":n(r.capacity/1000)+" capacity"));
       add("p",n(r.habitat)+" km² of mature habitat · "+n(r.grain)+" kt of grain");
       const stocks=document.createElement("details");

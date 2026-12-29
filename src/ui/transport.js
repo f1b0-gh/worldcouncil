@@ -63,7 +63,7 @@ function connect(game, render, experiment) {
       try { sessionStorage.removeItem(retryKey); } catch { /* Storage is disabled. */ }
     }
     if (game === "world" && !ready && data.error && experiment.recover()) {
-      send({kind:game});
+      send(experiment.fresh());
       return;
     }
     if (data.error && retry) {

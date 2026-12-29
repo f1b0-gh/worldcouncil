@@ -20,11 +20,23 @@ pub enum Phase {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Answer {
-    year: u32,
-    highlands: u64,
-    delta: u64,
+#[serde(untagged, deny_unknown_fields)]
+pub enum Answer {
+    Source {
+        source: Source,
+    },
+    Ledger {
+        year: u32,
+        highlands: u64,
+        delta: u64,
+    },
+}
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub enum Source {
+    Delta,
+    Highlands,
+    Storage,
 }
 
 pub(crate) fn schedules() -> Result<[Campaign; 3]> {
@@ -40,11 +52,16 @@ pub(crate) fn schedules() -> Result<[Campaign; 3]> {
     Ok([renew, lapse, skip])
 }
 
-pub(super) fn study(phase: Phase, side: usize, answer: Option<Answer>) -> Result<Value> {
+pub(super) fn study(
+    edition: world::Edition,
+    phase: Phase,
+    side: usize,
+    answer: Option<Answer>,
+) -> Result<Value> {
     if side > 1 {
         return Err(Error::Invalid("Unknown port history"));
     }
-    let [renew, lapse, skip] = schedules()?;
+    let [renew, lapse, skip] = schedules()?.map(|c| Campaign { edition, ..c });
     if matches!(phase, Phase::Vote) {
         if answer.is_some() {
             return Err(Error::Invalid("Choose renewal before explaining shipments"));
@@ -77,12 +94,28 @@ pub(super) fn study(phase: Phase, side: usize, answer: Option<Answer>) -> Result
         .ok_or(Error::Balance("missing port exercise gap"))?;
     let i = (year - 2025) as usize;
     let [a, b] = pair.each_ref().map(|v| v.rows[i].transfer.food);
-    let check = answer.map(|ans| {
-        json!({
-            "year":ans.year==year,
-            "highlands":Some(ans.highlands)==a[2][1].checked_sub(b[2][1]),
-            "delta":Some(ans.delta)==b[0][1].checked_sub(a[0][1])
-        })
+    let reserve = |v: &view::Forecast| {
+        let r = v.rows[i].regions[1];
+        (r.stored - r.spoiled).min(r.food_need.saturating_sub(r.harvest))
+    };
+    let check = answer.map(|ans| match ans {
+        Answer::Ledger {
+            year: guess,
+            highlands,
+            delta,
+        } => json!({
+            "year":guess==year,
+            "highlands":Some(highlands)==a[2][1].checked_sub(b[2][1]),
+            "delta":Some(delta)==b[0][1].checked_sub(a[0][1])
+        }),
+        Answer::Source { source } => {
+            let increased = match source {
+                Source::Highlands => a[2][1] > b[2][1],
+                Source::Delta => a[0][1] > b[0][1],
+                Source::Storage => reserve(&pair[0]) > reserve(&pair[1]),
+            };
+            json!({"source":increased})
+        }
     });
     let mut result = compare(pair, side, Comparison::Harbor)?;
     result["view"]["comparison"]["check"] = json!(check);

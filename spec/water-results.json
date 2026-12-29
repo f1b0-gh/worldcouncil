@@ -1,0 +1,230 @@
+{
+  "decline": [
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 172,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 188,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 204,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 1584,
+      "clearWithAllFields": 1584,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 219,
+      "power": 0,
+      "refused": 0,
+      "strict": 1584
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 234,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 1386,
+      "clearWithAllFields": 1386,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 250,
+      "power": 0,
+      "refused": 0,
+      "strict": 1386
+    },
+    {
+      "clear": 1386,
+      "clearWithAllFields": 1386,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 266,
+      "power": 0,
+      "refused": 0,
+      "strict": 1386
+    }
+  ],
+  "earlyRestorationRise": {
+    "clear": 0,
+    "clearWithAllFields": 0,
+    "fixedHolds": 0,
+    "food": 7019,
+    "habitat": 267,
+    "power": 0,
+    "refused": 760,
+    "strict": 0
+  },
+  "rise": [
+    {
+      "clear": 1994,
+      "clearWithAllFields": 1994,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 142,
+      "power": 0,
+      "refused": 7,
+      "strict": 1987
+    },
+    {
+      "clear": 1984,
+      "clearWithAllFields": 1984,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 159,
+      "power": 0,
+      "refused": 42,
+      "strict": 1942
+    },
+    {
+      "clear": 1952,
+      "clearWithAllFields": 1952,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 177,
+      "power": 0,
+      "refused": 192,
+      "strict": 1763
+    },
+    {
+      "clear": 1147,
+      "clearWithAllFields": 1147,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 190,
+      "power": 0,
+      "refused": 174,
+      "strict": 1055
+    },
+    {
+      "clear": 554,
+      "clearWithAllFields": 554,
+      "fixedHolds": 0,
+      "food": 43,
+      "habitat": 203,
+      "power": 0,
+      "refused": 120,
+      "strict": 524
+    },
+    {
+      "clear": 170,
+      "clearWithAllFields": 170,
+      "fixedHolds": 0,
+      "food": 108,
+      "habitat": 218,
+      "power": 0,
+      "refused": 719,
+      "strict": 119
+    },
+    {
+      "clear": 54,
+      "clearWithAllFields": 54,
+      "fixedHolds": 0,
+      "food": 2413,
+      "habitat": 232,
+      "power": 0,
+      "refused": 719,
+      "strict": 41
+    }
+  ],
+  "seeds": 2000,
+  "start": 90000,
+  "steady": [
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 149,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 164,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 182,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 1584,
+      "clearWithAllFields": 1584,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 196,
+      "power": 0,
+      "refused": 0,
+      "strict": 1584
+    },
+    {
+      "clear": 2000,
+      "clearWithAllFields": 2000,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 210,
+      "power": 0,
+      "refused": 0,
+      "strict": 2000
+    },
+    {
+      "clear": 1386,
+      "clearWithAllFields": 1386,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 225,
+      "power": 0,
+      "refused": 0,
+      "strict": 1386
+    },
+    {
+      "clear": 1386,
+      "clearWithAllFields": 1386,
+      "fixedHolds": 0,
+      "food": 0,
+      "habitat": 240,
+      "power": 0,
+      "refused": 0,
+      "strict": 1386
+    }
+  ]
+}
