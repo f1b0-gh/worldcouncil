@@ -1,0 +1,64 @@
+{"projects":[],"votes":0,"metal":0,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind"],"votes":2,"metal":3,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["restore"],"votes":1,"metal":0,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","restore"],"votes":3,"metal":3,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["cultivate"],"votes":1,"metal":0,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["wind","cultivate"],"votes":3,"metal":3,"open":2,"reclaimed":false,"reasons":[]}
+{"projects":["restore","cultivate"],"votes":2,"metal":0,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["wind","restore","cultivate"],"votes":4,"metal":3,"open":2,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["irrigate"],"votes":2,"metal":2,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","irrigate"],"votes":4,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes.","Need 1 more ready metal."]}
+{"projects":["restore","irrigate"],"votes":3,"metal":2,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","restore","irrigate"],"votes":5,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes.","Need 1 more ready metal."]}
+{"projects":["cultivate","irrigate"],"votes":3,"metal":2,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["wind","cultivate","irrigate"],"votes":5,"metal":5,"open":2,"reclaimed":false,"reasons":["Need 2 more council votes.","Need 1 more ready metal."]}
+{"projects":["restore","cultivate","irrigate"],"votes":4,"metal":2,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","restore","cultivate","irrigate"],"votes":6,"metal":5,"open":2,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 1 more ready metal."]}
+{"projects":["homes"],"votes":2,"metal":2,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","homes"],"votes":4,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes.","Need 1 more ready metal."]}
+{"projects":["restore","homes"],"votes":3,"metal":2,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","restore","homes"],"votes":5,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes.","Need 1 more ready metal."]}
+{"projects":["cultivate","homes"],"votes":3,"metal":2,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["wind","cultivate","homes"],"votes":5,"metal":5,"open":2,"reclaimed":false,"reasons":["Need 2 more council votes.","Need 1 more ready metal."]}
+{"projects":["restore","cultivate","homes"],"votes":4,"metal":2,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","restore","cultivate","homes"],"votes":6,"metal":5,"open":2,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 1 more ready metal."]}
+{"projects":["irrigate","homes"],"votes":4,"metal":4,"open":0,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","irrigate","homes"],"votes":6,"metal":7,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 3 more ready metal."]}
+{"projects":["restore","irrigate","homes"],"votes":5,"metal":4,"open":0,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","restore","irrigate","homes"],"votes":7,"metal":7,"open":1,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 3 more ready metal."]}
+{"projects":["cultivate","irrigate","homes"],"votes":5,"metal":4,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","cultivate","irrigate","homes"],"votes":7,"metal":7,"open":2,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 3 more ready metal."]}
+{"projects":["restore","cultivate","irrigate","homes"],"votes":6,"metal":4,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes."]}
+{"projects":["wind","restore","cultivate","irrigate","homes"],"votes":8,"metal":7,"open":2,"reclaimed":false,"reasons":["Need 5 more council votes.","Need 3 more ready metal."]}
+{"projects":["recover"],"votes":2,"metal":1,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","recover"],"votes":4,"metal":4,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["restore","recover"],"votes":3,"metal":1,"open":0,"reclaimed":false,"reasons":[]}
+{"projects":["wind","restore","recover"],"votes":5,"metal":4,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["cultivate","recover"],"votes":3,"metal":1,"open":1,"reclaimed":false,"reasons":[]}
+{"projects":["wind","cultivate","recover"],"votes":5,"metal":4,"open":2,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["restore","cultivate","recover"],"votes":4,"metal":1,"open":1,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","restore","cultivate","recover"],"votes":6,"metal":4,"open":2,"reclaimed":false,"reasons":["Need 3 more council votes."]}
+{"projects":["irrigate","recover"],"votes":4,"metal":3,"open":0,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","irrigate","recover"],"votes":6,"metal":6,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 2 more ready metal."]}
+{"projects":["restore","irrigate","recover"],"votes":5,"metal":3,"open":0,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","restore","irrigate","recover"],"votes":7,"metal":6,"open":1,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 2 more ready metal."]}
+{"projects":["cultivate","irrigate","recover"],"votes":5,"metal":3,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","cultivate","irrigate","recover"],"votes":7,"metal":6,"open":2,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 2 more ready metal."]}
+{"projects":["restore","cultivate","irrigate","recover"],"votes":6,"metal":3,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes."]}
+{"projects":["wind","restore","cultivate","irrigate","recover"],"votes":8,"metal":6,"open":2,"reclaimed":false,"reasons":["Need 5 more council votes.","Need 2 more ready metal."]}
+{"projects":["homes","recover"],"votes":4,"metal":3,"open":0,"reclaimed":false,"reasons":["Need 1 more council votes."]}
+{"projects":["wind","homes","recover"],"votes":6,"metal":6,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 2 more ready metal."]}
+{"projects":["restore","homes","recover"],"votes":5,"metal":3,"open":0,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","restore","homes","recover"],"votes":7,"metal":6,"open":1,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 2 more ready metal."]}
+{"projects":["cultivate","homes","recover"],"votes":5,"metal":3,"open":1,"reclaimed":false,"reasons":["Need 2 more council votes."]}
+{"projects":["wind","cultivate","homes","recover"],"votes":7,"metal":6,"open":2,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 2 more ready metal."]}
+{"projects":["restore","cultivate","homes","recover"],"votes":6,"metal":3,"open":1,"reclaimed":false,"reasons":["Need 3 more council votes."]}
+{"projects":["wind","restore","cultivate","homes","recover"],"votes":8,"metal":6,"open":2,"reclaimed":false,"reasons":["Need 5 more council votes.","Need 2 more ready metal."]}
+{"projects":["irrigate","homes","recover"],"votes":6,"metal":5,"open":0,"reclaimed":false,"reasons":["Need 3 more council votes.","Need 1 more ready metal."]}
+{"projects":["wind","irrigate","homes","recover"],"votes":8,"metal":8,"open":1,"reclaimed":false,"reasons":["Need 5 more council votes.","Need 4 more ready metal."]}
+{"projects":["restore","irrigate","homes","recover"],"votes":7,"metal":5,"open":0,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 1 more ready metal."]}
+{"projects":["wind","restore","irrigate","homes","recover"],"votes":9,"metal":8,"open":1,"reclaimed":false,"reasons":["Need 6 more council votes.","Need 4 more ready metal."]}
+{"projects":["cultivate","irrigate","homes","recover"],"votes":7,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 4 more council votes.","Need 1 more ready metal."]}
+{"projects":["wind","cultivate","irrigate","homes","recover"],"votes":9,"metal":8,"open":2,"reclaimed":false,"reasons":["Need 6 more council votes.","Need 4 more ready metal."]}
+{"projects":["restore","cultivate","irrigate","homes","recover"],"votes":8,"metal":5,"open":1,"reclaimed":false,"reasons":["Need 5 more council votes.","Need 1 more ready metal."]}
+{"projects":["wind","restore","cultivate","irrigate","homes","recover"],"votes":10,"metal":8,"open":2,"reclaimed":false,"reasons":["Need 7 more council votes.","Need 4 more ready metal."]}

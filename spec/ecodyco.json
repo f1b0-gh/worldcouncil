@@ -1,0 +1,123 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {
+    "operation": "ecodyco.annual_v1",
+    "inputs": [
+      "year"
+    ],
+    "key": [
+      "year"
+    ],
+    "exits": [
+      "observed"
+    ]
+  },
+  "behavior": {
+    "policy": "coupled",
+    "initial": "basin_2025",
+    "state": {
+      "metal": "u64",
+      "timber": "u64",
+      "gas": "u64",
+      "powerIn": "u64",
+      "powerOut": "u64",
+      "storage": "u64",
+      "burn": "u64",
+      "limit": "u64",
+      "useful": "u64",
+      "requested": "u64",
+      "recovery": "u64",
+      "recoveryPower": "u64",
+      "combustion": "u64",
+      "reported": "u64",
+      "carbon": "u64",
+      "accounted": "u64",
+      "heat": "u64",
+      "openingPressure": "u64"
+    },
+    "transitions": {
+      "Advance": {
+        "kind": "action",
+        "action": "advance",
+        "payload": {
+          "year": "u64"
+        }
+      }
+    }
+  },
+  "observations": {
+    "year": {
+      "event": {
+        "event": "Advance",
+        "field": "year"
+      }
+    },
+    "metal": {"state": "metal"},
+    "timber": {"state": "timber"},
+    "gas": {"state": "gas"},
+    "powerIn": {"state": "powerIn"},
+    "powerOut": {"state": "powerOut"},
+    "storage": {"state": "storage"},
+    "burn": {"state": "burn"},
+    "limit": {"state": "limit"},
+    "useful": {"state": "useful"},
+    "requested": {"state": "requested"},
+    "recovery": {"state": "recovery"},
+    "recoveryPower": {"state": "recoveryPower"},
+    "combustion": {"state": "combustion"},
+    "reported": {"state": "reported"},
+    "carbon": {"state": "carbon"},
+    "accounted": {"state": "accounted"},
+    "heat": {"state": "heat"},
+    "openingPressure": {"state": "openingPressure"}
+  },
+  "properties": {
+    "annual": {
+      "kind": "invariant",
+      "reads": [
+        "year",
+        "metal",
+        "timber",
+        "gas",
+        "powerIn",
+        "powerOut",
+        "storage",
+        "burn",
+        "limit",
+        "useful",
+        "requested",
+        "recovery",
+        "recoveryPower",
+        "combustion",
+        "reported",
+        "carbon",
+        "accounted",
+        "heat",
+        "openingPressure"
+      ],
+      "predicate": {
+        "all": [
+          {"eq": [{"read": "metal"}, {"u64": 800000}]},
+          {"eq": [{"read": "timber"}, {"u64": 1200000}]},
+          {"eq": [{"read": "gas"}, {"u64": 1800000}]},
+          {"eq": [{"read": "powerIn"}, {"read": "powerOut"}]},
+          {"le": [{"read": "storage"}, {"u64": 5000}]},
+          {"le": [{"read": "burn"}, {"read": "limit"}]},
+          {"le": [{"read": "useful"}, {"read": "requested"}]},
+          {"eq": [{"read": "recovery"}, {"read": "recoveryPower"}]},
+          {"eq": [{"read": "combustion"}, {"read": "reported"}]},
+          {"eq": [{"read": "carbon"}, {"read": "accounted"}]},
+          {"eq": [{"read": "heat"}, {"read": "openingPressure"}]},
+          {"le": [{"read": "year"}, {"u64": 2099}]},
+          {"le": [{"u64": 2025}, {"read": "year"}]}
+        ]
+      }
+    }
+  },
+  "clauses": {
+    "conservation": {
+      "property": "annual",
+      "imports": []
+    }
+  }
+}

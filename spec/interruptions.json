@@ -1,0 +1,5 @@
+[
+  {"cut": 0, "loadedYear": 2025, "loadedPlans": 0, "newCommits": 1, "finalYear": 2030, "finalPlans": 1, "sameResult": true, "conflict": true, "saveUnchanged": true},
+  {"cut": 1, "loadedYear": 2030, "loadedPlans": 1, "newCommits": 0, "finalYear": 2030, "finalPlans": 1, "sameResult": true, "conflict": true, "saveUnchanged": true},
+  {"cut": 2, "loadedYear": 2030, "loadedPlans": 1, "newCommits": 0, "finalYear": 2030, "finalPlans": 1, "sameResult": true, "conflict": true, "saveUnchanged": true}
+]

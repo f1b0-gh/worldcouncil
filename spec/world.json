@@ -1,0 +1,156 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {
+    "operation": "world.annual_v1",
+    "inputs": [
+      "year"
+    ],
+    "key": [
+      "year"
+    ],
+    "exits": [
+      "observed"
+    ]
+  },
+  "behavior": {
+    "policy": "resilient",
+    "initial": "world_2025",
+    "state": {
+      "regions": "u64",
+      "metal": "u64",
+      "timber": "u64",
+      "gas": "u64",
+      "land": "u64",
+      "waterUsed": "u64",
+      "waterAvailable": "u64",
+      "foodSources": "u64",
+      "foodUses": "u64",
+      "powerSources": "u64",
+      "powerUses": "u64",
+      "sent": "u64",
+      "received": "u64",
+      "energySent": "u64",
+      "energyReceived": "u64",
+      "carbonIn": "u64",
+      "carbonOut": "u64",
+      "released": "u64",
+      "atmosphere": "u64",
+      "heatMin": "u64",
+      "heatMax": "u64",
+      "opening": "u64",
+      "population": "u64",
+      "foodGap": "u64",
+      "powerGap": "u64",
+      "biodiversity": "u64"
+    },
+    "transitions": {
+      "Advance": {
+        "kind": "action",
+        "action": "advance",
+        "payload": {
+          "year": "u64"
+        }
+      }
+    }
+  },
+  "observations": {
+    "year": {
+      "event": {
+        "event": "Advance",
+        "field": "year"
+      }
+    },
+    "regions": {"state": "regions"},
+    "metal": {"state": "metal"},
+    "timber": {"state": "timber"},
+    "gas": {"state": "gas"},
+    "land": {"state": "land"},
+    "waterUsed": {"state": "waterUsed"},
+    "waterAvailable": {"state": "waterAvailable"},
+    "foodSources": {"state": "foodSources"},
+    "foodUses": {"state": "foodUses"},
+    "powerSources": {"state": "powerSources"},
+    "powerUses": {"state": "powerUses"},
+    "sent": {"state": "sent"},
+    "received": {"state": "received"},
+    "energySent": {"state": "energySent"},
+    "energyReceived": {"state": "energyReceived"},
+    "carbonIn": {"state": "carbonIn"},
+    "carbonOut": {"state": "carbonOut"},
+    "released": {"state": "released"},
+    "atmosphere": {"state": "atmosphere"},
+    "heatMin": {"state": "heatMin"},
+    "heatMax": {"state": "heatMax"},
+    "opening": {"state": "opening"},
+    "population": {"state": "population"},
+    "foodGap": {"state": "foodGap"},
+    "powerGap": {"state": "powerGap"},
+    "biodiversity": {"state": "biodiversity"}
+  },
+  "properties": {
+    "annual": {
+      "kind": "invariant",
+      "reads": [
+        "year",
+        "regions",
+        "metal",
+        "timber",
+        "gas",
+        "land",
+        "waterUsed",
+        "waterAvailable",
+        "foodSources",
+        "foodUses",
+        "powerSources",
+        "powerUses",
+        "sent",
+        "received",
+        "energySent",
+        "energyReceived",
+        "carbonIn",
+        "carbonOut",
+        "released",
+        "atmosphere",
+        "heatMin",
+        "heatMax",
+        "opening",
+        "population",
+        "foodGap",
+        "powerGap",
+        "biodiversity"
+      ],
+      "predicate": {
+        "all": [
+          {"le": [{"read": "year"}, {"u64": 2099}]},
+          {"le": [{"u64": 2025}, {"read": "year"}]},
+          {"eq": [{"read": "regions"}, {"u64": 3}]},
+          {"eq": [{"read": "metal"}, {"u64": 2400000}]},
+          {"eq": [{"read": "timber"}, {"u64": 3600000}]},
+          {"eq": [{"read": "gas"}, {"u64": 5400000}]},
+          {"eq": [{"read": "land"}, {"u64": 72000}]},
+          {"le": [{"read": "waterUsed"}, {"read": "waterAvailable"}]},
+          {"eq": [{"read": "foodSources"}, {"read": "foodUses"}]},
+          {"eq": [{"read": "powerSources"}, {"read": "powerUses"}]},
+          {"eq": [{"read": "sent"}, {"read": "received"}]},
+          {"eq": [{"read": "energySent"}, {"read": "energyReceived"}]},
+          {"eq": [{"read": "carbonIn"}, {"read": "carbonOut"}]},
+          {"eq": [{"read": "released"}, {"read": "atmosphere"}]},
+          {"eq": [{"read": "heatMin"}, {"read": "opening"}]},
+          {"eq": [{"read": "heatMax"}, {"read": "opening"}]},
+          {"le": [{"u64": 30000000}, {"read": "population"}]},
+          {"le": [{"read": "population"}, {"u64": 45000000}]},
+          {"eq": [{"read": "foodGap"}, {"u64": 0}]},
+          {"eq": [{"read": "powerGap"}, {"u64": 0}]},
+          {"le": [{"read": "biodiversity"}, {"u64": 300}]},
+          {"le": [{"u64": 1}, {"read": "biodiversity"}]}
+        ]
+      }
+    }
+  },
+  "clauses": {
+    "conservation": {
+      "property": "annual",
+      "imports": []
+    }
+  }
+}

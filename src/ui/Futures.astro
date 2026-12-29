@@ -1,0 +1,108 @@
+<style is:global is:inline>
+#paths,.study{margin:14px 0}
+#paths{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#paths .stamp{margin-right:8px}
+#paths button{border-radius:24px;padding:8px 15px}
+#paths #ports,#checkAnswer,#paths button:hover,.study button[aria-pressed=true]{color:var(--paper);background:var(--sea);border-color:var(--sea)}
+#paths #ports:hover{background:var(--ink)}
+.study{padding:18px 20px;border:1px solid var(--stroke);border-radius:14px;background:var(--paper)}
+.study h2{font-size:27px}
+.study p,.study details{margin:9px 0;font-size:14px}
+.study label{display:grid;gap:4px}
+.study input[type=number]{font:inherit;width:100%;border:1px solid var(--stroke);border-radius:6px;padding:8px;background:transparent;color:var(--ink)}
+.study .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0}
+.study table{white-space:normal;line-height:1.28}
+.study td,.study th{padding:6px 5px}
+.study .marked{background:#e2edda;font-weight:650}
+.study small{display:block}
+#studyBar{border-left:6px solid var(--sea);padding-block:12px}
+#studyBar .stamp{margin-right:auto}
+#studyBar p{margin-bottom:0}
+#pairLedger h2{font-size:23px}
+#pairLedger table{table-layout:fixed}
+#pairLedger th:first-child{width:44%}
+#pairLedger tr:last-child,#routeRows th{color:var(--sea);font-weight:bold}
+#pairedTotals{background:#e4eedb;border-radius:8px;padding:10px}
+#challenge{margin-top:0}
+#challenge summary{color:var(--sea)}
+#challenge form{display:grid;gap:9px}
+#challenge output{font-size:14px}
+#riverBox select,#atlasBox select{max-width:100%}
+#riverBox .check{display:flex}
+#districtClock{width:100%;margin:12px 0}
+.stream,.strategies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.stream>div{background:var(--dark);padding:15px 16px;border-radius:10px;color:var(--cream)}
+.stream b{display:block;color:var(--gold);font:25px Georgia,serif;margin:5px 0}
+.stream small{color:#d7e6d9}
+.strategies article{border:1px solid var(--stroke);border-radius:10px;padding:15px}
+.strategies article.leader{border-color:var(--sea);background:#e9f1dc}
+.strategies h3{font:23px Georgia,serif}
+.strategies article h3::first-letter{text-transform:uppercase}
+.strategies button{font-size:13px;margin:3px 4px 3px 0}
+#districtNote,#steelEvent{font-weight:650}
+#riverBox .scroll table{min-width:540px}
+#riverBox h3{margin-top:14px}
+#matrix{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#matrix>div{min-width:0}
+@media(max-width:980px){.strategies,#matrix{grid-template-columns:1fr}}
+@media(max-width:580px){
+ .study{padding:13px}.study table{font-size:13px}
+ .study .bar{gap:6px}.study h2{font-size:23px}
+ #paths .stamp{width:100%}#paths button,.study button{font-size:13px;padding:7px 10px}
+ .stream{grid-template-columns:1fr;gap:5px}.stream>div{padding:9px 12px}.stream b{display:inline;margin-left:12px;font-size:20px}
+ .stream small{margin-top:3px}#matrix{gap:6px}
+}
+</style>
+<nav id="paths" aria-label="Explore decisions">
+ <span class="stamp">Compare futures</span>
+ <button id="ports">The 2050 port decision</button>
+ <button id="pin">Pin my plan</button>
+ <button id="river">River district</button>
+ <button id="atlas">Strategy atlas</button>
+</nav>
+<section hidden id="predict" class="study">
+ <h2>Will the grain arrive?</h2>
+ <p>Rising emissions. The same seasons. In 2050, one council builds three ports and another saves its capacity. Every other decision is identical. What will happen in River Delta in 2098?</p>
+ <div class="bar"><label>Your prediction<select id="guess"><option value="skip">Explore without guessing</option><option>Both meet demand</option><option>Only ports meet demand</option><option>Both have shortages</option><option>Only holds meet demand</option></select></label>
+ <button id="reveal">Compare the two histories →</button><button id="cancelPredict">Cancel</button></div>
+</section>
+<section hidden class="study" id="studyBar">
+ <div class="row"><span id="studyName" class="stamp"></span>
+ <div class="bar" id="chooseSide"><button id="side0" aria-pressed="false"></button><button id="side1" aria-pressed="false"></button></div>
+ <button id="backAtlas" hidden>Back to atlas</button><button id="exitStudy">Return to my campaign</button></div>
+ <p id="studyNote"></p>
+</section>
+<section class="study" id="riverBox" hidden>
+ <div class="row"><h2>Water after the harvest</h2><span class="stamp" id="riverDate"></span></div>
+ <p>Manage a sluice downstream of River Delta’s farms. The district can use only the water left after irrigation and the ecological reserve. Try to keep the settlement supplied while leaving water for the estuary.</p>
+ <form id="riverForm">
+ <div class="bar">
+ <label>First works<select id="startWorks">{Array.from({length:15},(_,i)=><option>{2025+i*5}</option>)}</select></label>
+ <label>When the gate wears out<select id="maintenance"><option value="repair">Repair once</option><option value="replace">Replace immediately</option><option value="none">No gate</option></select></label>
+ <label class="check"><input type="checkbox" checked id="shipSteel"/>Import steel</label>
+ <label class="check"><input type="checkbox" checked id="restoreBank"/>Restore bank</label>
+ <label class="check"><input type="checkbox" checked id="passage"/>Fish passage</label>
+ </div>
+ </form>
+ <div class="row"><strong id="steelEvent"></strong><div class="bar"><button id="wet">Wet year</button><button id="dryRiver">Dry year</button><button id="due">Next works</button></div></div>
+ <input id="districtClock" type="range" min="2025" max="2099" aria-label="Inspect district year"/>
+ <div class="stream"><div>Upstream <b id="upper"></b><small id="upperText"></small></div><div>Settlement <b id="town"></b><small id="townText"></small></div><div>Estuary <b id="outlet"></b><small id="bank"></small></div></div>
+ <div id="matrix">
+ <div><h3>Steel account · tonnes</h3><p id="metalMoves"></p>
+ <table aria-label="Steel inventory"><tbody id="steelRows"></tbody></table>
+ <p class="fine">The two yards start with 1,500 tonnes of salvage. Steel spends two years in transit. A gate ties up 600 tonnes for two years before ten years in service. A 120 tonne repair extends its life by five years.</p></div>
+ <div><div class="row"><h3>Who supports the works?</h3>
+ <label>Allocation<select id="distribution"><option value="0">Public utility</option><option value="1">Concession</option></select></label></div>
+ <p id="districtNote"></p>
+ <table><thead><tr><th>Group</th><th>Credits</th><th>Workdays</th><th>Vote</th></tr></thead><tbody id="votes"></tbody></table>
+ <p class="fine">Switch the allocation rule to redistribute service credits and labour. Three votes sustain the project. This is a vote on the scheduled works. The physical run stays fixed so the two ballots are comparable.</p></div>
+ </div>
+ <h3>Compare 75 years under the same weather</h3>
+ <div class="scroll"><table><thead><tr><th>Strategy</th><th>First use</th><th>Years active</th><th>Steel used · t</th><th>Town · GL</th><th>Mean habitat</th><th>Majority years</th></tr></thead><tbody id="maintenanceRows"></tbody></table></div>
+</section>
+<section class="study" id="atlasBox" hidden>
+ <div class="row"><h2>Strategy atlas</h2><label>Prioritize<select id="priority"><option value="food">Least unmet food</option><option value="habitat">Most habitat</option><option value="carbon">Lowest regional emissions</option><option value="power">Least unmet household power</option></select></label></div>
+ <p id="atlasMethod"></p>
+ <div class="strategies" id="advisers"></div>
+ <small>Means include only matched trials. Habitat sums the three closing scores out of 300. Food and household power gaps and regional emissions cover 75 years. Ties use unrounded totals.</small>
+</section>

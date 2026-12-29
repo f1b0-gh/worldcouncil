@@ -1,0 +1,157 @@
+---
+import Engine from "../../../ui/Engine.astro";
+import Guide from "../../../ui/Guide.astro";
+import client from "../../../ui/heatwave.js?raw";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before the Heatwave · worldcouncil</title>
+<style is:global is:inline>
+:root{--ink:#193f38;--paper:#f8f6ec;--line:#c8ccba;--green:#196550;--rust:#983e22;--white:#fffef9;--muted:#51655b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main,header,footer{max-width:1180px;margin:auto;padding:0 32px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:78px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px Georgia,serif;letter-spacing:-.7px}
+button,input{font:inherit;accent-color:var(--green)}
+button{cursor:pointer;color:inherit;background:transparent;border:0;padding:10px 0;font-weight:650}
+button:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #b75021;outline-offset:3px}
+button:disabled{opacity:.62;cursor:default}
+.small,.eyebrow{font-size:13px;color:var(--muted)}
+.eyebrow{font-weight:750;letter-spacing:1.55px;text-transform:uppercase;font-size:11px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.035em;font-weight:500}
+h1{font-size:clamp(38px,5.3vw,67px);margin:7px 0 12px}
+h2{font-size:clamp(27px,3vw,36px);margin:9px 0 14px}
+h3{font-size:16px;margin:17px 0 4px}
+.intro{padding:34px 0 26px}
+.intro p{max-width:750px;font-size:17px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:start}
+.map{position:relative;overflow:hidden;border:1px solid #93a889;border-radius:14px;background:#dce1bc}
+.map svg{width:100%;display:block}
+.pin{position:absolute;background:var(--white);text-align:left;padding:8px 13px;border:1px solid #80947c;border-radius:9px;box-shadow:0 4px 8px #18352b1a;font-size:14px;min-width:120px}
+.pin strong,.pin span{display:block}
+.pin span{font-size:12px;color:var(--muted)}
+.pin.active{background:var(--ink);color:white}
+.pin.active span{color:#e6f4ce}
+#water{left:6%;top:33%}
+#cold{right:6%;bottom:18%}
+#depot{position:absolute;bottom:5%;left:5%;font-size:12px;color:#23483f;background:#f8f6ecd9;padding:5px 10px;border-radius:15px}
+.panel{padding:24px 26px 26px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+.panel>p{font-size:15px;color:var(--muted)}
+.choices{display:grid;gap:8px;margin:20px 0 12px}
+.choice{padding:11px 15px;border:1px solid var(--line);border-radius:9px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.35}
+.choice span{font-size:13px;white-space:nowrap;font-weight:500}
+.choice:hover{border-color:var(--green);color:var(--ink)}
+.choice[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#eff4e5}
+.hint{padding:12px 14px;background:#f3f1e5;border-radius:8px;margin:12px 0;font-size:14px}
+.warning{background:#ffead9;color:#80341e}
+.cta{display:block;color:white;background:var(--green);border-radius:8px;padding:13px 15px;width:100%;text-align:center;margin-top:12px}
+.cta:hover{color:white;background:var(--ink)}
+table{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}
+th,td{padding:9px 3px;border-bottom:1px solid #d5d9c9}
+th{font-weight:600}
+thead{color:var(--muted);font-size:12px}
+th:first-child{text-align:left}
+tbody td:nth-child(2){font-weight:700}
+.note{font-size:13px;margin:10px 0 0;color:var(--muted)}
+#funds{margin-top:19px}
+#funds table{margin-top:4px}
+section+section,details{margin-top:18px}
+details{border-top:1px solid var(--line);padding:10px 0 0}
+summary{font-weight:700;cursor:pointer;padding:7px 0}
+.slider{display:flex;gap:16px;align-items:center;margin:10px 0;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:100px}
+ol{font-size:14px;padding-left:22px;max-width:850px}
+li{padding:6px 0}
+.back{color:var(--rust);font-size:14px}
+.textbox{max-width:760px;padding:6px 0 14px}
+.textbox p{margin-bottom:10px;font-size:15px}
+footer{padding-top:22px;padding-bottom:26px;margin-top:25px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#comparison{background:#e8eddc;border-radius:12px;padding:18px 24px;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ main,header,footer{padding-left:17px;padding-right:17px}
+ .layout{grid-template-columns:1fr;gap:20px}
+ header{height:62px}.brand{font-size:22px}.intro{padding:23px 0 18px}.intro p{font-size:15px}
+ .panel{padding:18px}.choice{padding:11px 12px}.map svg{max-height:265px}
+ .pin{padding:5px 9px;min-width:auto;font-size:13px}
+ #funds{margin-top:13px}.pin span,#depot{font-size:11px}
+ th,td{padding:7px 2px}table{font-size:13px}#comparison{padding:14px}
+ .row{flex-wrap:wrap}.slider{gap:9px}footer{align-items:flex-start}
+}
+
+#status,#discard{display:block;width:94%;max-width:1220px;margin:12px auto;color:var(--rust)}
+.guide article{max-width:740px}.guide article h2{margin:12px 0;font-size:26px}
+.guide article p{margin:8px 0}.guide a{color:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<Engine />
+<header>
+  <div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#193f38" stroke-width="1.5" fill="none"/><path d="M7 29 24 6 20 20Z" fill="#d86a35"/><path d="M7 29 20 20 31 12 16 32Z" fill="#196550"/></svg>worldcouncil</div>
+  <button id="new" class="small">New valley ↗</button>
+</header>
+<main>
+  <div class="intro">
+    <div class="eyebrow">01 &nbsp; / &nbsp; The river valley &nbsp; · &nbsp; 48 hours to prepare</div>
+    <h1>Before the Heatwave</h1>
+    <p>Two communities need new power lines. You have the money and the crews for both. You’re two reels of copper short.</p>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="map" aria-label="Valley service map">
+        <svg viewBox="0 0 620 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="crops" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+              <path d="M2 0V10" stroke="#b09a58" stroke-width="2" opacity=".48"/>
+            </pattern>
+            <g id="tree"><path d="M0 0v7" stroke="#35584a" stroke-width="2"/><path d="M0-15-6 2H6Z" fill="#3a7359"/></g>
+            <g id="wood"><use href="#tree"/><use href="#tree" x="11" y="-8"/><use href="#tree" x="20" y="6"/><use href="#tree" x="33" y="-5"/></g>
+          </defs>
+          <path fill="#f3dbab" d="M0 0H620V108H0Z"/>
+          <circle cx="430" cy="54" r="33" fill="#ed965d"/>
+          <path fill="#92afa1" d="M0 22 70 60 162 12 215 54 262 35 360 89 489 38 532 49 620 6V115H0Z"/>
+          <path fill="#65957b" d="M0 66 64 32 182 81 232 63 324 93 340 90 560 67 620 48V123H0Z"/>
+          <path fill="#adc38d" d="M0 87Q126 48 298 100T620 78V280H0Z"/>
+          <path fill="#d9dc9e" d="M0 196Q200 87 392 155T620 134V280H0Z"/>
+          <path fill="url(#crops)" d="M0 196Q200 87 392 155T620 134V280H0Z"/>
+          <path fill="#8bbbbb" stroke="#e1ead5" stroke-width="4" d="M310 92Q360 110 279 119T264 157Q417 174 323 211T268 280H148Q129 232 255 198T236 169Q118 127 262 113T310 92"/>
+          <path fill="none" stroke="#fdf5db" stroke-width="9" d="M-5 161Q93 135 187 190T388 212L622 249M354 223Q416 192 430 112"/>
+          <path d="M279 220 330 221" stroke="#594d36" stroke-width="12"/><path d="M279 220 330 221" stroke="#d4ae86" stroke-width="7" stroke-dasharray="3 2"/>
+          <g fill="#e9e9cf" stroke="#385e50" stroke-width="1.5">
+            <path d="M136 132v32h36v-32Z"/><ellipse cx="154" cy="132" rx="18" ry="6"/>
+            <path d="M175 151h28v26h-28Z"/><path fill="#b26446" d="M169 153 189 140 209 153Z"/>
+            <path d="M411 154h66v35h-66Z"/><path fill="#a5533c" d="M406 154 420 140H468L481 154Z"/>
+            <path fill="#759b8e" d="M419 163h20v26h-20ZM449 163h20v26h-20Z"/>
+          </g>
+          <use href="#wood" x="31" y="88"/><use href="#wood" x="76" y="86"/><use href="#wood" x="133" y="96"/>
+          <use href="#wood" x="363" y="117"/><use href="#wood" x="548" y="129"/><use href="#wood" x="495" y="126"/>
+          <use href="#wood" x="391" y="256"/><use href="#wood" x="565" y="261"/><use href="#wood" x="58" y="211"/>
+          <path stroke="#294d45" stroke-width="2" d="M232 190v-57m-11 9h22m97 44v-55m-11 9h22"/>
+          <path d="M147 121q42 43 85 21 54 29 108-2 48 23 98-3" stroke="#294d45" stroke-width="1.6" fill="none"/>
+        </svg>
+        <div class="pin" id="water"></div><div class="pin" id="cold"></div><div id="depot"></div>
+      </div>
+      <div id="funds"></div>
+    </div>
+    <section class="panel" id="decision" aria-live="polite" aria-label="Council decisions"></section>
+  </div>
+  <section id="comparison" hidden></section>
+  <details id="history">
+    <summary id="historyTitle">Decision journal</summary>
+    <div class="slider"><label for="cut" id="position">Decision</label><input id="cut" type="range" min="0" max="0" value="0" step="1">
+      <button id="present">Return to latest</button><button class="back" id="branch">Branch here</button></div>
+    <ol id="log"></ol>
+  </details>
+  <Guide name="heatwave" prefix="../../" />
+</main>
+<footer><span>worldcouncil · Council exercise 01</span><a href="../../index.html">Return to the delta ↗</a></footer>
+<script is:inline set:html={client}></script>
+</body>
+</html>

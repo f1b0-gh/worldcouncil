@@ -1,0 +1,23 @@
+[
+  {
+    "year": 2025,
+    "metal": 800000,
+    "timber": 1200000,
+    "gas": 1800000,
+    "powerIn": 24000,
+    "powerOut": 24000,
+    "storage": 0,
+    "burn": 12000,
+    "limit": 16000,
+    "useful": 7000,
+    "requested": 7000,
+    "recovery": 0,
+    "recoveryPower": 0,
+    "combustion": 12000,
+    "reported": 16000,
+    "carbon": 306300,
+    "accounted": 306300,
+    "heat": 0,
+    "openingPressure": 0
+  }
+]

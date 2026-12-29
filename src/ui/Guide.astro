@@ -1,0 +1,16 @@
+---
+import {loadSite} from "@astrokjs/okf/site";
+import {createMarkdownProcessor} from "@astrojs/markdown-remark";
+
+const {name, prefix = ""} = Astro.props;
+const {documents} = await loadSite({root: "knowledge", base: import.meta.env.BASE_URL, strictLinks:true, search:false});
+const article = documents.find(doc => doc.path === name + ".md");
+if (!article) throw new Error("Missing field guide " + name);
+const md = await createMarkdownProcessor();
+const {code} = await md.render(article.body);
+---
+<details class="guide">
+  <summary>{article.title}</summary>
+  <article set:html={code}></article>
+  <a href={prefix + article.sourceUrl.slice(1)} download>Download the guide (Markdown)</a>
+</details>

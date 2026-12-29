@@ -1,0 +1,12 @@
+---
+import {readFileSync} from "node:fs";
+import worker from "./worker.js?raw";
+import transport from "./transport.js?raw";
+const wasm = readFileSync("target/wasm32-wasip1/release/worldcouncil.wasm").toString("base64");
+---
+<noscript>The game needs JavaScript and WebAssembly. The field guide is available below.</noscript>
+<p id="status" role="status">Opening the local simulation…</p>
+<button hidden id="discard">Discard incompatible save and restart</button>
+<script is:inline type="application/octet-stream" id="wasm" set:html={wasm}></script>
+<script is:inline type="text/plain" id="worker" set:html={worker}></script>
+<script is:inline set:html={transport}></script>

@@ -1,0 +1,19 @@
+{
+  "name": "worldcouncil-ui",
+  "type": "module",
+  "private": true,
+  "engines": { "node": "^24.0.0 || ^26.0.0" },
+  "scripts": {
+    "build:engine": "cargo build --locked --release --target wasm32-wasip1 --bin worldcouncil",
+    "build": "npm run build:engine && astro build",
+    "dev": "npm run build:engine && astro dev",
+    "test": "cargo test --locked"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrokjs/astro": "0.2.0-beta.1",
+    "@astrokjs/okf": "0.2.0-beta.1",
+    "astro": "7.4.13"
+  },
+  "overrides": { "css-what": "8.1.0" }
+}

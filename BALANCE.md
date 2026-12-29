@@ -1,0 +1,178 @@
+# Testing worldcouncil as a system
+
+[Play offline](README.md) · [World rules](spec/world.md) · [World checks](tests/world.rs) · [Delta rules](RULES.md) · [Delta checks](tests/reference.rs)
+
+## World consistency review
+
+The original delta and basin were internally balanced experiments with separate clocks, inventories and sector multipliers. With steady outside emissions and fixed weather, the idle delta burned three units in 2025 at 200 MtC per unit. The basin burned twelve at 100 MtC per unit. Adding each to the same assumed 8,300 MtC outside pathway gave different totals of 8.9 and 9.5 GtC. Adding those two totals together would count the outside world twice.
+
+The [three-region campaign](knowledge/world.md) addresses the following issues in a separate edition. The older exercises retain their rules and save formats.
+
+| Question | World v1 treatment | Remaining limit |
+| --- | --- | --- |
+| Which atmosphere does a region inherit? | One world clock, one opening pressure and one closing climate transition each year | The rest of the planet follows a prescribed pathway |
+| Do resources balance? | Three sets of stock sheets, physical units, bilateral food and electricity deliveries, grain and power storage | No material trade, prices, transmission losses or international markets |
+| Do needs follow population? | The same regional population drives food, home power and labour. Earlier shortages slow growth | No age structure, mortality or explicit migration |
+| How does the ecosystem respond? | Mature area, restoration delay, timber extraction, warming and low flows affect habitat or fisheries | Habitat is a proxy. Each catchment has its own runoff |
+| What can a council change? | Irrigation, seed, retrofits, ports, storage, wind, conservation, trade and land use | Construction costs use service capacity. Individual buildings have no demolition schedule |
+
+### Why the old delta cannot meet both needs in 2098
+
+In the fixed dry season of 2098, demand after food cooperatives is `30 + 14 − 3 = 41`. Home power after passive cooling is `8 + 7 + pressure − 2`. Give the delta every upgrade, eight gas units, an idle mill and free reallocation of all 24 plots. Even allow more wind sites than earlier councils could build. The [upper-bound test](tests/world.rs) enumerates the wind and marsh counts and uses every remaining plot for crops subject to water and power.
+
+| Opening pressure | Optimistic food supply while meeting home power | Shortfall against 41 |
+| ---: | ---: | ---: |
+| 0 | 40 | 1 |
+| 1 | 38 | 3 |
+| 4 | 32 | 9 |
+| 5 | 32 | 9 |
+
+Even with zero heat pressure, four wind sites, eight marsh and twelve working fields yield 36 crop units and four fish units. No allocation does better while meeting household power. This proves an unavoidable choice in the old fixed-weather rules. It says nothing about a particular real watershed. The new edition uses different units and opening regions. Its numerical deficits cannot be subtracted from the old teaching units.
+
+### World v1 comparisons
+
+Run `cargo run --locked --release --bin dst -- world-report` for the [nine input histories](src/world/report.rs) and their results. Each row covers 2025–2099 with the same five-season cycle and regional offsets. Totals include all three regions. The power gap measures unmet household electricity. The temperature is the 2099 closing global anomaly.
+
+| Outside | Policy | Food gap kt | Power gap GWh | Food traded kt | 2098 food gap kt | Regional emissions MtC | Warming °C |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Declining | Hold, isolated | 173,819 | 0 | 0 | 4,023 | 89.582 | 1.416 |
+| Declining | Shared essentials | 0 | 0 | 7,502 | 0 | 74.885 | 1.416 |
+| Declining | Build for demand | 0 | 0 | 30,552 | 0 | 74.915 | 1.416 |
+| Steady | Hold, isolated | 286,833 | 44,229 | 0 | 7,165 | 90.047 | 2.624 |
+| Steady | Shared essentials | 0 | 0 | 31,646 | 0 | 76.982 | 2.624 |
+| Steady | Build for demand | 0 | 0 | 59,625 | 0 | 77.176 | 2.624 |
+| Rising | Hold, isolated | 312,131 | 83,037 | 0 | 7,592 | 90.548 | 2.945 |
+| Rising | Shared essentials | 0 | 0 | 51,289 | 0 | 76.209 | 2.945 |
+| Rising | Build for demand | 7,626 | 0 | 77,721 | 2,239 | 77.311 | 2.945 |
+
+The isolated control uses no projects, 25% recovery, 50% hydro investment and a 16 TWh regional gas cap. Both examples open trade, retain that cap, request 65% recovery and direct 80% of energy investment to hydro. Each council commissions the same project in all three regions. Shared essentials enables conservation and builds irrigation, improved crops, retrofits, wind, granaries and ports in that order. Build for demand keeps standard consumption and builds crops, irrigation, wind, granaries, ports and retrofits. After six councils, both hold capacity for the remaining nine. The examples change multiple policies together.
+
+**Isolate freight capacity.** Under rising outside emissions, the Shared essentials plan moves 2,272 kt in 2098 and meets all essential orders. Replace only the port projects with holds. The link limit stays at 1,200 kt and a 328 kt shortage remains. This is a concrete case where available supply and deliverable supply differ.
+
+**Scale matters.** The [2025 opening budget](spec/world.md#global-carbon-budget) uses the [Global Carbon Budget 2025](https://essd.copernicus.org/articles/18/3211/2026/) as an anchor. The three regions contain 30 million people at opening. Their emissions affect global temperature very little at the precision displayed. Outside emissions dominate the global response. The scenarios show a much larger effect on local shortages. Only the opening budget is calibrated.
+
+**Reproducibility.** The [world Atka contract](spec/world.json) checks 75 annual observations from the rising Shared essentials case. The [seeded runner](src/dst/world.rs) separately exercised 4,096 campaigns, 307,200 years and 921,600 regional years, including legal histories with shortages. The two successful fixed-weather strategies under steady emissions establish feasibility for those inputs only.
+
+## Paired weather trials
+
+Start with **Shared essentials** and rising outside emissions. In one history exchange only the 2050 port projects for holds. Use the same seed on both sides, then repeat for seeds 0 through 4,095. All 4,096 pairs completed. Building ports reduced cumulative unmet food by 258–15,364 kt per campaign. No trials tied or worsened on that measure. With ports, 4,085 histories met every essential need. Without them, none did. Reproduce the [paired report](experiments/paired-weather.json) with `target/release/dst paired-sweep 4096`.
+
+The fixed seasons are a separate case. The first shipment difference occurs in 2064 and the first unmet need without ports in 2089. In 2098 the Delta needs 3,632 kt and harvests 2,104 kt on each path. The port history adds 310 kt of opening grain less 16 kt spoilage and 1,234 kt of imports. The alternative has empty stores and imports 1,200 kt. **The difference is 294 kt of usable grain and 34 kt of extra imports.** The [Atka case](spec/ports-case.json) checks both, including the first affected years.
+
+### Strategy atlas
+
+The atlas applies the same weather to three fixed construction schedules under the selected outside pathway. Under rising emissions, sufficiency covers all food orders in the first 32 seeds. Conservation leaves 152 kt unmet on seed 4. In the [larger report](experiments/atlas-rising.json), conservation has the smallest average shortage despite leaving more individual campaigns with a gap.
+
+| Strategy | Trials with a gap | Food shortfall over 4,096 trials · kt | Largest individual gap · kt | Closing habitat · out of 300 |
+| --- | ---: | ---: | ---: | ---: |
+| Conservation | 12 | 2,306 | 619 | 234 |
+| Sufficiency | 11 | 4,535 | 806 | 145 |
+| Technology | 4,096 | 37,279,146 | 17,632 | 145 |
+
+Run `target/release/dst advice 4096`. The ranking uses total shortfall. On seed 434 conservation meets every order while sufficiency misses 35 kt. The reverse occurs on seed 4. None of the three plans missed household power or was refused in this sample. These frequencies describe the game's weather generator.
+
+### Downstream water and steel
+
+Replay the fixed-season rising Shared essentials history. Open **River district** and leave imports, restoration and passage on. Start in 2025. All three rows use the same residual flow after irrigation and the ecological reservation. The district uses a separate 1,500 tonne stock of salvage. Recovered components can pass through several builds, so cumulative steel use can exceed that inventory.
+
+| Gate policy | Years active | Steel committed · t | Settlement · GL | Estuary outlet · GL | Public majority years | Concession majority years |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Repair once per gate | 65 | 3,480 | 4,220 | 5,525 | 47 | 37 |
+| Replace at expiry | 61 | 4,200 | 4,200 | 5,545 | 45 | 36 |
+| No gate | 0 | 0 | 3,665 | 6,080 | 54 | 40 |
+
+The first gate opens in 2027. In 2030 the district receives 540 GL and the estuary receives 410 GL. In 2043 both flows reach zero. Repair uses 120 tonnes in 2037. The first settlement difference from replacement occurs in 2038. Without imports, the gate retires in 2037 and the yard needs five years of scrap recovery to start a new one.
+
+In 2033 the utility allocates 123 service credits and 20 workdays. All four groups support it. Under concession, industrial workers gain 25 credits and pay four fewer workdays. Growers and industry vote yes. Households and estuary communities vote no. Physical output is identical. The [district rules](spec/futures.md#interpreting-the-district-accounts) define this advisory vote.
+
+## Climate boundaries
+
+The [opening reference](spec/world.md#global-carbon-budget) is 11,500 MtC input and 4,400 MtC atmospheric growth. The default opening matches both by construction. Its 425.615 ppm close falls 0.025 ppm below the 425.64 ppm annual mean used as a scale reference. Those observations cover different time intervals. The comparison cannot validate the response through 2099.
+
+Across the nine fixed-season histories, closing concentration ranges from 378.892 to 641.088 ppm and warming from 1.416 to 2.945 °C. With the outside pathway held fixed, the largest concentration difference among strategies is 0.003 ppm. These ranges describe the game scenarios.
+
+The [candidate inventory](spec/inventory-input.json) reallocates a hypothetical 10 MtC from the outside account. The residual drops to 11,486 MtC and the reference sum stays 11,500 MtC. Actual releases of 9,500,000 tC plus the original 4,111,800 tC give 13 whole MtC plus a carry of 611,800 tC. Adding the residual gives a climate input of 11,499 MtC this year.
+
+## What changes the trajectory?
+
+The following are exact outputs from the local teaching model. They compare identical initial stocks, a fixed sequence of seasons and the same demand schedule. The six councils act in 2025, 2030, 2035, 2040, 2045 and 2050.
+
+| Thirty-year operating path | Food gap | Household power gap | Carbon | Ore left | Support in 2055 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No projects, idle mill, gas allowed | 545 | 89 | 120 | 22 | 0 |
+| New wind each council, mine ore | 69 | 0 | 58 | 0 | 60 |
+| New wind each council, recycle scrap | 21 | 0 | 31 | 22 | 98 |
+| Wind, tidal restoration and food cooperatives | 5 | 0 | 16 | 22 | 100 |
+| No projects or gas, households first | 759 | 94 | 0 | 22 | 0 |
+| No projects or gas, farms first | 350 | 241 | 0 | 22 | 0 |
+
+Gaps are sums of annual unmet units. Carbon counts fuel units burned. Rows one through four allow up to eight gas units per year and prioritize households. The fourth row uses recycling throughout, restores one field in 2025 and adds food cooperatives in 2035. The final two rows leave the mill idle.
+
+### Three findings worth challenging
+
+**Mining can produce more ready metal and less food.** The two wind programs build the same assets. Mining takes water from fields and uses additional power as the ore stock declines. In 2055 the mining path holds eight ready metal and 21 scrap. The recycling path has four ready metal and three scrap, with 22 ore still underground. Both retain nine installed metal. The metal account closes at 38 in each case.
+
+**Annual limits have a political afterlife.** With Coastal wind and Return the tide in 2025 and Coastal wind again in 2030, a gas ban leaves support at 69 in 2035. Allowing up to eight yields 83. The first council has three votes and the second has four. That single vote determines whether wind and a food cooperative can be authorized together. The result depends on the assumed support thresholds.
+
+**Rationing distributes scarcity.** In the last two rows the same zero-gas rule and the same physical capacity produce very different food and household power gaps. Reporting only emissions would conceal the choice. Neither run measures health effects, nutritional adequacy or distribution between actual households.
+
+## Reproduce the trajectories
+
+Run from the project root with Rust. The [fixed observations](tests/fixtures/README.md) include all six paths above and two shorter histories for the vote check. Each row gives the ordered input, last five annual balances, end state and affordable bundles.
+
+```sh
+cargo test --locked --test reference
+cargo run --locked --bin dst -- handover
+```
+
+The test suite checks all 64 opening project subsets under 18 operating regimes. Of 1,152 combinations, 288 are admissible and 864 are rejected. It also checks 256 deterministic campaigns for accounting errors. These paths test implementation behavior. They are not independent samples of real ecosystems.
+
+## Climate campaign results
+
+These runs hold the original five seasons fixed, leave the mill idle, serve households first, allow eight gas units per year and invest in nothing. All burn the initial 120 local gas units. The representative sector emits 200 MtC per local unit. The remaining emissions come from the selected outside pathway. Run `cargo run --locked --bin dst -- climate` for the [full accounts](src/dst.rs).
+
+| Outside emissions | Handover | Food gap | Household power gap | CO₂ (ppm) | Surface anomaly (°C) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Declining | 2055 | 548 | 79 | 438.879 | 1.740 |
+| Steady | 2055 | 548 | 91 | 484.910 | 1.975 |
+| Rising | 2055 | 551 | 91 | 506.536 | 2.078 |
+| Declining | 2100 | 2,258 | 519 | 401.706 | 1.596 |
+| Steady | 2100 | 2,258 | 616 | 543.066 | 2.468 |
+| Rising | 2100 | 2,261 | 653 | 609.481 | 2.805 |
+
+**First difference.** In all three climate runs the opening temperature crosses 1.50 °C by 2031. That year the grid faces one extra unit of cooling demand and the river loses one unit of flow. Edition 1 first reaches the equivalent local pressure in 2035. The climate campaigns use only the temperature rule.
+
+**Pulse check.** Add eight local fuel units in 2025 to a control with zero local combustion. The surface responds that year and the deep ocean first differs in 2026. Only the rising outside pathway crosses a different local pressure threshold during these 75 years, affecting production inputs in 2075. The [test](src/climate.rs) also checks the fixed-point forcing calculation against a floating-point logarithm from 280 to 1,000 ppm.
+
+The [Rust climate model](src/climate.rs) uses the same [annual calculation](spec/world.md#annual-climate-calculation) in the delta, basin and three-region campaign. Each experiment has its own opening inventory and emissions scale.
+
+## Basin results
+
+The [EcoDyco basin](knowledge/ecodyco.md) begins in 2025 with four housing orders and three transit orders. Hold the annual gas limit at 16, demand at Solow and outside emissions at 8,300 MtC a year. Vary only the shares of metal waste requested for recovery and power investment directed to hydro. Each row shows annual housing deliveries, the metal reserve after 2054, gas burned from 2025 through 2054 and the closing temperature anomaly. The [basin specification](spec/ecodyco.md) defines the units.
+
+| Recovery | Hydro investment | Housing 2026 | Housing 2054 | Metal left | Gas burned | Warming (°C) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25% | 50% | 4.033 | 0.666 | 463.536 | 231.385 | 1.9714 |
+| 75% | 50% | 3.403 | 1.549 | 697.814 | 307.253 | 1.9863 |
+| 25% | 90% | 4.033 | 0.672 | 464.234 | 179.202 | 1.9607 |
+| 75% | 90% | 3.449 | 2.235 | 687.764 | 254.001 | 1.9756 |
+
+In 2026 more recovery leaves less electricity for construction. By 2054 the extra metal supports higher output. With 75% recovery, shifting investment toward hydro raises 2054 deliveries while reducing cumulative gas use. Compared with the opening policy, this combination still burns more gas. A collapsing economy can look good on an emissions chart.
+
+**Isolate the climate feedback.** Keep the first row's policy and compare steady with declining outside emissions. In 2043 the first basin reaches pressure two while the second stays at one. With identical opening hydro capital the warmer basin needs 2.219 gas units against 1.740. The [Rust tests](tests/ecodyco.rs) check this first divergence and compare the integer climate response against a separate floating-point heat calculation. These tests do not establish that the basin describes a real economy.
+
+## Replay and recovery checks
+
+The [Rust DST runner](src/dst.rs) used seeds 0 through 4,095 with generator and scheduler version 1. Across 201,855 simulated years it exercised 35,188 rejected investment packages, 17,624 late preview deliveries and 8,171 failed storage writes. The runner retried each adoption and checked for exactly one additional durable decision. Reproduce the sweep with `cargo run --locked --release --bin dst -- sweep 4096`.
+
+The [basin runner](src/dst/basin.rs) exercised 4,096 seeds over 307,200 years. Each history has 15 five-year policy periods. Replaying the same commands as 75 single years preserved every output. The [Atka checks](spec/ecodyco.md) accepted all 75 baseline rows and rejected the altered combustion account.
+
+The 296 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, seven World v1 cases and six experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
+
+## Limits of the delta results
+
+- The limited horizon favors assets whose costs or retirements fall after the selected handover.
+- Seven mature marsh plots generate one more annual food unit than six, but water retention improves only at eight. Those thresholds affect the value of restoration.
+- An active mill runs whenever it can, even if ready metal is already abundant. Continuous extraction can be wasteful by construction.
+- Each unit of scrap yields one full unit of reusable metal. This assumption favors recycling.
+- Heat thresholds and voting rules are fictional. A single support score represents the whole delta.

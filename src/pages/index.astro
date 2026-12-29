@@ -1,0 +1,192 @@
+---
+import Engine from "../ui/Engine.astro";
+import Guide from "../ui/Guide.astro";
+import client from "../ui/delta.js?raw";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>worldcouncil · The Inheritance of Water</title>
+<style is:global is:inline>
+:root{--ink:#123b36;--sea:#126957;--faint:#526a60;--line:#cbd2c3;--sand:#f5f4e9;--cream:#fffef6;--rust:#983914;--mint:#dcecd7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--sand);font:15px/1.43 system-ui,sans-serif}
+main,header,footer{max-width:1320px;padding-inline:3.2vw;margin:auto}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:70px;border-bottom:1px solid var(--line)}
+.brand{font:700 26px Georgia,serif;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+small,.small{font-size:13px;color:var(--faint)}
+.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.55px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(37px,4.7vw,65px)/1.07 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:clamp(25px,2.4vw,36px)}
+h3{font-size:16px}
+.intro{margin:26px 0 22px}
+.intro p{margin-top:9px;font-size:16px;color:var(--faint)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:7px 0;font-weight:650}
+button:hover,a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #cb5726;outline-offset:3px}
+a{color:var(--sea)}
+button:disabled{cursor:default}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:2.4vw;align-items:start}
+.scene{position:relative;background:#b9daca;border-radius:17px;overflow:hidden}
+.scene svg{display:block;width:100%}
+.stamp{position:absolute;left:15px;top:15px;border-radius:30px;background:var(--cream);font-weight:650;padding:7px 15px;font-size:13px}
+#land{display:flex;height:12px;border-radius:8px;overflow:hidden;gap:2px;margin:14px 0 8px}
+#key{display:flex;flex-wrap:wrap;font-size:12px;gap:5px 16px}
+#key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#board{background:var(--cream);padding:21px 23px;border:1px solid var(--line);border-radius:16px}
+#board h2{margin-bottom:6px}
+#clock{display:grid;grid-template-columns:repeat(7,1fr);margin:18px 0;gap:4px}
+#clock span{padding-top:6px;border-top:4px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums;color:var(--faint)}
+#clock .past{border-color:var(--sea)}
+#clock .now{border-color:#ce6034;color:var(--rust);font-weight:800}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.card{background:#f9f9ee;text-align:left;border:1px solid var(--line);padding:10px 12px;border-radius:9px;display:flex;flex-direction:column;gap:4px;line-height:1.3}
+.card strong{font-size:14px}
+.card em{font-size:12px;font-style:normal;color:var(--sea)}
+.card span{font-size:12px;font-weight:450;color:var(--faint)}
+.card[aria-pressed=true]{background:var(--mint);border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+.card:disabled{background:#f3f2eb;color:#667468}
+.card:disabled em{color:var(--rust)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+label{font-weight:650;font-size:12px}
+select{display:block;font-weight:500;max-width:100%;width:100%;padding:9px 5px;border:1px solid #aebdad;background:white;border-radius:6px;font-size:13px;margin-top:4px}
+#pass{background:var(--ink);color:white;width:100%;border-radius:8px;padding:13px 10px;margin-top:12px;font-size:16px}
+#pass:hover{background:var(--sea)}
+.summary{margin-top:27px}
+.stats{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right}
+.stats td,.stats th{border-bottom:1px solid var(--line);padding:7px 3px}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats th{font-weight:600}
+.stats thead{font-size:12px;color:var(--faint)}
+.stats td:last-child{font-weight:700}
+.note{margin:13px 0 0;background:#e8ecdb;border-radius:9px;padding:12px 14px;font-size:14px}
+.bad{color:var(--rust)}
+.good{color:var(--sea)}
+details{border-top:1px solid var(--line);padding:14px 0;margin-top:18px}
+details+details{margin-top:0}
+summary{cursor:pointer;font-weight:650}
+details p{max-width:920px;margin:9px 0}
+#why,#archive{overflow-x:auto}
+#why table{min-width:720px}
+#archive table{min-width:660px}
+.stack{display:grid;gap:14px}
+.endcard{padding:16px;background:var(--mint);border-radius:10px}
+footer{margin-top:20px;padding-block:20px;border-top:1px solid var(--line);font-size:13px}
+footer a{text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:940px){
+ .cols{grid-template-columns:1fr;gap:20px}
+ main,header,footer{max-width:700px;padding-inline:16px}
+ header{height:60px}.intro{margin:18px 0}.intro p{font-size:15px}
+ .summary{margin-top:19px}#board{padding:17px}.scene svg{max-height:250px}
+ .brand{font-size:23px}
+}
+@media(max-width:480px){
+ .row,footer{flex-wrap:wrap;gap:6px}header{font-size:13px;flex-wrap:wrap;height:auto;padding-block:10px}
+ .card{padding:9px}.card strong{font-size:13px}
+ #cards{gap:6px}#board{padding:13px}
+ .controls{grid-template-columns:1fr 1fr}
+ .controls label:first-child{grid-column:span 2}
+ .stats{font-size:13px}.stats td,.stats th{padding:6px 2px}
+ .stamp{left:10px;top:10px;font-size:11px;padding:5px 9px}
+}
+
+#status,#discard{display:block;width:94%;max-width:1220px;margin:12px auto;color:var(--rust)}
+.guide article{max-width:740px}.guide article h2{margin:12px 0;font-size:26px}
+.guide article p{margin:8px 0}.guide a{color:inherit;font-size:13px}
+#settings{margin:0 0 20px;border:0;padding:0;color:var(--sea);font-weight:600}
+#settings .small{font-weight:400}#settings form{align-items:end}#settings input{display:block;width:100%;font:inherit;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:6px}
+#clock{grid-template-columns:repeat(auto-fit,minmax(38px,1fr))}
+#climate{line-height:1.55;margin-top:12px}#climate:empty{display:none}
+#pass:disabled{opacity:.5}.controls>*{min-width:0}#campaign button{justify-self:start}
+@media(max-width:620px){#campaign{grid-template-columns:1fr}#clock{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<Engine />
+<header>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13483e"/><path d="M7 25 21 5 17 20Z" fill="#ffb16b"/><path d="M17 20 29 11 15 31 7 25Z" fill="#e1edcd"/></svg>worldcouncil</div>
+<div class="row"><a href="world/index.html">Three regions</a><button id="undo">Undo plan</button><button id="reset">Start over</button></div>
+</header>
+<main>
+<div class="intro">
+<h1>The Inheritance of Water</h1>
+<p>Keep the delta fed and powered through <span id="horizon">2055</span>. Every five years, decide which lands, materials and institutions the next council will inherit.</p>
+</div>
+<details id="settings"><summary id="scenarioLabel">Campaign settings</summary>
+<form id="campaign" class="controls">
+<label>Outside emissions<select id="pathway"><option value="legacy">Edition 1 · Fixed seasons</option><option value="decline">Climate · Declining</option><option value="steady">Climate · Steady</option><option value="rise">Climate · Rising</option></select></label>
+<label>Handover<select id="finish"><option>2055</option><option>2100</option></select></label>
+<label>Weather seed<input id="weather" type="number" min="0" max="4294967295" step="1" placeholder="Fixed seasons"/></label>
+<button>Start campaign ↗</button>
+</form>
+<p class="small">Starting a campaign replaces the current save. Leave the seed blank to repeat the five fixed seasons.</p></details>
+<div class="cols">
+<div>
+<div class="scene">
+<svg viewBox="0 0 620 248" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop id="haze" stop-color="#add5cf"/><stop offset="1" stop-color="#feeca7"/></linearGradient>
+<pattern id="rows" width="12" height="12" patternTransform="rotate(58)" patternUnits="userSpaceOnUse"><path d="M0 0 V12" stroke="#ad7335" stroke-width="3" opacity=".51"/></pattern>
+<g id="tower"><path fill="#fff5da" d="M-1 0-3 58H3L1 0Z"/><path fill="#fff9e9" d="M0 1-3-7 0-35 2-11ZM0 0 10 2 28 20 7 9ZM0 0-5 7-35 10-13 2Z"/><circle r="3" fill="#22524b"/></g>
+<g id="reed"><path d="M0 0q1-9-4-15M1 0q1-7 4-10M0 0v-18" fill="none" stroke="#315e49" stroke-width="2"/></g>
+<g id="cottage"><path d="M0 0h19v12H0" fill="#fff5d6"/><path d="M-3 0 4-7h14l4 7" fill="#9e5537"/><path d="M7 12V6h5v6" fill="#355645"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H620V122H0Z"/><circle cx="468" cy="52" r="32" fill="#ffab61"/>
+<path d="M0 76 57 56 93 71 160 39 234 76 280 60 372 85 413 72 470 88 551 60 620 77V134H0" fill="#7ca599"/>
+<path d="M0 94 110 86 244 111 390 100 549 83 620 68V160H0" fill="#396e5b"/>
+<path fill="#569a9b" d="M0 115H620V248H0Z"/>
+<path d="M0 107Q166 90 325 124Q276 128 248 145Q237 156 305 167Q368 171 333 186L138 248H0" fill="#abb866"/>
+<path fill="#e4bc61" d="M0 122 199 128 104 168 0 184Z M0 190 151 158 295 182 74 248H0Z"/>
+<path fill="url(#rows)" d="M0 122 199 128 104 168 0 184Z M0 190 151 158 295 182 74 248H0Z"/>
+<path d="M620 108Q485 86 369 123Q328 135 480 154Q554 167 479 198L366 248H620" fill="#7a9655"/>
+<path d="M325 132Q280 149 401 165T394 213L294 248M371 125Q462 106 522 118M256 143Q231 157 318 169" fill="none" stroke="#c3e3ce" stroke-width="2"/>
+<path d="M0 157 150 139 269 153 353 143 553 115 620 128" fill="none" stroke="#e9e4b7" stroke-width="5"/>
+<g id="towers"></g>
+<g transform="translate(135 120)"><use href="#cottage"/><use href="#cottage" x="27" y="-3"/><use href="#cottage" x="40" y="12"/><use href="#cottage" x="-13" y="14"/></g>
+<path d="M366 248Q419 199 506 189L620 168V248" fill="#668852"/><g id="marsh"></g>
+<path d="M303 41q5-6 10 1 4-7 10-6 M318 54q4-5 9 0 4-6 9-5M288 29q4-4 9 0 4-6 9-5" fill="none" stroke="#25483c" stroke-width="2"/>
+</svg>
+<div class="stamp" id="stamp"></div>
+</div>
+<div id="land"></div><div id="key"></div>
+<div class="summary" aria-live="polite">
+<div class="row"><h2 id="outlook">Five-year outlook</h2><span class="eyebrow" id="period"></span></div>
+<div id="preview"></div><p class="small" id="climate"></p>
+<p class="note" id="whyNow"></p>
+<p id="options" class="small" style="margin-top:11px"></p>
+</div>
+</div>
+<aside id="board">
+<div class="row"><h2 id="heading" tabindex="-1">Set the plan</h2><span class="eyebrow" id="turn"></span></div>
+<div id="clock"></div>
+<div id="planning">
+<div id="budget" class="row"></div>
+<div id="cards"></div>
+<h3>Operating rules</h3>
+<div class="controls">
+<label>Metal works<select id="mill"><option value="idle">Leave idle</option><option value="recycle">Recycle scrap</option><option value="mine">Mine ore</option></select></label>
+<label>Annual gas limit<select id="cap"><option value="0">No gas</option><option value="4">4 units</option><option value="8">8 units</option></select></label>
+<label>Power priority<select id="first"><option value="homes">Households</option><option value="farms">Farms</option></select></label>
+</div>
+<p class="small" id="policyInfo"></p>
+<button id="pass">Adopt plan</button>
+<p class="small" style="margin-top:9px">Changes are previews until adoption. A council may adopt operating rules alone.</p>
+</div>
+<div id="end" hidden></div>
+</aside>
+</div>
+<details id="flows"><summary>Follow one year through the delta</summary><p id="oneYear"></p><div id="why"></div></details>
+<details id="legacy"><summary id="projection"></summary><p id="legacyText"></p><div id="archive"></div></details>
+<Guide name="delta" />
+<Guide name="climate" />
+</main>
+<footer><span>worldcouncil · Rust simulation · Saved on this device</span><a href="ecodyco/index.html">Climate &amp; EcoDyco ↗</a><a href="experiments/heatwave/index.html">Before the Heatwave ↗</a></footer>
+<script is:inline set:html={client}></script>
+</body>
+</html>

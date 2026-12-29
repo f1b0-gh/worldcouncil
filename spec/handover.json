@@ -1,0 +1,5 @@
+[
+  {"cap": 0, "gap2029": 7, "gap2034": 7, "burned": 0, "metal": 5, "open": 4, "support": 69, "votes": 3, "eligible": false},
+  {"cap": 4, "gap2029": 0, "gap2034": 0, "burned": 6, "metal": 5, "open": 4, "support": 83, "votes": 4, "eligible": true},
+  {"cap": 8, "gap2029": 0, "gap2034": 0, "burned": 6, "metal": 5, "open": 4, "support": 83, "votes": 4, "eligible": true}
+]

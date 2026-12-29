@@ -1,0 +1,11 @@
+/target/
+/node_modules/
+/dist/
+/.astro/
+/.generated/
+
+# Local design notes and the proposed second Heatwave exercise
+PLAN.md
+/experiments/heatwave/BALANCE.md
+/experiments/heatwave/REVIEW.md
+/experiments/heatwave/RULES-v2.md

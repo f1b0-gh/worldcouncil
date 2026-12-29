@@ -1,0 +1,150 @@
+---
+import Engine from "../../ui/Engine.astro";
+import Guide from "../../ui/Guide.astro";
+import client from "../../ui/ecodyco.js?raw";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>worldcouncil · Climate and EcoDyco</title>
+<style is:global is:inline>
+:root{--ink:#123b36;--sea:#126957;--faint:#526a60;--line:#cbd2c3;--sand:#f5f4e9;--cream:#fffef6;--rust:#983914;--mint:#dcecd7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--sand);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer,#status{max-width:1200px;margin:auto;padding-inline:24px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding-block:18px;border-bottom:1px solid var(--line);font-size:14px}
+header a:first-child{font:bold 26px Georgia,serif;letter-spacing:-.7px;text-decoration:none;color:var(--ink)}
+a{color:var(--sea)}
+a:hover,button:hover{color:var(--rust)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(39px,4.7vw,65px)/1.07 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:clamp(25px,2.4vw,36px)}
+h3{font-size:16px}
+.intro{margin:26px 0}
+.intro p{max-width:68ch;font-size:16px;margin-top:10px;color:var(--faint)}
+.intro svg{width:24%;min-width:190px}
+.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.55px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px}
+form,.plot{border-radius:16px;padding:20px;border:1px solid var(--line);background:var(--cream)}
+form{background:#e8ecdb;display:flex;flex-direction:column;gap:13px}
+label,button,select{font:600 14px/1.4 system-ui,sans-serif;color:inherit}
+input,select,button,summary{cursor:pointer;accent-color:var(--sea)}
+input,select{display:block;width:100%;margin:5px 0 0}
+select,button{background:var(--cream);padding:8px 11px;border:1px solid #aebdad;border-radius:8px}
+output{float:right;color:var(--sea)}
+button[type=submit]{background:var(--ink);color:white;padding-block:12px;margin-top:auto}
+button[type=submit]:hover{background:var(--sea)}
+:focus-visible{outline:3px solid #cb5726;outline-offset:3px}
+#status{color:var(--rust)}
+#metric{width:auto;margin:0}
+#chart{display:block;width:100%;height:220px;margin:12px 0 4px;cursor:crosshair;touch-action:pan-y}
+.legend{display:flex;gap:15px;font-size:13px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;vertical-align:middle;border-top:3px solid var(--sea);width:18px;margin-right:6px}
+#request:before{border-top:2px dashed #7e867a}
+#comparison:before{border-color:var(--rust)}
+#year{margin-bottom:13px}
+#active,#pinned,small,.fine{font-size:13px;color:var(--faint)}
+#active,#pinned{margin-top:7px}
+#pinned{color:var(--rust)}
+#finding{padding:10px 12px;background:var(--mint);border-radius:8px;margin-top:12px}
+#headline{font-weight:bold;font-size:18px}
+.ledger{margin:25px 0 18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:14px 0 18px;gap:12px;padding:15px 0}
+.metrics strong{display:block;font:normal clamp(24px,2.4vw,36px)/1.35 Georgia,serif}
+.metrics span{font-size:13px;color:var(--faint)}
+.tables{display:grid;grid-template-columns:1fr 1.65fr;gap:22px}
+.scroll{overflow-x:auto}
+table{width:100%;text-align:right;font-size:14px;border-collapse:collapse;white-space:nowrap}
+th,td{font-weight:500;padding:7px 5px;border-bottom:1px solid var(--line)}
+th{font-weight:600}thead th{font-size:12px;color:var(--faint)}
+tr>*:first-child{text-align:left;padding-left:0}
+details{margin-top:16px;border-top:1px solid var(--line);padding:15px 0}
+summary{font-weight:650}
+details p{max-width:78ch;margin:9px 0}
+article h2{margin-top:18px;font-size:26px}
+footer{border-top:1px solid var(--line);border-bottom:0}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ .intro svg{display:none}.layout,.tables{grid-template-columns:minmax(0,1fr)}
+ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+ form h2,form button{grid-column:1/-1}
+ main,header,footer,#status{max-width:720px;padding-inline:15px}
+}
+@media(max-width:570px){
+ .intro{margin:17px 0}.plot,form{padding:14px}
+ form{display:flex;align-items:stretch}
+ .metrics{grid-template-columns:1fr 1fr}
+ #chart{height:185px}header{font-size:12px}
+}
+</style>
+</head>
+<body>
+<Engine />
+<header><a href="../world/index.html">worldcouncil</a><a href="../index.html">← Return to the delta</a></header>
+<main>
+<div class="intro row">
+  <div>
+    <h1>Climate &amp; EcoDyco</h1>
+    <p>How long can the basin build homes and transit? Try recovering more metal. Recycling needs power today, but it can keep the mines productive for longer.</p>
+  </div>
+  <svg aria-hidden="true" viewBox="0 0 300 114">
+    <circle cx="221" cy="33" r="29" fill="#ec9a59"/>
+    <path d="M0 85 48 34 85 61 147 10 238 73 264 51 300 88V98H0" fill="#a5cbaf"/>
+    <path d="m109 42 38-32 40 28-29-8-7 12-10-11Z" fill="#fffef6"/>
+    <path d="M0 87 36 66 64 72 109 51 186 79 247 68 300 88V98H0" fill="#528c77"/>
+    <path d="M78 68H206L167 77 218 96H4Z" fill="#a4d5ce"/>
+    <path d="M131 73h56v17h-56zm-4-4h64v5h-64Z" fill="#e1c49b"/>
+    <path d="M0 96 65 74l75 7 11 17H0ZM300 98H170l10-17 74-11 46 21Z" fill="#174e45"/>
+    <path d="M146 78h28l-3 13 30 14H93l61-15Z" fill="#57a79d"/>
+    <path d="M152 79v10l-18 7m28-17v13l7 6m-65 3h47" stroke="#fffef6" stroke-width="2" fill="none"/>
+  </svg>
+</div>
+<div class="layout">
+  <form id="controls">
+    <h2>Set a policy</h2>
+    <label>Demand<select id="law"><option value="solow">Solow · adapts to output</option><option value="constant">Constant · fixed orders</option></select></label>
+    <label>Outside emissions<select id="path"><option value="decline">Decline to zero</option><option selected value="steady">Stay level</option><option value="rise">Rise until 2055</option></select></label>
+    <label>Annual gas limit <output for="gas" id="gasValue">16</output><input id="gas" type="range" min="0" max="24" value="16"></label>
+    <label>Recover metal waste <output for="recycle" id="recycleValue">25%</output><input id="recycle" type="range" min="0" max="100" step="5" value="25"></label>
+    <label>Invest in hydro <output for="hydro" id="hydroValue">50%</output><input id="hydro" type="range" min="0" max="100" step="5" value="50"></label>
+    <small>Gas production receives the rest of the energy investment.</small>
+    <button type="submit" id="simulate">Run 75 years</button>
+  </form>
+  <section class="plot">
+    <div class="row"><h2>Annual results</h2>
+      <select id="metric" aria-label="Chart measure">
+        <option value="housing">Housing</option><option value="transit">Transit</option>
+        <option value="metal">Metal reserve</option><option value="hydro">Hydropower</option>
+        <option value="sector">Sector emissions</option><option value="ppm">Atmospheric CO₂</option>
+        <option value="surface">Surface warming</option><option value="deep">Deep ocean warming</option>
+      </select>
+    </div>
+    <svg id="chart" role="img" aria-label="Annual results from 2025 to 2099"></svg>
+    <div class="legend"><span id="current">Current</span><span id="request">Requested</span><span hidden id="comparison">Pinned</span></div>
+    <label>Inspect year <output for="year" id="selected">2054</output><input type="range" id="year" min="2025" max="2099" value="2054"></label>
+    <div class="row"><div id="headline" aria-live="polite"></div><button id="pin">Pin this run</button></div>
+    <p id="active"></p><p id="pinned" hidden></p>
+    <p id="finding"></p>
+  </section>
+</div>
+<section class="ledger">
+  <div class="row"><h2 id="ledgerTitle">Annual accounts</h2><a id="download" download="basin-v1.json">Download replay input ↓</a></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="tables">
+    <div class="scroll"><table><thead><tr><th>Activity</th><th>Requested</th><th>Delivered</th></tr></thead><tbody id="goods"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Stock</th><th>Extracted</th><th>Used</th><th>Reserve</th><th>Ready</th><th>Waste</th></tr></thead><tbody id="stocks"></tbody></table></div>
+  </div>
+  <details><summary>Trace power, carbon and extraction</summary>
+    <p id="energy"></p><p id="carbon"></p><p id="heat"></p>
+    <div class="scroll"><table><thead><tr><th>Stock</th><th>Potential gap</th><th>Effort</th><th>Net capacity</th><th>Gross</th><th>Loss</th><th>Returned</th><th>Capital</th></tr></thead><tbody id="extraction"></tbody></table></div>
+  </details>
+</section>
+<Guide name="ecodyco" prefix="../" />
+</main>
+<footer><span>worldcouncil · Basin v1 · Illustrative scenarios</span><span>Runs stay in this tab. The delta save is unchanged.</span></footer>
+<script is:inline set:html={client}></script>
+</body>
+</html>

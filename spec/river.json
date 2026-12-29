@@ -1,0 +1,89 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {"operation":"world.river_v1","inputs":["year"],"key":["year"],"exits":["observed"]},
+  "behavior": {
+    "policy": "river",
+    "initial": "world_2025",
+    "state": {
+      "metal": "u64",
+      "available": "u64",
+      "spent": "u64",
+      "arrived": "u64",
+      "due": "u64",
+      "waterIn": "u64",
+      "waterOut": "u64",
+      "upstreamOut": "u64",
+      "downstreamIn": "u64",
+      "work": "u64",
+      "charged": "u64",
+      "delivered": "u64",
+      "allocated": "u64",
+      "physicalMatch": "bool",
+      "votes": "u64",
+      "age": "u64"
+    },
+    "transitions": {"Observe":{"kind":"action","action":"observe","payload":{"year":"u64"}}}
+  },
+  "observations": {
+    "year": {"event":{"event":"Observe","field":"year"}},
+    "metal": {"state":"metal"},
+    "available": {"state":"available"},
+    "spent": {"state":"spent"},
+    "arrived": {"state":"arrived"},
+    "due": {"state":"due"},
+    "waterIn": {"state":"waterIn"},
+    "waterOut": {"state":"waterOut"},
+    "upstreamOut": {"state":"upstreamOut"},
+    "downstreamIn": {"state":"downstreamIn"},
+    "work": {"state":"work"},
+    "charged": {"state":"charged"},
+    "delivered": {"state":"delivered"},
+    "allocated": {"state":"allocated"},
+    "physicalMatch": {"state":"physicalMatch"},
+    "votes": {"state":"votes"},
+    "age": {"state":"age"}
+  },
+  "properties": {
+    "river": {
+      "kind": "invariant",
+      "reads": [
+        "year",
+        "metal",
+        "available",
+        "spent",
+        "arrived",
+        "due",
+        "waterIn",
+        "waterOut",
+        "upstreamOut",
+        "downstreamIn",
+        "work",
+        "charged",
+        "delivered",
+        "allocated",
+        "physicalMatch",
+        "votes",
+        "age"
+      ],
+      "predicate": {
+        "all": [
+          {"le":[{"u64":2025},{"read":"year"}]},
+          {"le":[{"read":"year"},{"u64":2099}]},
+          {"eq":[{"read":"metal"},{"u64":1500}]},
+          {"eq":[{"read":"available"},{"read":"spent"}]},
+          {"eq":[{"read":"arrived"},{"read":"due"}]},
+          {"eq":[{"read":"waterIn"},{"read":"waterOut"}]},
+          {"eq":[{"read":"upstreamOut"},{"read":"downstreamIn"}]},
+          {"eq":[{"read":"work"},{"read":"charged"}]},
+          {"eq":[{"read":"delivered"},{"read":"allocated"}]},
+          {"read":"physicalMatch"},
+          {"le":[{"u64":0},{"read":"votes"}]},
+          {"le":[{"read":"votes"},{"u64":4}]},
+          {"le":[{"u64":0},{"read":"age"}]},
+          {"le":[{"read":"age"},{"u64":75}]}
+        ]
+      }
+    }
+  },
+  "clauses": {"river":{"property":"river","imports":[]}}
+}

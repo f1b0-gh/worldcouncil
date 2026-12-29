@@ -1,0 +1,63 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {
+    "operation": "delta.retry_adoption",
+    "inputs": ["cut"],
+    "key": ["cut"],
+    "exits": ["observed"]
+  },
+  "behavior": {
+    "policy": "two_retries",
+    "initial": "delta_2025",
+    "state": {
+      "loadedYear": "u64", "loadedPlans": "u64", "newCommits": "u64",
+      "finalYear": "u64", "finalPlans": "u64", "sameResult": "bool",
+      "conflict": "bool", "saveUnchanged": "bool"
+    },
+    "transitions": {
+      "Interrupt": {"kind": "fault", "action": "interrupt", "payload": {"cut": "u64"}}
+    }
+  },
+  "observations": {
+    "cut": {"event": {"event": "Interrupt", "field": "cut"}},
+    "loadedYear": {"state": "loadedYear"},
+    "loadedPlans": {"state": "loadedPlans"},
+    "newCommits": {"state": "newCommits"},
+    "finalYear": {"state": "finalYear"},
+    "finalPlans": {"state": "finalPlans"},
+    "sameResult": {"state": "sameResult"},
+    "conflict": {"state": "conflict"},
+    "saveUnchanged": {"state": "saveUnchanged"}
+  },
+  "properties": {
+    "retry": {
+      "kind": "invariant",
+      "reads": ["cut", "loadedYear", "loadedPlans", "newCommits", "finalYear", "finalPlans", "sameResult", "conflict", "saveUnchanged"],
+      "predicate": {
+        "all": [
+          {"eq": [{"read": "finalYear"}, {"u64": 2030}]},
+          {"eq": [{"read": "finalPlans"}, {"u64": 1}]},
+          {"read": "sameResult"},
+          {"read": "conflict"},
+          {"read": "saveUnchanged"},
+          {"any": [
+            {"all": [
+              {"eq": [{"read": "cut"}, {"u64": 0}]},
+              {"eq": [{"read": "loadedYear"}, {"u64": 2025}]},
+              {"eq": [{"read": "loadedPlans"}, {"u64": 0}]},
+              {"eq": [{"read": "newCommits"}, {"u64": 1}]}
+            ]},
+            {"all": [
+              {"le": [{"u64": 1}, {"read": "cut"}]},
+              {"le": [{"read": "cut"}, {"u64": 2}]},
+              {"eq": [{"read": "loadedYear"}, {"u64": 2030}]},
+              {"eq": [{"read": "loadedPlans"}, {"u64": 1}]},
+              {"eq": [{"read": "newCommits"}, {"u64": 0}]}
+            ]}
+          ]}
+        ]
+      }
+    }
+  },
+  "clauses": {"one_adoption": {"property": "retry", "imports": []}}
+}

@@ -1,0 +1,125 @@
+//! The browser submits a policy journal and a single action. Projections run
+//! on a copy and never enter the journal. Only the Rust reducer adopts plans.
+use super::{
+    Campaign, NAMES, PROJECTS, Plan, Year, replay,
+    report::{self, Summary},
+};
+use crate::{Error, Result, climate::Pathway};
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
+pub enum Action {
+    Preview { plan: Plan },
+    Adopt { plan: Plan },
+    Undo,
+    Example { pathway: Pathway, conserve: bool },
+}
+
+fn show_year(y: &Year) -> Value {
+    let c = y.weather.climate;
+    let regions=y.regions.map(|r| {
+        let p=r.production;
+        json!({
+            "population":r.people,"food":r.harvest,"need":r.food_need,"foodGap":r.food_gap,
+            "home":r.home_served,"demand":r.home_need,"powerGap":r.power_gap,"habitat":r.habitat_score,
+            "land":r.land,"river":r.river_gl,"water":r.irrigation_gl,"ecological":r.ecological_gl,
+            "grain":r.remaining,"stored":r.stored,"spoiled":r.spoiled,"surplus":r.surplus,
+            "farmPower":r.farm_power,"clean":r.renewables,"hydro":p.hydro.generated,
+            "gas":p.gas.used,"metal":p.metal.end.high,"timber":p.timber.end.high,"fuel":p.gas.end.high,
+            "industry":p.produced,"requested":p.request,"limit":p.binding,"recovered":p.metal.recovered,
+            "emissions":r.emitted_tc(),"landCarbon":r.land_tc,"support":r.support,"capacity":r.capacity,
+            "port":r.port,"drought":r.drought
+        })
+    });
+    json!({"year":y.weather.year,"population":y.population(),"heat":y.weather.opening_pressure,
+        "foodGap":y.food_gap(),"powerGap":y.power_gap(),"transfer":y.transfer,
+        "regions":regions,"emissions":y.emissions(),"carry":y.carry_tc,
+        "outside":c.outside,"sector":c.sector,"surface":c.surface,"ppm":c.milli_ppm})
+}
+
+pub(crate) fn resolve(mut campaign: Campaign, action: Option<Action>) -> Result<Forecast> {
+    let mut draft = None;
+    if campaign.plans.len() > 15 {
+        return Err(Error::Invalid("At most fifteen world councils"));
+    }
+    match action {
+        Some(Action::Preview { plan }) => draft = Some(plan),
+        Some(Action::Adopt { plan }) => campaign.plans.push(plan),
+        Some(Action::Undo) => {
+            draft = Some(
+                campaign
+                    .plans
+                    .pop()
+                    .ok_or(Error::Invalid("No adopted council to undo"))?,
+            );
+        }
+        Some(Action::Example { pathway, conserve }) => {
+            campaign = report::strategy(pathway, if conserve { 1 } else { 2 });
+        }
+        None => {}
+    }
+    let (state, mut rows) = replay(&campaign)?;
+    let year = state.year();
+    let done = year == 2100;
+    let plan = draft.unwrap_or_else(|| {
+        campaign
+            .plans
+            .last()
+            .copied()
+            .unwrap_or_default()
+            .continuing()
+    });
+    if !done || draft.is_some() {
+        let (mut projection, period) = state.council(plan)?;
+        rows.extend(period);
+        while projection.year() < 2100 {
+            let (next, period) = projection.council(plan.continuing())?;
+            projection = next;
+            rows.extend(period);
+        }
+    }
+    Ok(Forecast {
+        campaign,
+        plan,
+        state,
+        rows,
+    })
+}
+
+pub(crate) struct Forecast {
+    pub campaign: Campaign,
+    pub plan: Plan,
+    pub state: super::World,
+    pub rows: Vec<Year>,
+}
+
+pub fn view(campaign: Campaign, action: Option<Action>) -> Result<Value> {
+    display(&resolve(campaign, action)?)
+}
+
+pub(crate) fn display(forecast: &Forecast) -> Result<Value> {
+    let Forecast {
+        campaign,
+        plan,
+        state,
+        rows,
+    } = forecast;
+    let year = state.year();
+    let done = year == 2100;
+    let legal = state
+        .regions()
+        .map(|region| PROJECTS.map(|p| region.allows(p)));
+    let capacity = state.regions().map(|region| region.capacity());
+    let summary = Summary::from_rows(rows);
+    let offset = if done { 70 } else { campaign.plans.len() * 5 };
+    let council = Summary::from_rows(
+        rows.get(offset..offset + 5)
+            .ok_or(Error::Balance("world preview length"))?,
+    );
+    Ok(json!({"view":{"edition":"world-v1","year":year,"done":done,
+        "campaign":campaign,"draft":plan,"projects":PROJECTS,"names":NAMES,"legal":legal,"capacity":capacity,
+        "summary":summary,"council":council,"years":rows.iter().map(show_year).collect::<Vec<_>>()
+    }}))
+}

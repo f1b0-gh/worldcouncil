@@ -1,0 +1,64 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {"operation":"world.atlas_v1","inputs":["trial"],"key":["trial"],"exits":["observed"]},
+  "behavior": {
+    "policy": "atlas",
+    "initial": "world_2025",
+    "state": {
+      "policies": "u64",
+      "requested": "u64",
+      "accounted": "u64",
+      "paired": "bool",
+      "distinct": "bool",
+      "outside": "u64",
+      "opening": "u64",
+      "regionBudget": "u64",
+      "checked": "bool"
+    },
+    "transitions": {"Observe":{"kind":"action","action":"observe","payload":{"trial":"u64"}}}
+  },
+  "observations": {
+    "trial": {"event":{"event":"Observe","field":"trial"}},
+    "policies": {"state":"policies"},
+    "requested": {"state":"requested"},
+    "accounted": {"state":"accounted"},
+    "paired": {"state":"paired"},
+    "distinct": {"state":"distinct"},
+    "outside": {"state":"outside"},
+    "opening": {"state":"opening"},
+    "regionBudget": {"state":"regionBudget"},
+    "checked": {"state":"checked"}
+  },
+  "properties": {
+    "atlas": {
+      "kind": "invariant",
+      "reads": [
+        "trial",
+        "policies",
+        "requested",
+        "accounted",
+        "paired",
+        "distinct",
+        "outside",
+        "opening",
+        "regionBudget",
+        "checked"
+      ],
+      "predicate": {
+        "all": [
+          {"le":[{"u64":0},{"read":"trial"}]},
+          {"le":[{"read":"trial"},{"u64":65535}]},
+          {"eq":[{"read":"policies"},{"u64":3}]},
+          {"eq":[{"read":"requested"},{"read":"accounted"}]},
+          {"read":"paired"},
+          {"read":"distinct"},
+          {"eq":[{"read":"outside"},{"u64":11496}]},
+          {"eq":[{"read":"opening"},{"u64":11500}]},
+          {"eq":[{"read":"regionBudget"},{"u64":4}]},
+          {"read":"checked"}
+        ]
+      }
+    }
+  },
+  "clauses": {"atlas":{"property":"atlas","imports":[]}}
+}

@@ -1,0 +1,67 @@
+{
+  "profile": "atka-obligations/2",
+  "interface": {
+    "operation": "delta.handover_2035",
+    "inputs": ["cap"],
+    "key": ["cap"],
+    "exits": ["observed"]
+  },
+  "behavior": {
+    "policy": "fixed_seasons",
+    "initial": "delta_2025",
+    "state": {
+      "gap2029": "u64", "gap2034": "u64", "burned": "u64",
+      "metal": "u64", "open": "u64", "support": "u64", "votes": "u64",
+      "eligible": "bool"
+    },
+    "transitions": {
+      "Compare": {"kind": "action", "action": "compare", "payload": {"cap": "u64"}}
+    }
+  },
+  "observations": {
+    "cap": {"event": {"event": "Compare", "field": "cap"}},
+    "gap2029": {"state": "gap2029"},
+    "gap2034": {"state": "gap2034"},
+    "burned": {"state": "burned"},
+    "metal": {"state": "metal"},
+    "open": {"state": "open"},
+    "support": {"state": "support"},
+    "votes": {"state": "votes"},
+    "eligible": {"state": "eligible"}
+  },
+  "properties": {
+    "handover": {
+      "kind": "invariant",
+      "reads": ["cap", "gap2029", "gap2034", "burned", "metal", "open", "support", "votes", "eligible"],
+      "predicate": {
+        "all": [
+          {"eq": [{"read": "metal"}, {"u64": 5}]},
+          {"eq": [{"read": "open"}, {"u64": 4}]},
+          {"eq": [{"read": "gap2029"}, {"read": "gap2034"}]},
+          {"any": [
+            {"all": [
+              {"eq": [{"read": "cap"}, {"u64": 0}]},
+              {"eq": [{"read": "gap2029"}, {"u64": 7}]},
+              {"eq": [{"read": "burned"}, {"u64": 0}]},
+              {"eq": [{"read": "support"}, {"u64": 69}]},
+              {"eq": [{"read": "votes"}, {"u64": 3}]},
+              {"not": {"read": "eligible"}}
+            ]},
+            {"all": [
+              {"any": [
+                {"eq": [{"read": "cap"}, {"u64": 4}]},
+                {"eq": [{"read": "cap"}, {"u64": 8}]}
+              ]},
+              {"eq": [{"read": "gap2029"}, {"u64": 0}]},
+              {"eq": [{"read": "burned"}, {"u64": 6}]},
+              {"eq": [{"read": "support"}, {"u64": 83}]},
+              {"eq": [{"read": "votes"}, {"u64": 4}]},
+              {"read": "eligible"}
+            ]}
+          ]}
+        ]
+      }
+    }
+  },
+  "clauses": {"inheritance": {"property": "handover", "imports": []}}
+}

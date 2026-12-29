@@ -1,0 +1,46 @@
+---
+const woods = [[96,137],[106,150],[120,143],[139,132],[247,184],[260,168],[272,182],[216,103],[232,106],[505,95],[528,143],[653,150],[668,145],[423,277],[441,266],[454,273],[466,271],[483,277],[540,271],[551,267],[563,270],[574,281],[575,296],[413,306],[428,309],[453,342],[469,345],[493,237],[507,245],[517,251],[488,249]];
+const peaks = [[392,282,0.8],[425,258,1.1],[449,251,0.7],[475,248,1.3],[520,271,1.5],[561,264,1.0],[599,298,1.1],[548,333,0.8],[131,133,0.9],[160,110,1.05],[630,95,0.95],[603,85,0.77]];
+---
+<div class="atlas">
+<svg viewBox="0 0 760 395" aria-hidden="true">
+<defs>
+  <pattern id="atlas-grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" stroke="#8fd0cc" stroke-opacity=".14" fill="none"/></pattern>
+  <pattern id="crop" width="9" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)"><rect width="9" height="15" fill="#e1ba65"/><path d="M2 0V15M7 0V15" stroke="#bc8f40" stroke-width="1"/><path d="M0 4H9" stroke="#ffe0a2" stroke-width="2"/></pattern>
+  <pattern id="wave" width="48" height="27" patternUnits="userSpaceOnUse"><path d="M2 7q4 4 8 0t8 0m4 15q4 4 8 0t8 0" fill="none" stroke="#afdccc" stroke-width="1.3" opacity=".22"/></pattern>
+  <path id="deltaCoast" d="M58 156l12-30 27-9 10-19 31 1 11-27 21 9 28-23 27 25 38 8-2 17 26 17-11 20 24 21-1 35-26-6-4 16-25-3-7 14-24-11-3 15-22-9-33 10-39-29-34-4-7-21Z"/>
+  <path id="portCoast" d="M465 88l17-18 25-2 23-26 20 9 17-12 33 12 23-5 16 24 30 14 29 36-9 26-21 22-38-2-29 17-26-7-7-23-32 19-17-12-34-2 9-27-25-5-16-25Z"/>
+  <path id="ridgeCoast" d="M361 293l24-12 11-26 28 1 22-25 23-8 30 3 3-13 30 15 23-12 26 22 17-3 9 21 24 24-1 33-34 7-11 25-43 15-27-10-25 16-40-5-22-22-31-5-15-20-24-4Z"/>
+  <g id="coasts"><use href="#deltaCoast"/><use href="#portCoast"/><use href="#ridgeCoast"/><path d="m307 213 12 3 6 13-13 8-11-10ZM76 211l11 6-5 20-16-7ZM631 344l18-16 13 6-10 15ZM705 155l14-6 7 11-15 16ZM394 70l11-12 20 6-9 12-15 6Z"/></g>
+  <g id="peak"><path d="M-25 8 0-30 24 8Z" fill="#48655c"/><path d="M0-30 24 8 4 2Z" fill="#304e49"/><path d="M-13-10 0-30 13-10 3-14 0-8-4-14Z" fill="#f1e7cb"/></g>
+  <g id="pine"><path d="M0-13 7 0 3-1 8 5-7 5-3-2-6 0Z" fill="#185549"/><path d="M0-13 7 0 3-1 8 5 0 5Z" fill="#0c423d"/></g>
+  <g id="mill"><path d="M0 2v-27m0 0-10-10m10 10 14-4m-14 4-4 14" stroke="#fff1d2" stroke-width="2.7" stroke-linecap="round"/><circle cy="-25" r="2" fill="#b14b29"/></g>
+  <g id="house"><path d="M-9-2 0-9 8-2V9H-9Z" fill="#fff1d2"/><path d="M0-9 11-1H-11Z" fill="#b34e2c"/><path d="M-2 9V2H2V9Z" fill="#154443"/></g>
+</defs>
+<rect width="760" height="395" fill="#104654"/>
+<rect width="760" height="395" fill="url(#atlas-grid)"/>
+<rect width="760" height="395" fill="url(#wave)"/>
+<g fill="none" stroke="#6dacac" stroke-width="1.1" opacity=".23">
+<path d="M-20 62Q380 114 780 62M-20 331Q380 289 780 331M190-20Q136 190 190 415M580-20Q630 190 580 415"/>
+</g>
+<g stroke-linejoin="round">
+ <use href="#coasts" fill="none" stroke="#68b7ac" stroke-opacity=".13" stroke-width="40"/>
+ <use href="#coasts" fill="none" stroke="#6cc8b6" stroke-opacity=".22" stroke-width="18"/>
+ <use href="#coasts" fill="#92bb80" stroke="#fce8a9" stroke-width="4"/>
+</g>
+<path d="M76 154 112 106 164 93 197 68 247 103 226 142 175 163 120 148ZM478 97 551 59 580 58 636 70 678 118 618 147 570 111 515 123ZM377 294 425 271 470 234 500 244 562 228 615 282 576 308 506 280 433 323Z" fill="#58996b"/>
+<path d="M110 175 169 147 211 163 179 209 126 197ZM210 93 247 115 252 156 206 148ZM476 301 536 307 518 341 461 329ZM590 110 640 94 662 120 646 150 590 140Z" fill="url(#crop)"/>
+<path d="M208 68Q231 102 192 127T211 171Q219 187 239 223M215 185 198 219M222 193 270 210M500 240 484 272 508 291 554 309 578 350" fill="none" stroke="#5dabb4" stroke-width="8"/>
+{peaks.map(([x,y,s])=><use href="#peak" transform={`translate(${x} ${y}) scale(${s})`}/>)}
+{woods.map(([x,y])=><use href="#pine" x={x} y={y}/>)}
+<use href="#mill" x="125" y="185"/><use href="#mill" x="154" y="178"/><use href="#mill" x="181" y="191"/>
+<use href="#house" x="228" y="165"/><use href="#house" x="244" y="174"/><use href="#house" x="498" y="322"/><use href="#house" x="520" y="328"/>
+<path d="M507 144v-31l13 7v-12l13 7V98h12v42Z" fill="#edb169" stroke="#184548" stroke-width="2"/>
+<path d="M555 140V85h10v45h8V98h9v42Z" fill="#b65335" stroke="#184548" stroke-width="2"/>
+<path d="M558 94h6m11 10h6" stroke="#fbe8ab" stroke-width="5"/>
+<g stroke="#ffe0a9" stroke-width="3" fill="none"><path d="M540 151v29m-8-16h15m47-10v29m-6-12h14"/></g>
+<g transform="translate(48 316)" stroke="#d8e6d3" opacity=".85"><circle r="19" fill="none"/><path d="M0-28 5-4 22 0 4 4 0 26-4 4-22 0-4-4Z" fill="#d8e6d3"/><path d="M0-28 0 0-4-4Z" fill="#d97945"/><text y="-36" text-anchor="middle" fill="#d8e6d3" stroke="none" font-size="12">N</text></g>
+<g id="routes"></g>
+</svg>
+{[0,1,2].map((n)=><button type="button" class={`place p${n}`} data-region={n} aria-pressed={n===0?"true":"false"}><b></b><small></small></button>)}
+</div>

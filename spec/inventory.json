@@ -1,0 +1,26 @@
+{
+  "profile":"atka-obligations/2",
+  "interface":{"operation":"world.inventory_v1","inputs":["year"],"key":["year"],"exits":["observed"]},
+  "behavior":{
+    "policy":"boundary","initial":"world_2025",
+    "state":{"reference":"u64","outside":"u64","claimed":"u64","available":"u64","accounted":"u64","carry":"u64"},
+    "transitions":{"Reconcile":{"kind":"action","action":"reconcile","payload":{"year":"u64"}}}
+  },
+  "observations":{
+    "year":{"event":{"event":"Reconcile","field":"year"}},
+    "reference":{"state":"reference"},"outside":{"state":"outside"},"claimed":{"state":"claimed"},
+    "available":{"state":"available"},"accounted":{"state":"accounted"},"carry":{"state":"carry"}
+  },
+  "properties":{"inventory":{
+    "kind":"invariant","reads":["year","reference","outside","claimed","available","accounted","carry"],
+    "predicate":{"all":[
+      {"eq":[{"read":"year"},{"u64":2025}]},
+      {"eq":[{"read":"reference"},{"u64":11500}]},
+      {"le":[{"read":"outside"},{"u64":11496}]},
+      {"le":[{"read":"claimed"},{"u64":11496}]},
+      {"eq":[{"read":"available"},{"read":"accounted"}]},
+      {"lt":[{"read":"carry"},{"u64":1000000}]}
+    ]}
+  }},
+  "clauses":{"inventory":{"property":"inventory","imports":[]}}
+}

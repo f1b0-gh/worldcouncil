@@ -1,0 +1,33 @@
+[
+  {
+    "year": 2098,
+    "fixedRising": true,
+    "commonYears": 25,
+    "changedCouncil": 2050,
+    "changedPlans": 1,
+    "ports": 3,
+    "holds": 3,
+    "sameRules": true,
+    "routesMatch": true,
+    "firstShipment": 2064,
+    "firstWith": 0,
+    "firstWithout": 2089,
+    "need": 3632,
+    "needWithout": 3632,
+    "harvest": 2104,
+    "harvestWithout": 2104,
+    "stored": 310,
+    "spoiled": 16,
+    "usable": 294,
+    "usableWithout": 0,
+    "limit": 3000,
+    "limitWithout": 1200,
+    "delivery": 1234,
+    "deliveryWithout": 1200,
+    "firstGapKt": 0,
+    "secondGapKt": 328,
+    "extraGrain": 0,
+    "extraFreight": 328,
+    "basinDelivery": 1038
+  }
+]
