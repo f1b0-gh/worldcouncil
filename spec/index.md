@@ -71,16 +71,19 @@ Check for three handover rows, three recovery rows and 75 annual basin rows, all
 
 ## Check the experiments
 
+[The 2055 Basin decision](renewal.md) compares port renewal with field restoration, then tests two orders for rebuilding the port. Run `cargo test --locked --test renewal` to check the fixed histories and 400 weather seeds per policy.
+
 With the same Atka CLI, evaluate observations from the Rust runner. The [reviewed pair](ports-case.json) and [wrong explanation](wrong-freight.json) differ only in the two sources of the shortage.
 
 ```sh
 cargo build --locked --release --bins
-for name in ports river atlas
+for name in ports renewal river atlas
 do
   target/release/dst "$name" > "target/$name.json"
   atka evaluate "spec/$name.json" "$name" "target/$name.json"
 done
 atka evaluate spec/ports.json ports spec/wrong-freight.json
+atka evaluate spec/renewal.json renewal spec/wrong-renewal.json
 target/release/dst inventory < spec/inventory-input.json > target/inventory.json
 atka evaluate spec/inventory.json inventory target/inventory.json
 target/release/dst futures-record 7 | target/release/dst replay
@@ -88,6 +91,6 @@ target/release/dst paired-sweep 4096
 target/release/dst advice 4096
 ```
 
-Require one accepted paired observation, 75 river rows, 32 atlas trials and one inventory row. Require exactly one violation at row zero for the incorrect explanation. The Rust experiment tests in `tests/futures.rs` exercise invalid histories, mismatched weather, delayed deliveries, changes to recorded observations and double counting.
+Require one accepted observation for each of the two guided exercises, 75 river rows, 32 atlas trials and one inventory row. Require exactly one violation at row zero for each incorrect explanation. The Rust experiment tests in `tests/futures.rs` exercise invalid histories, mismatched weather, delayed deliveries, changes to recorded observations and double counting.
 
 For a complete trace with a changed year or event, run `target/release/dst minimize < failing.json > target/witness.json`, then `target/release/dst reproduce < target/witness.json`. The reduced file keeps the seed, identities and first differing observation. Reproduction regenerates the preceding history and checks the failure path. Missing rows, changed inputs, foreign model digests and matching histories are ineligible for reduction.

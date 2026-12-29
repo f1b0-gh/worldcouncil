@@ -3,6 +3,10 @@
 function setupStudies({el,text,n,run,render,select,current}) {
   let saved, district, advice, returnYear, returnRegion, opener;
   let hints = new Set(), attempts = 0;
+  let basinPhase, choice, order;
+  const notes={version:1,portPrediction:null,firstExplanation:null,firstProject:null,firstOrder:null,
+    firstOrderUsedHint:false,basinAttempts:0};
+  let usedHint=false;
   const hide = (ids,hidden) => ids.split(" ").forEach(id=>el(id).hidden=hidden);
   const position = () => {
     const {campaign,draft,done} = saved ?? current();
@@ -14,8 +18,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
     run({task},id && "#"+CSS.escape(id));
   }
   function display(result) {
-    const {comparison,trial,river,atlas} = result;
-    const exploring = !!(comparison || trial || river || atlas);
+    const {comparison,trial,river,atlas,renewal} = result;
+    const brief=renewal?.phase==="brief";
+    const exploring = !!(comparison || trial || river || atlas || renewal);
     const entering = exploring && !saved;
     if (entering) {
       saved=current();
@@ -27,14 +32,31 @@ function setupStudies({el,text,n,run,render,select,current}) {
     hide("studyBar",!exploring);
     hide("pairLedger chooseSide",!comparison);
     hide("challenge",!comparison?.example);
-    hide("board regionAccounts",!!(river || atlas));
-    hide("plan",!!comparison?.example);
+    hide("board regionAccounts",!!(river || atlas || brief));
+    hide("renewalBrief",!brief);
+    hide("renewalPanel",!renewal || brief);
+    hide("plan",!!comparison?.example || !!renewal);
     hide("riverBox",!river);
     hide("atlasBox",!atlas);
     hide("backAtlas",!trial);
     text("saveTitle",exploring?"Your original campaign":"Explore a different future");
-    if (!exploring) return false;
+    if (!exploring) {
+      basinPhase=null;
+      return false;
+    }
     el("outside").disabled=true;
+    if (brief) {
+      basinPhase="brief";
+      text("edition","World v2");
+      text("studyName","World v2 · Foundry Basin · 2055");
+      text("studyNote","Rising emissions · Fixed seasons · Your original campaign is safe.");
+      text("portExpiry",renewal.expiry);
+      text("basinCapacity",n(renewal.capacity/1000));
+      text("renewPrice",n(renewal.renewCost/1000)+" capacity");
+      text("restorePrice",n(renewal.restoreCost/1000)+" capacity");
+      el("studyBar").scrollIntoView({block:"start"});
+      return true;
+    }
     if (river) {
       district=river;
       text("studyName","River district · Your current outlook");
@@ -60,10 +82,14 @@ function setupStudies({el,text,n,run,render,select,current}) {
       text("studyNote",c.example?"The only changed decision is whether all three regions build ports in 2050. The map shows the selected history.":
         (c.editable?"Change the alternate draft or undo a council. Your pinned plan and original decisions stay intact.":"The pinned plan is read-only. Switch to Alternate to try a change.")+
         (c.decisions.length?" Different councils · "+c.decisions.join(", "):" The policies match."));
+      if (renewal) basinResults(renewal,c);
       c.titles.forEach((v,i)=>{
         text("side"+i,v);
         el("side"+i).setAttribute("aria-pressed",String(i===c.side));
-        el("side"+i).onclick=()=>request(c.example?{type:"ports",side:i}:{type:"branch",side:i,pair:c.pair},"side"+i);
+        el("side"+i).onclick=()=>{
+          if(renewal) return basin(renewal.phase,i,"side"+i);
+          request(c.example?{type:"ports",side:i}:{type:"branch",side:i,pair:c.pair},"side"+i);
+        };
       });
       if(c.example){
         text("prediction",el("guess").value==="skip"?"":"You predicted “"+el("guess").value+"”.");
@@ -79,11 +105,12 @@ function setupStudies({el,text,n,run,render,select,current}) {
   }
   el("exitStudy").onclick=()=>{
     const original=saved;
+    if (basinPhase && location.hash==="#basin") history.replaceState(history.state,"",location.href.split("#")[0]);
     saved=district=advice=null;
     el("year").value=returnYear;
     el("region").value=returnRegion;
     render(original,true);
-    el(opener==="reveal"?"ports":opener)?.focus();
+    el(opener==="reveal"?"ports":opener || "basinLesson")?.focus();
   };
   el("pin").onclick=()=>request({type:"pin",position:position()},"side1");
   function predict(active) {
@@ -93,7 +120,8 @@ function setupStudies({el,text,n,run,render,select,current}) {
   el("ports").onclick=()=>{predict(true);el("guess").focus();};
   el("cancelPredict").onclick=()=>{predict(false);el("ports").focus();};
   el("reveal").onclick=()=>{
-    attempts=0; hints.clear();el("quiz").reset();el("hint").open=false;text("feedback","");logHelp();
+    el("quiz").reset();el("hint").open=false;text("feedback","");logHelp();
+    notes.portPrediction??=el("guess").value;
     request({type:"ports",side:1},"side1");
   };
   function logHelp(){
@@ -106,8 +134,9 @@ function setupStudies({el,text,n,run,render,select,current}) {
   el("droughtYear").onclick=()=>{el("region").value=0;select(2098);};
   el("quiz").onsubmit=e=>{
     e.preventDefault();
-    request({type:"ports",side:current().comparison.side,answer:{year:el("firstGap").valueAsNumber,
-      grain:el("reserve").valueAsNumber,freight:el("shipment").valueAsNumber}},"checkAnswer");
+    const answer={year:el("firstGap").valueAsNumber,grain:el("reserve").valueAsNumber,freight:el("shipment").valueAsNumber};
+    notes.firstExplanation??={...answer,hints:[...hints]};
+    request({type:"ports",side:current().comparison.side,answer},"checkAnswer");
   };
   function edit(action){
     const c=current().comparison;
@@ -147,6 +176,82 @@ function setupStudies({el,text,n,run,render,select,current}) {
     });
     table("routeRows",routes,c.side);
   }
+
+  // These choices select two complete Rust histories. No study writes to the journal.
+  function basin(phase,side=0,target=phase==="brief"?"renewalHeading":"renewalPanel"){
+    request({type:"renewal",phase,side},target);
+  }
+  el("tryBasin").onclick=el("basinLesson").onclick=el("retryBasin").onclick=()=>{
+    usedHint=false;
+    for(const id of ["seasonStudy","debrief","basinHint"]) el(id).open=false;
+    basin("brief");
+  };
+  for (const [i,id] of ["renewPort","restoreField"].entries()) el(id).onclick=()=>{
+    choice=i;
+    notes.firstProject??=id;
+    basin("decision",i);
+  };
+  el("basinHint").ontoggle=()=>{if(el("basinHint").open) usedHint=true;};
+  for (const [i,id] of ["windFirst","portFirst"].entries()) el(id).onclick=()=>{
+    order=i;
+    if(!notes.firstOrder) {
+      notes.firstOrder=id;
+      notes.firstOrderUsedHint=usedHint;
+    }
+    notes.basinAttempts++;
+    basin("review",i);
+  };
+  el("reorder").onclick=()=>basin("decision",1);
+  el("inspectService").onclick=()=>{el("region").value=1;select(basinPhase==="decision"?2060:2076);};
+  el("inspectFood").onclick=()=>{
+    el("pairLedger").focus({preventScroll:true});
+    el("pairLedger").scrollIntoView({block:"start"});
+  };
+  function basinResults(r,c){
+    const review=r.phase==="review";
+    const gapSide=review?0:1;
+    const gapYear=c.summaries[gapSide].firstGap;
+    if(basinPhase!==r.phase){
+      el("year").value=gapYear;
+      el("region").value=1;
+      el("studyBar").scrollIntoView({block:"start"});
+    }
+    basinPhase=r.phase;
+    hide("orderChoice",review);
+    hide("orderResult",!review);
+    text("studyName","World v2 · Foundry Basin · Rising emissions");
+    text("studyNote",review?
+      "Both councils restored a field in 2055. Only the order of the port and wind projects changes.":
+      "Only the 2055 Basin project changes. All fifteen council decisions are replayed with the same seasons.");
+    text("basinStage",review?"3 of 3 · Handover":"2 of 3 · A second chance");
+    text("basinHeading",review?"Which order works?":"What did the field cost?");
+    text("basinVote",review?(order?"You put the port first.":"You put wind first."):
+      (choice?"You restored the field.":"You renewed the port."));
+    text("basinLeft",c.titles[0]);
+    text("basinRight",c.titles[1]);
+    table("basinRows",[
+      ["Food gap · kt",...c.summaries.map(s=>s.foodGap)],
+      ["Power gap · GWh",...c.summaries.map(s=>s.powerGap)],
+      ["Habitat / 300",...r.habitat],
+      ["Carbon · MtC",...c.summaries.map(s=>s.emissionsTc/1e6)]
+    ],c.side);
+    const y=c.accounts[c.side].find(y=>y.year===gapYear).regions[1];
+    const short=y.gap?n(y.gap)+" kt short":"needs met";
+    el("basinReading").classList.toggle("warn",!!y.gap);
+    text("basinReading",gapYear+" · "+c.titles[c.side]+" · "+short+". The Basin harvested "+n(y.harvest)+
+      " kt and received "+n(y.incoming[0])+" from the Delta and "+n(y.incoming[2])+" from the Highlands. It needed "+n(y.need)+" kt.");
+    text("inspectGap","Basin in "+gapYear);
+    el("inspectGap").onclick=()=>{el("region").value=1;select(gapYear);};
+    text("inspectService",review?"First service · 2076":"Port status · 2060");
+  }
+  el("saveNotes").onclick=()=>{
+    const report={...notes,portAttempts:attempts,portHints:[...hints],reflection:el("reflection").value};
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+    link.download="worldcouncil-playtest.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
 
   function runDistrict(id){
     request({type:"river",position:position(),policy:{start:Number(el("startWorks").value),

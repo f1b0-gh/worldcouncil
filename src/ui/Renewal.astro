@@ -1,0 +1,55 @@
+---
+import weather from "../../spec/renewal-weather.json";
+const trials = [
+  ["Renew", weather.renew],
+  ["Restore · wind first", weather.restore],
+  ["Restore · port first", weather.reschedule],
+] as const;
+---
+<aside class="study" id="renewalPanel" tabindex="-1" hidden aria-labelledby="basinHeading">
+ <span class="stamp" id="basinStage"></span>
+ <h2 id="basinHeading"></h2>
+ <p id="basinVote"></p>
+ <table aria-label="Fixed-season results for all three regions">
+  <thead><tr><th>Through 2099</th><th id="basinLeft"></th><th id="basinRight"></th></tr></thead>
+  <tbody id="basinRows"></tbody>
+ </table>
+ <p id="basinReading" class="notice" role="status"></p>
+ <div class="bar">
+  <button id="inspectGap">Inspect the gap</button>
+  <button id="inspectService">First year in service</button>
+  <button id="inspectFood">Food ledger ↓</button>
+ </div>
+ <div id="orderChoice">
+  <h3>Try the restoration path</h3>
+  <p>In 2075, keep the restored field. You have two projects and one slot per council. Which order will you try?</p>
+  <div class="actions">
+   <button id="windFirst">2075 wind → 2080 port</button>
+   <button id="portFirst">2075 port → 2080 wind</button>
+  </div>
+  <details id="basinHint"><summary>Show a hint</summary><p>Inspect shipments from the Highlands. What limits that route? New works start serving households after the first harvest.</p></details>
+ </div>
+ <div id="orderResult" hidden>
+  <h3>Would you make the same choice again?</h3>
+  <p>In these seasons both orders preserve the field. The first harvest with the new works is in 2076. Compare the route from the Highlands in 2079.</p>
+  <details id="seasonStudy">
+   <summary>Compare {weather.seeds} weather histories</summary>
+   <p>Each row repeats one schedule on the same {weather.seeds} weather seeds under rising emissions.</p>
+   <table aria-label="Weather trials by outcome">
+    <thead><tr><th>Schedule</th><th>Needs met</th><th>Gaps</th><th>Refused</th></tr></thead>
+    <tbody>{trials.map(([name,t])=><tr><th scope="row">{name}</th><td>{t.clear}</td><td>{t.gaps}</td><td>{t.refused}</td></tr>)}</tbody>
+   </table>
+   <p>A refused schedule asks for work the council cannot approve. It ends before handover. The other columns count completed games.</p>
+   <p>Renewal is more reliable across these seasons. Rebuilding the port early preserves more habitat in the fixed example.</p>
+  </details>
+  <div class="bar"><button id="reorder">Try the other order</button><button id="retryBasin">Revisit 2055</button></div>
+  <details id="debrief">
+   <summary>Keep playtest notes</summary>
+   <label>Which choice would you change, and what would you give up?
+    <textarea id="reflection" rows="3" maxlength="1200"></textarea>
+   </label>
+   <p class="fine">This download includes your note, first choices, attempts and hints in this tab. Nothing is sent to a server.</p>
+   <button id="saveNotes">Download notes</button>
+  </details>
+ </div>
+</aside>

@@ -105,6 +105,14 @@ Only 34 kt of the difference came across the water that year. The other 294 kt c
 
 The other experiments have distinct inputs. **Pin my plan** compares an editable alternative with a fixed copy under matching weather. The [river district](src/futures/river.rs) takes residual runoff from the projection and uses a separate steel inventory. Its advisory votes and withdrawals cannot alter the campaign. The [strategy atlas](src/futures/atlas.rs) starts in 2025 and evaluates three schedules on the same 32 weather seeds.
 
+## Trace the 2055 Basin decision
+
+The [renewal exercise](src/futures/renewal.rs) builds three complete World v2 journals from the same **Shared essentials** schedule. The opening replays six terms and returns the port deadline, capacity and prices. The first choice compares a renewal with a restored field. The next comparison keeps the field and exchanges the 2075 and 2080 projects. Both comparisons use the existing world resolver and food ledger. Changing sides selects a different history for the same year and region.
+
+[Astrok](src/ui/Renewal.astro) displays the outcomes computed by the WASI worker. The weather table comes from a [snapshot](spec/renewal-weather.json) so the browser can show the results offline without replaying 1,600 campaigns. The [DST observer](src/dst/renewal.rs) regenerates it from council decisions, using the same project constraints as the campaign. The [test](tests/renewal.rs) checks every count and recorded refusal.
+
+The browser keeps the original campaign view, draft, year and region while either exercise is open. Returning restores them without writing a save. Optional playtest notes stay in memory until the player downloads a separate JSON file or reloads. The game has no telemetry endpoint.
+
 ## Replay and verification
 
 Deterministic simulation testing (DST) drives the production Rust operations. [Random draws](src/lib.rs) use a seed, stream and counter. Looking at a preview cannot consume the next year’s weather. The [DST runner](src/bin/dst.rs) can record a history, regenerate it and identify the first differing observation.

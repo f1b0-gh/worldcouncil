@@ -267,6 +267,7 @@
     jump=false;
     text("dry",campaign.weatherSeed==null ? "2098 drought" : "2098");
     inspect();
+    if (first && location.hash==="#basin" && !blocked) el("basinLesson").click();
   }
   const run = connect("world",render,storage);
   function draft() {

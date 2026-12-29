@@ -1,0 +1,29 @@
+[
+  {
+    "year": 2079,
+    "commonBeforeChoice": 30,
+    "commonBeforeRecovery": 51,
+    "sameRules": true,
+    "oneChange": true,
+    "swapped": true,
+    "capacity": 3000,
+    "expiry": 2060,
+    "renewCost": 500,
+    "restoreCost": 1500,
+    "need": 4620,
+    "harvest": 2110,
+    "usable": 0,
+    "delta": 646,
+    "highlands": 1200,
+    "firstGap": 2079,
+    "gap": 690,
+    "holdGap": 690,
+    "renewGap": 0,
+    "restoredGap": 664,
+    "rescheduledGap": 0,
+    "powerGap": 0,
+    "renewHabitat": 142,
+    "restoredHabitat": 155,
+    "rescheduledHabitat": 155
+  }
+]

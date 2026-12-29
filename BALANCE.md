@@ -34,6 +34,24 @@ Both choices meet all needs in the separate fixed seasons. Restoration improves 
 
 **What can regional emissions change?** World v2 starts at 1.37 °C above 1850–1900, using the estimated human contribution for 2025 from [Forster et al.](https://essd.copernicus.org/articles/18/3889/2026/). The steady idle case closes 2034 at 1.641291 °C, a rise of about 0.27 °C in ten ticks. The historical human-induced rate for 2016–2025 provides a comparison only. The game’s deep ocean state and future response remain illustrative. Under rising emissions, the two v2 fixed-season examples in the table end just 0.000001 °C apart. The map highlights regional carbon emissions and labels warming as global context.
 
+### The 2055 Basin decision
+
+[Play the comparison](https://f1b0-gh.github.io/worldcouncil/#basin) before reading the outcomes. This trial changes one region. Foundry Basin has 3 capacity in 2055, enough for either a 0.5 renewal or a 1.5 restoration. Only one project fits. Its port expires in 2060. All other regions follow **Shared essentials** under rising emissions.
+
+| Basin schedule | Fixed food gap · kt | Final habitat / 300 | Regional emissions · MtC | Needs met | Shortages | Refused |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Renew in 2055 | 0 | 142 | 66.973 | 397 | 0 | 3 |
+| Restore in 2055, wind in 2075, port in 2080 | 664 | 155 | 66.701 | 75 | 321 | 4 |
+| Restore in 2055, port in 2075, wind in 2080 | 0 | 155 | 66.820 | 305 | 92 | 3 |
+
+The first three measurements use fixed seasons. All schedules meet electricity needs. After restoration with wind first, the only food shortage occurs in 2079. The Basin needs 4,620 kt, harvests 2,110 kt and has no usable stores. The Delta sends 646 kt and the Highlands send 1,200 kt, leaving 664 kt unmet. Leaving the 2055 slot idle produces a different gap of 690 kt.
+
+Switching the order keeps both harvests identical through 2075. The port enters service in 2076. In 2079 the same 2,110 kt harvest now receives 2,300 kt from the Highlands and 210 kt from the Delta. This closes the gap and preserves the 13 extra habitat points. Building wind later raises cumulative emissions by about 0.119 MtC.
+
+The last three columns use [the same 400 weather seeds](spec/renewal-weather.json) per schedule. A refusal stops the trial at the first infeasible project. The Delta lacks capacity for a port renewal in 2095 on seeds 172, 233 and 299. With wind first after restoration, a caretaker council also blocks the Basin port in 2080 on seed 274.
+
+A fourth rule uses only current council information. After restoration it advances the port in 2075 if absent and affordable, swaps wind into 2080 and skips unavailable projects in each region. It advances the port on all 400 seeds and skips the three Delta renewals. **308** games meet needs and **92** have shortages. Handling refusals lets those three campaigns finish. The remaining shortages show the limits of this particular recovery. [Reproduce the study](REPLAY.md#replay-the-2055-basin-decision).
+
 ## World consistency review
 
 The original delta and basin were internally balanced experiments with separate clocks, inventories and sector multipliers. With steady outside emissions and fixed weather, the idle delta burned three units in 2025 at 200 MtC per unit. The basin burned twelve at 100 MtC per unit. Adding each to the same assumed 8,300 MtC outside pathway gave different totals of 8.9 and 9.5 GtC. Adding those two totals together would count the outside world twice.
@@ -199,7 +217,7 @@ The [Rust DST runner](src/dst.rs) used seeds 0 through 4,095 with generator and 
 
 The [basin runner](src/dst/basin.rs) exercised 4,096 seeds over 307,200 years. Each history has 15 five-year policy periods. Replaying the same commands as 75 single years preserved every output. The [Atka checks](spec/ecodyco.md) accepted all 75 baseline rows and rejected the altered combustion account.
 
-The 300 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, seven World v2 cases and six experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
+The 305 cross-target comparisons cover 64 opening packages, 40 reference delta prefixes, 108 heatwave prefixes, 63 climate prefixes, seven basin runs, one climate-only pulse history, four World v1 cases, seven World v2 cases and eleven experiment requests. Separate offline browser checks interrupted delta adoption before the write, after the write and before display confirmation. Each reload reached 2030 with one plan. A refused write left the opening intact until a successful retry. These tests exercise the local journal and simulated interruptions. They cannot establish resilience to hardware failure.
 
 ## Limits of the delta results
 

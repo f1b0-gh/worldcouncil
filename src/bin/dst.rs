@@ -41,6 +41,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         "balance" => dst::balance::report()?,
         "world" => serde_json::to_value(dst::world::observations()?)?,
+        "renewal" => dst::renewal::observations()?,
+        "renewal-sweep" => dst::renewal::sweep(number()?.parse()?)?,
         "ports" => dst::futures::ports()?,
         "river" => serde_json::to_value(dst::futures::river()?)?,
         "atlas" => serde_json::to_value(dst::futures::atlas()?)?,
@@ -106,7 +108,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {
             return Err(Error::Invalid(
-                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
+                "Expected handover, climate, retry, sweep COUNT, case SEED, replay, minimize, reproduce, inventory, basin, basin-case SEED, basin-record SEED, basin-sweep COUNT, world, world-report, balance, mandate, mandate-record SEED, world-record SEED, world-sweep COUNT, renewal, renewal-sweep COUNT, ports, river, atlas, advice COUNT, paired-sweep COUNT, futures-record SEED, requests or compare",
             )
             .into());
         }
@@ -178,7 +180,13 @@ fn requests() -> worldcouncil::Result<Vec<Value>> {
         let trace = dst::world::record(i as u32)?;
         cases.push(json!({"kind":"world","campaign":trace["campaign"]}));
     }
+    cases.push(json!({"kind":"explore","task":{"type":"renewal","phase":"brief"}}));
     for side in 0..2 {
+        for phase in ["decision", "review"] {
+            cases.push(
+                json!({"kind":"explore","task":{"type":"renewal","phase":phase,"side":side}}),
+            );
+        }
         cases.push(json!({"kind":"explore","task":{"type":"ports","side":side}}));
     }
     let c = worldcouncil::world::Campaign::default();

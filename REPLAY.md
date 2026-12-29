@@ -6,7 +6,7 @@
 cargo test --locked --test browser -- --ignored
 ```
 
-The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save.
+The [test](tests/browser.rs) opens the built offline game with a fresh profile. It compares both port histories, checks the explanation, tries both orders in the Basin, checks the optional note download, restores a draft and an adoption across reloads, leaves a comparison, undoes a plan, plays through 2099 and checks recovery from a malformed save.
 
 ## Refresh the offline archive
 
@@ -57,6 +57,20 @@ The default request starts World v2. The balance command compares both editions.
 
 Feed a browser download to `target/release/worldcouncil < worldcouncil-v2.json`. The response contains the adopted campaign and all 75 annual views, including projected years. To submit another choice, send the same campaign and an `action` with `type` set to `preview` or `adopt` and a `plan` in the shape of the returned `view.draft`. The `undo` action needs no plan. The [DST record](src/dst/world.rs) includes detailed physical accounts, seed, versions, model digest and specification digest.
 
+## Replay the 2055 Basin decision
+
+Build both release binaries as above. The first request returns the 2055 choices. The second shows the restored field with the port built first.
+
+```sh
+echo '{"kind":"explore","task":{"type":"renewal","phase":"brief"}}' | target/release/worldcouncil
+echo '{"kind":"explore","task":{"type":"renewal","phase":"review","side":1}}' | target/release/worldcouncil
+target/release/dst renewal
+target/release/dst renewal-sweep 400
+cargo test --locked --test renewal
+```
+
+For `decision`, side 0 renews the port and side 1 restores the field. For `review`, both restore the field. Side 0 builds wind first and side 1 builds the port first. Each side replays all fifteen plans. The [fixed observation](spec/renewal-case.json) includes a separate idle control. The [weather comparison](spec/renewal-weather.json) reports seeds 0–399, the first refused project on each interrupted schedule and the first skipped project under the adaptive rule. The [Rust tests](tests/renewal.rs) regenerate both files and check the displayed accounts.
+
 ## Run the models directly
 
 Build both Rust executables. The first request runs the climate model alone. The second runs the coupled basin. `climateTrace` accepts consecutive years from 2025. `ecodyco` accepts one or more periods totalling 1–75 years. Each policy applies for its full period.
@@ -80,4 +94,4 @@ With Wasmtime installed, compare the reference inputs, climate histories and cou
 target/release/dst requests | wasmtime run target/wasm32-wasip1/release/worldcouncil.wasm | target/release/dst compare
 ```
 
-Expect 300 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.
+Expect 305 matching replies. See the [specification checks](spec/index.md) for the handover, interrupted-save, basin, world and experiment contracts. The comparisons test implementation consistency. They cannot establish the accuracy of long-term climate projections or how easily a new player understands the game.

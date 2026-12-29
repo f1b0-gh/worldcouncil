@@ -40,7 +40,7 @@ jobs:
           npm run build
           unzip -q worldcouncil-offline.zip -d "$RUNNER_TEMP/offline"
           diff -qr dist "$RUNNER_TEMP/offline"
-      - name: Play the port exercise and campaign in Chrome
+      - name: Play both exercises and the campaign in Chrome
         run: cargo test --locked --test browser -- --ignored
       - name: Build the game and field guides for GitHub Pages
         env:
@@ -49,6 +49,7 @@ jobs:
       - name: Check published routes
         run: |
           grep -q 'The 2050 port decision' dist/index.html
+          grep -q 'The 2055 Basin decision' dist/index.html
           grep -q 'Three regions, one climate' dist/index.html
           grep -q 'The Inheritance of Water' dist/delta/index.html
           test -s dist/ecodyco/index.html

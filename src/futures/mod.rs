@@ -12,6 +12,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 pub mod atlas;
+pub mod renewal;
 pub mod river;
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -53,6 +54,11 @@ pub enum Task {
         side: usize,
         answer: Option<Answer>,
     },
+    Renewal {
+        phase: renewal::Phase,
+        #[serde(default)]
+        side: usize,
+    },
     Branch {
         pair: [Position; 2],
         side: usize,
@@ -90,18 +96,20 @@ pub fn first_shipment(a: &[Year], b: &[Year]) -> Option<u32> {
 
 pub fn explore(task: Task) -> Result<Value> {
     match task {
+        Task::Renewal { phase, side } => renewal::study(phase, side),
         Task::Ports { side, answer } => {
             let [a, b] = ports(None);
             compare(
                 [view::resolve(a, None)?, view::resolve(b, None)?],
                 side,
-                true,
-                answer,
+                Comparison::Ports(answer),
             )
         }
-        Task::Pin { position } => {
-            compare([position.forecast()?, position.forecast()?], 1, false, None)
-        }
+        Task::Pin { position } => compare(
+            [position.forecast()?, position.forecast()?],
+            1,
+            Comparison::Pinned,
+        ),
         Task::Branch {
             pair: [left, right],
             side,
@@ -123,7 +131,7 @@ pub fn explore(task: Task) -> Result<Value> {
                 }
                 b = view::resolve(right.campaign, Some(action))?;
             }
-            compare([a, b], side, false, None)
+            compare([a, b], side, Comparison::Pinned)
         }
         Task::River { position, policy } => {
             let projection = position.forecast()?;
@@ -221,12 +229,12 @@ fn ledger(f: &Forecast) -> Result<Vec<Value>> {
         Ok(json!({"year":row.weather.year,"phase":phase,"regions":[food(row,0,trade)?,food(row,1,trade)?,food(row,2,trade)?]}))
     }).collect()
 }
-fn compare(
-    pair: [Forecast; 2],
-    side: usize,
-    example: bool,
-    answer: Option<Answer>,
-) -> Result<Value> {
+enum Comparison {
+    Pinned,
+    Ports(Option<Answer>),
+    Renewal([&'static str; 2]),
+}
+fn compare(pair: [Forecast; 2], side: usize, mode: Comparison) -> Result<Value> {
     let active = pair.get(side).ok_or(Error::Invalid("Unknown branch"))?;
     let mut result = view::display(active)?;
     let [a, b] = &pair;
@@ -236,7 +244,14 @@ fn compare(
         .map(|k| 2025 + k * 5)
         .collect();
     let summaries = pair.each_ref().map(|f| Summary::from_rows(&f.rows));
-    let check = if let Some(attempt) = answer {
+    let titles = match mode {
+        Comparison::Pinned => ["Pinned", "Alternate"],
+        Comparison::Ports(_) => ["With ports", "No ports"],
+        Comparison::Renewal(titles) => titles,
+    };
+    let example = matches!(mode, Comparison::Ports(_));
+    let editable = matches!(mode, Comparison::Pinned) && side == 1;
+    let check = if let Comparison::Ports(Some(attempt)) = mode {
         let with = food(&a.rows[73], 0, true)?;
         let without = food(&b.rows[73], 0, true)?;
         Some(json!({"year":Some(attempt.year)==summaries[1].first_gap,
@@ -246,9 +261,9 @@ fn compare(
         None
     };
     result["view"]["comparison"] = json!({
-        "side":side,"example":example,"editable":!example && side==1,
+        "side":side,"example":example,"editable":editable,
         "pair":pair.each_ref().map(Position::capture),
-        "titles":if example {["With ports","No ports"]}else{["Pinned","Alternate"]},
+        "titles":titles,
         "firstShipment":first,"decisions":different,"summaries":summaries,
         "accounts":[ledger(a)?,ledger(b)?],"check":check
     });

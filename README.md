@@ -8,7 +8,9 @@ worldcouncil is a climate strategy game and a demo of [f1b0-gh projects](https:/
 
 ## Your first campaign
 
-Choose **Return to my campaign** after the exercise. You have fifteen five-year terms to feed and power three regions while protecting their habitats. Start by sharing food with Foundry Basin. Check what happens to its next council if you leave the routes closed.
+After the port lesson, [try the 2055 Basin decision](https://f1b0-gh.github.io/worldcouncil/#basin). Can you restore a field and still feed everyone by changing the order of two later projects?
+
+Choose **Return to my campaign** to play your own council. You have fifteen five-year terms to feed and power three regions while protecting their habitats. Start by sharing food with Foundry Basin. Check what happens to its next council if you leave the routes closed.
 
 - Sharing and conservation cost political support. Prolonged hunger can suspend local construction for a term.
 - Works expire after 30 years. Renew a port early at half price or spend that term restoring a field. **Pin my plan** lets you try both.
@@ -18,7 +20,7 @@ New campaigns use **World v2**. The port exercise, strategy atlas and earlier do
 
 ## How the game works
 
-The same [Rust engine](src/world/mod.rs) runs natively and in the browser via WebAssembly. Deterministic simulation tests replay weather, decisions and transfers. Check the [port exercise](tests/futures.rs) and [campaign rules](tests/mandate.rs) with `cargo test --locked`. The [balance study](BALANCE.md#world-v2-decisions) compares policies on the same weather seeds.
+The same [Rust engine](src/world/mod.rs) runs natively and in the browser via WebAssembly. Deterministic simulation tests replay weather, decisions and transfers. Check the [port exercise](tests/futures.rs), [Basin decision](tests/renewal.rs) and [campaign rules](tests/mandate.rs) with `cargo test --locked`. The [balance study](BALANCE.md#world-v2-decisions) compares policies on the same weather seeds.
 
 [Architecture](ARCHITECTURE.md) · [Specifications](spec/index.md) · [Replay instructions](REPLAY.md) · [Other games and guides](knowledge/index.md)
 

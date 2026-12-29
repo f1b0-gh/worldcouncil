@@ -132,7 +132,7 @@ impl Region {
         dates.sort_by_key(|(_, date)| *date);
         dates
     }
-    pub(super) fn cost(&self, project: Project) -> u64 {
+    pub(crate) fn cost(&self, project: Project) -> u64 {
         if let Some(m) = self.mandate
             && let Some(i) = FIXED.iter().position(|&p| p == project)
             && m.works[i] == 1
@@ -145,7 +145,7 @@ impl Region {
             _ => 1000,
         }
     }
-    pub(super) fn capacity(self) -> u64 {
+    pub(crate) fn capacity(self) -> u64 {
         self.capacity
     }
 
@@ -190,28 +190,40 @@ impl Region {
     }
 
     pub fn allows(&self, project: Project) -> bool {
+        self.blocker(project).is_none()
+    }
+
+    /// The first binding constraint in the same order used for admission.
+    pub(crate) fn blocker(&self, project: Project) -> Option<&'static str> {
         if project == Project::Hold {
-            return true;
+            return None;
         }
-        if self.caretaker() || self.capacity < self.cost(project) {
-            return false;
+        if self.caretaker() {
+            return Some("caretaker");
+        }
+        if self.capacity < self.cost(project) {
+            return Some("capacity");
         }
         if let Some(m) = self.mandate
             && let Some(i) = FIXED.iter().position(|&p| p == project)
         {
-            return m.works[i] <= 1;
+            return (m.works[i] > 1).then_some("renewal not yet due");
         }
-        match project {
-            Project::Hold => true,
-            Project::Canals => !self.canals,
-            Project::Retrofit => !self.retrofit,
-            Project::Seeds => !self.seeds,
-            Project::Granary => !self.granary,
-            Project::Port => !self.port,
-            Project::Wind => self.land.open >= 1000,
-            Project::Restore => self.land.farms >= 1000,
-            Project::Expand => self.land.habitat >= 1000 && self.land_carbon >= 100_000,
-        }
+        let unavailable = match project {
+            Project::Canals => self.canals,
+            Project::Retrofit => self.retrofit,
+            Project::Seeds => self.seeds,
+            Project::Granary => self.granary,
+            Project::Port => self.port,
+            Project::Wind => return (self.land.open < 1000).then_some("open land"),
+            Project::Restore => return (self.land.farms < 1000).then_some("farmland"),
+            Project::Expand => {
+                return (self.land.habitat < 1000 || self.land_carbon < 100_000)
+                    .then_some("habitat");
+            }
+            Project::Hold => false,
+        };
+        unavailable.then_some("already built")
     }
 
     // Eligibility uses opening capacity. Commission after the first harvest.

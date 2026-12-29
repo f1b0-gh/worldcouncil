@@ -3,6 +3,7 @@ import Engine from "./Engine.astro";
 import Guide from "./Guide.astro";
 import Atlas from "./Atlas.astro";
 import Futures from "./Futures.astro";
+import Renewal from "./Renewal.astro";
 import client from "./world.js?raw";
 import studies from "./studies.js?raw";
 import {gameLinks} from "./links.js";
@@ -156,7 +157,7 @@ thead{font-size:12px;color:var(--slate)}
       <p id="climateContext">Global warming <span id="surface"></span> · Driven mainly by emissions outside these regions.</p>
     </div>
   </section>
-  <section id="pairLedger" class="study" hidden>
+  <section id="pairLedger" tabindex="-1" class="study" hidden>
     <div class="row"><h2 id="pairTitle"></h2><span class="stamp">Food · kt</span></div>
     <p id="pairedTotals"></p>
     <table aria-label="Food supply and unmet orders by branch">
@@ -182,7 +183,9 @@ thead{font-size:12px;color:var(--slate)}
    </form>
    <details id="hint"><summary>Show a hint</summary><p>Start with opening grain and deduct spoilage. Compare the usable amount with the alternate history. Then compare actual imports, since a route can have spare capacity.</p></details>
    <p class="fine" id="helpLog"></p>
+   <button id="tryBasin">Next exercise · Foundry Basin in 2055 →</button>
   </aside>
+  <Renewal />
   <aside id="plan">
     <div class="row"><h2 id="heading">Your plan</h2><button id="undo">Undo</button></div>
     <div class="stamp" id="period"></div>

@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 pub mod balance;
 pub mod basin;
 pub mod futures;
+pub mod renewal;
 pub mod world;
 
 pub fn handover() -> Result<Vec<Value>> {
@@ -370,16 +371,24 @@ fn regenerate(trace: &Value) -> Result<Value> {
         Some("delta.annual") => campaign(seed, &mut Coverage::default(), true),
         _ => Err(Error::Invalid("Unknown replay case")),
     }?;
-    // Accept the published v1 source fingerprints only for their own case.
+    // Accept published source fingerprints only for their own case.
     // Every input, observation and specification still has to match.
-    let previous = match trace["case"].as_str() {
-        Some(world::CASE) => "3fb908e93c3700ce46d088897957efd1bff4aaec8c2ca928b5e8797c86aeee9d",
-        Some(futures::CASE) => "d75015d1a41cd2b01201bdc0995dc557570ffede3a5ee457e0a08563f5b0babd",
-        Some(basin::CASE) => "4b1e53544ae3c0b84391e211a2151b6642ad9876b7fab9279cb6b0cf2fb9a72e",
-        _ => return Ok(regenerated),
+    const WORLD_2: &str = "76e961927c745d6c2d025b5d4c7794258c961d006d0f02c2342719dbd2ace656";
+    let previous: &[&str] = match trace["case"].as_str() {
+        Some(world::CASE) => &[
+            "3fb908e93c3700ce46d088897957efd1bff4aaec8c2ca928b5e8797c86aeee9d",
+            WORLD_2,
+        ],
+        Some(world::MANDATE) => &[WORLD_2],
+        Some(futures::CASE) => &[
+            "d75015d1a41cd2b01201bdc0995dc557570ffede3a5ee457e0a08563f5b0babd",
+            "3ecfe36d460e4f75ff35ab075bd6a87776c80963494f90f3ce87e5c9c862c880",
+        ],
+        Some(basin::CASE) => &["4b1e53544ae3c0b84391e211a2151b6642ad9876b7fab9279cb6b0cf2fb9a72e"],
+        _ => &[],
     };
-    if trace["model"] == previous {
-        regenerated["model"] = json!(previous);
+    if let Some(digest) = trace["model"].as_str().filter(|v| previous.contains(v)) {
+        regenerated["model"] = json!(digest);
     }
     Ok(regenerated)
 }

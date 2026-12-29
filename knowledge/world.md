@@ -49,6 +49,16 @@ Choose **The 2050 port decision** to try a short exercise with rising outside em
 
 Choose **Pin my plan** to freeze your own decisions and draft. Change a project on the alternate side, undo or adopt a council, then switch between **Pinned** and **Alternate**. A route shows the amount shipped and the maximum the route could carry. A closed route cannot ship anything. The download always contains the original adopted decisions. **Return to my campaign** restores your earlier draft and year.
 
+## The 2055 Basin decision
+
+Choose **Next exercise** after the port lesson or **The 2055 Basin decision** from your campaign. Foundry Basin has room for one project. Its port expires in 2060. Would you renew it or restore a field for wildlife? Choose before inspecting the two histories. Both use rising outside emissions and the same seasons.
+
+Use **Food ledger** to compare the same harvest in both columns. Check the grain available after spoilage, then compare actual shipments with each route's limit. Which region could have sent more food?
+
+For the second decision, keep the restored field. Put the port and wind projects in the order you want in 2075 and 2080. Construction follows the harvest. Look at 2076 to see the first year of service. Try the other order and compare food, power, habitat and carbon. Open **Compare 400 weather histories** to see how often each schedule works. A refusal means the council could no longer approve a scheduled project.
+
+**Return to my campaign** restores your draft, year and region. To record a playtest, open **Keep playtest notes** before leaving. The optional JSON download includes your first choices, attempts, hints and reflection. It is separate from your campaign save. Reloading clears the notes. The game sends nothing to a server.
+
 ## Operate a river district
 
 **River district** follows the Delta's unused river flow downstream. Growers take up to 50 GL. A working gate can store high flows and release water in later years. The settlement can draw 80 GL. Remaining water reaches the estuary. After five seasons, a restored bank can connect to the floodplain when the gate is open to fish. The district has its own salvage and uses no extra combustion.
