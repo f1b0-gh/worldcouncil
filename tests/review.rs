@@ -123,3 +123,41 @@ fn optimize_without_reading_the_validation_results() -> Result<()> {
     assert_eq!(dst::search::optimize()?, frozen());
     Ok(())
 }
+
+#[test]
+fn the_second_delta_field_trades_early_grain_for_late_water() -> Result<()> {
+    for restore in [true, false] {
+        let mut c = frozen();
+        assert_eq!(c.plans[4].projects[0], Project::Restore);
+        if !restore {
+            c.plans[4].projects[0] = Project::Hold;
+        }
+        let (_, fixed) = worldcouncil::world::replay(&c)?;
+        dst::futures::routes(&c, &fixed)?;
+        let delta = |year: usize| fixed[year - 2025].regions[0];
+        let late = delta(2089);
+        let expected = if restore {
+            (3780, 8000, 700, 3870)
+        } else {
+            (4173, 7000, 600, 3498)
+        };
+        assert_eq!(
+            (
+                delta(2049).harvest,
+                late.land.habitat,
+                late.river_gl,
+                late.harvest
+            ),
+            expected
+        );
+        // End at 2089, before the next council can refuse the planned wind site.
+        c.weather_seed = Some(50002);
+        c.plans.truncate(13);
+        let (_, rows) = worldcouncil::world::replay(&c)?;
+        let last = rows.last().unwrap();
+        assert_eq!(last.weather.year, 2089);
+        assert!(rows[..64].iter().all(|y| y.food_gap() + y.power_gap() == 0));
+        assert_eq!(last.regions[1].food_gap, if restore { 0 } else { 45 });
+    }
+    Ok(())
+}

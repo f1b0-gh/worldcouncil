@@ -21,6 +21,28 @@ A strict run stops at the first unavailable project. That rule reverses the rank
 
 The [validation report](spec/search-results.json) also records habitat minima, cumulative carbon and minimum support across regions. After maximizing habitat, the search rewards higher support in the least supportive region. The game has no final support bonus. Its construction rules already slow replenishment below 40. This is a local search over a limited set of decisions. Neither the search nor the weather sample establishes a global optimum. [Repeat the search and validation](REPLAY.md#search-for-a-schedule).
 
+### Why would restoring a field prevent hunger?
+
+After validation, we changed just the Delta’s **2045 restoration** to Hold. The two versions meet all needs in fixed seasons. On the same 2,000 weather seeds, the amended schedule drops from 2,000 to **883** clear histories when blocked projects are skipped. The other 1,117 have shortages. With strict enforcement, 419 clear, 513 finish with shortages and 1,068 stop on refusal. These are follow-up comparisons on known seeds.
+
+| River Delta, fixed seasons | Restore in 2045 | Hold in 2045 |
+| --- | ---: | ---: |
+| 2049 harvest · kt | 3,780 | 4,173 |
+| Mature habitat in 2050 · km² | 8,000 | 7,000 |
+| River flow in 2089 · GL | 700 | 600 |
+| 2089 harvest including fish · kt | 3,870 | 3,498 |
+
+The [regional equations](src/world/region.rs) add 100 GL of annual river flow per full 4,000 km² of mature habitat. At 8,000 km² the Delta crosses a threshold. In 2089 it can irrigate all 9,000 km² of remaining fields, while the larger farm area on the other path can irrigate only 8,333 km². Habitat also supports fish. A field costs food early and can improve both food and habitat later. This sharp water benefit is a game assumption. On seed 50002, holding the Delta slot leaves **Foundry Basin** 45 kt short in 2089, before the next council can refuse construction. The [regression test](tests/review.rs) checks both histories.
+
+Early restoration and Shared essentials differ in one conservation vote, in 2060. Keeping conservation on that term with the optimized projects lowers fixed final support from 50 to 40 in each region. All 2,000 flexible runs still meet needs. Strict successes rise from 1,964 to 1,969. The extra support is visible at handover but carries little incentive in this case.
+
+Reproduce each single change independently with the release runner and jq.
+
+```sh
+jq -c '.campaign.plans[4].projects[0]="hold"' examples/early-restoration.json | target/release/dst validate
+jq -c '.campaign.plans[7].sufficiency=true' examples/early-restoration.json | target/release/dst validate
+```
+
 ### Fixed schedules and controls
 
 **Can a player finish building by 2050?** For seeds 0–599, shuffle the six v1 Shared essentials projects with Fisher–Yates. Each region uses that same order, then holds for nine terms. Keep trade and conservation on. Draw one gas limit from 0–24 TWh and two percentages from 0–100 for recovery and hydro investment per history. Use the fixed seasons. Replay exactly the same proposals under both editions. This independent protocol allows reproduction without the original reviewer’s random draws.
