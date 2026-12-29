@@ -1,7 +1,9 @@
 ---
-import Engine from "../ui/Engine.astro";
-import Guide from "../ui/Guide.astro";
-import client from "../ui/delta.js?raw";
+import Engine from "./Engine.astro";
+import Guide from "./Guide.astro";
+import client from "./delta.js?raw";
+import {gameLinks} from "./links.js";
+const links = gameLinks();
 ---
 <!doctype html>
 <html lang="en">
@@ -111,7 +113,7 @@ footer a{text-decoration:none}
 <Engine />
 <header>
 <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13483e"/><path d="M7 25 21 5 17 20Z" fill="#ffb16b"/><path d="M17 20 29 11 15 31 7 25Z" fill="#e1edcd"/></svg>worldcouncil</div>
-<div class="row"><a href="world/index.html">Three regions</a><button id="undo">Undo plan</button><button id="reset">Start over</button></div>
+<div class="row"><a href={links.world}>Three regions</a><button id="undo">Undo plan</button><button id="reset">Start over</button></div>
 </header>
 <main>
 <div class="intro">
@@ -186,7 +188,7 @@ footer a{text-decoration:none}
 <Guide name="delta" />
 <Guide name="climate" />
 </main>
-<footer><span>worldcouncil · Rust simulation · Saved on this device</span><a href="ecodyco/index.html">Climate &amp; EcoDyco ↗</a><a href="experiments/heatwave/index.html">Before the Heatwave ↗</a></footer>
+<footer><span>worldcouncil · Rust simulation · Saved on this device</span><a href={links.ecodyco}>Climate &amp; EcoDyco ↗</a><a href={links.heatwave}>Before the Heatwave ↗</a></footer>
 <script is:inline set:html={client}></script>
 </body>
 </html>

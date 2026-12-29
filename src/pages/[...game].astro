@@ -1,0 +1,23 @@
+---
+import Delta from "../ui/Delta.astro";
+import World from "../ui/World.astro";
+import { gameLinks, hosted } from "../ui/links.js";
+
+export function getStaticPaths() {
+  // Keep the original file paths for downloaded games and browser saves.
+  const links = gameLinks();
+  return [
+    {params: {game: hosted ? undefined : "world"}, props: {world: true}},
+    {params: {game: hosted ? "delta" : undefined}, props: {world: false}},
+    // Astrok publishes these document URLs in okf/manifest.json.
+    ...(hosted ? [
+      {params: {game: "world"}, props: {redirect: links.world}},
+      {params: {game: "climate"}, props: {redirect: links.delta + "#climate-guide"}},
+      {params: {game: "heatwave"}, props: {redirect: links.heatwave}},
+    ] : []),
+  ];
+}
+if (Astro.props.redirect) return Astro.redirect(Astro.props.redirect);
+const Game = Astro.props.world ? World : Delta;
+---
+<Game />

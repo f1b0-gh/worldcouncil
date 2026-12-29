@@ -2,6 +2,8 @@
 import Engine from "../../ui/Engine.astro";
 import Guide from "../../ui/Guide.astro";
 import client from "../../ui/ecodyco.js?raw";
+import {gameLinks} from "../../ui/links.js";
+const links = gameLinks("../");
 ---
 <!doctype html>
 <html lang="en">
@@ -83,7 +85,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 </head>
 <body>
 <Engine />
-<header><a href="../world/index.html">worldcouncil</a><a href="../index.html">← Return to the delta</a></header>
+<header><a href={links.world}>worldcouncil</a><a href={links.delta}>← Return to the delta</a></header>
 <main>
 <div class="intro row">
   <div>

@@ -1,10 +1,12 @@
 ---
-import Engine from "../../ui/Engine.astro";
-import Guide from "../../ui/Guide.astro";
-import Atlas from "../../ui/Atlas.astro";
-import Futures from "../../ui/Futures.astro";
-import client from "../../ui/world.js?raw";
-import studies from "../../ui/studies.js?raw";
+import Engine from "./Engine.astro";
+import Guide from "./Guide.astro";
+import Atlas from "./Atlas.astro";
+import Futures from "./Futures.astro";
+import client from "./world.js?raw";
+import studies from "./studies.js?raw";
+import {gameLinks} from "./links.js";
+const links = gameLinks("../");
 ---
 <!doctype html>
 <html lang="en">
@@ -121,7 +123,7 @@ thead{font-size:12px;color:var(--slate)}
 <Engine />
 <header>
  <div class="brand"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13483e"/><path d="M7 25 21 5 17 20Z" fill="#ffb16b"/><path d="M17 20 29 11 15 31 7 25Z" fill="#e1edcd"/></svg>worldcouncil</div>
- <nav><a href="../index.html">Delta</a><a href="../ecodyco/index.html">EcoDyco</a><a href="#examples">Scenarios</a><a href="#field">Guide</a></nav>
+ <nav><a href={links.delta}>Delta</a><a href={links.ecodyco}>EcoDyco</a><a href="#examples">Scenarios</a><a href="#field">Guide</a></nav>
 </header>
 <main>
  <div class="intro row">
@@ -214,7 +216,7 @@ thead{font-size:12px;color:var(--slate)}
  </section>
  <div id="field"><Guide name="world" prefix="../" /></div>
 </main>
-<footer><span>worldcouncil · World v1 · Fictional regions</span><a href="../index.html">Return to The Inheritance of Water</a></footer>
+<footer><span>worldcouncil · World v1 · Fictional regions</span><a href={links.delta}>Return to The Inheritance of Water</a></footer>
 <script is:inline set:html={studies}></script>
 <script is:inline set:html={client}></script>
 </body>

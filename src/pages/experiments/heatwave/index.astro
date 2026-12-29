@@ -2,6 +2,8 @@
 import Engine from "../../../ui/Engine.astro";
 import Guide from "../../../ui/Guide.astro";
 import client from "../../../ui/heatwave.js?raw";
+import {gameLinks} from "../../../ui/links.js";
+const links = gameLinks("../../");
 ---
 <!doctype html>
 <html lang="en">
@@ -151,7 +153,7 @@ footer{padding-top:22px;padding-bottom:26px;margin-top:25px;border-top:1px solid
   </details>
   <Guide name="heatwave" prefix="../../" />
 </main>
-<footer><span>worldcouncil · Council exercise 01</span><a href="../../index.html">Return to the delta ↗</a></footer>
+<footer><span>worldcouncil · Council exercise 01</span><a href={links.delta}>Return to the delta ↗</a></footer>
 <script is:inline set:html={client}></script>
 </body>
 </html>

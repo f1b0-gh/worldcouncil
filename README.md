@@ -1,6 +1,6 @@
 # worldcouncil
 
-[Download the offline game](https://github.com/f1b0-gh/worldcouncil/raw/refs/heads/main/worldcouncil-offline.zip) · [Field guide](knowledge/world.md) · [Scenario results](BALANCE.md) · [Specifications](spec/index.md)
+[Play worldcouncil](https://f1b0-gh.github.io/worldcouncil/) · [Download the offline game](https://github.com/f1b0-gh/worldcouncil/raw/refs/heads/main/worldcouncil-offline.zip) · [Field guide](knowledge/world.md) · [Scenario results](BALANCE.md) · [Specifications](spec/index.md)
 
 **Can three regions keep everyone fed and powered through 2099?**
 
@@ -8,7 +8,7 @@ Foundry Basin starts 815 kilotonnes short of food. Its neighbours have enough to
 
 worldcouncil is a climate strategy game. Every five years, choose one project per region or save its construction capacity. Set common rules for energy, recycling, conservation and trade. Follow the shipments, reserves and habitat changes that the next council will inherit.
 
-Unpack the [offline game](worldcouncil-offline.zip) and open `world/index.html` in your browser. The game runs without a server or an account. To play from source, [build it once](#build-and-check-the-game) and open `dist/world/index.html`.
+[Play in your browser](https://f1b0-gh.github.io/worldcouncil/) or unpack the [offline game](worldcouncil-offline.zip) and open `world/index.html`. The simulation runs on your device. Download your decisions before closing the campaign tab. You can load the same file online or offline.
 
 ## What worldcouncil demonstrates
 
@@ -45,7 +45,7 @@ The [matched results](BALANCE.md#paired-weather-trials) show how the rankings ch
 
 ## The Inheritance of Water
 
-Choose **Delta** for a [shorter game](knowledge/delta.md). The delta can feed itself today. Its oldest wind farm retires in four years. Replacing it takes metal. The mines draw from the irrigation canals. Recycling uses less power, but the next load of scrap is still turning in the wind.
+Choose [Delta](https://f1b0-gh.github.io/worldcouncil/delta/) for a [shorter game](knowledge/delta.md). The delta can feed itself today. Its oldest wind farm retires in four years. Replacing it takes metal. The mines draw from the irrigation canals. Recycling uses less power, but the next load of scrap is still turning in the wind.
 
 Edition 1 covers six councils from 2025 to 2055. Adopted delta plans are saved in this browser. Reloading discards unadopted edits. Starting a new delta campaign replaces that save.
 
@@ -63,7 +63,7 @@ Open **Change campaign**. Choose declining, steady or rising outside emissions a
 
 ## Compare climate and EcoDyco policies
 
-Choose **EcoDyco** and **Pin this run**. Move metal recovery to 75% and hydro investment to 90%, then **Run 75 years**. Compare housing in 2026 and 2054. Switch the chart to sector emissions or surface warming. The [annual accounts](knowledge/ecodyco.md) explain how materials, recycling, gas and river energy constrain each other. The basin leaves the delta save alone.
+Choose [EcoDyco](https://f1b0-gh.github.io/worldcouncil/ecodyco/) and **Pin this run**. Move metal recovery to 75% and hydro investment to 90%, then **Run 75 years**. Compare housing in 2026 and 2054. Switch the chart to sector emissions or surface warming. The [annual accounts](knowledge/ecodyco.md) explain how materials, recycling, gas and river energy constrain each other. The basin leaves the delta save alone.
 
 The [Rust EcoDyco model](src/ecodyco/mod.rs) runs a fictional economy with metal, timber, gas and hydropower. Choose constant orders or adaptive Solow demand. The [shared climate model](src/climate.rs) takes actual combustion plus outside emissions. Opening heat controls river energy. The [specification](spec/ecodyco.md) gives the equations, units, implementation choices and Atka checks. See [basin results](BALANCE.md#basin-results) for matched scenarios.
 
@@ -79,11 +79,11 @@ The regions are fictional. World v1 anchors the opening carbon account to a [glo
 
 ## Before the Heatwave
 
-Open `experiments/heatwave/index.html` in the unpacked game. In this [standalone exercise](experiments/heatwave/README.md), two communities need power lines and you are two reels of copper short. Order an inspection, lose the reply and try to withdraw the order. The journal shows when the council can spend the money again. All purchases are simulated.
+Open [Before the Heatwave](https://f1b0-gh.github.io/worldcouncil/experiments/heatwave/) or `experiments/heatwave/index.html` in the unpacked game. In this [standalone exercise](experiments/heatwave/README.md), two communities need power lines and you are two reels of copper short. Order an inspection, lose the reply and try to withdraw the order. The journal shows when the council can spend the money again. All purchases are simulated.
 
 ## How the game works
 
-The [Rust engine](src/world/mod.rs) applies each council decision and computes the annual accounts. The [Astrok interface](src/pages/world/index.astro) sends commands to a [local worker](src/ui/worker.js) and displays the results. [Atka specifications](spec/index.md) state what a player should observe, including which investments survive a handover.
+The [Rust engine](src/world/mod.rs) applies each council decision and computes the annual accounts. The [Astrok interface](src/ui/World.astro) sends commands to a [local worker](src/ui/worker.js) and displays the results. [Atka specifications](spec/index.md) state what a player should observe, including which investments survive a handover.
 
 Deterministic simulation testing (DST) starts with the code that runs the game. The native runner, browser WebAssembly and tests use the same Rust transitions. A replay can repeat the weather, council decisions and even the moment a save was interrupted. The [recovery example](spec/replay.md) checks that retrying one adoption advances the council just once.
 
@@ -99,6 +99,8 @@ cargo test --locked
 ```
 
 Open `dist/world/index.html` for the three-region campaign or `dist/index.html` for the delta. All four pages work offline. Each embeds the WebAssembly engine, worker, drawings and field guides. Keep the whole `dist/` directory together for the links between games and the downloadable Markdown sources. Local saves require browser storage. A different browser, origin or file location can have a separate save.
+
+The [GitHub Pages workflow](.github/workflows/pages.yml) tests and publishes `main` on each push. To reproduce the hosted layout, run `npm run build -- --base /worldcouncil/` and serve `dist/` under `/worldcouncil/`. The campaign opens at the site root and the delta at `delta/`.
 
 ### Replay an experiment
 
