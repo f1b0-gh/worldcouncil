@@ -19,7 +19,7 @@ Ask the player to explain each choice before giving a hint. In the campaign, lis
 The Pages workflow compares every unpacked file with a clean build. To update the archive on Linux with Node 26 and the standard Rustup paths, run
 
 ```sh
-export RUSTUP_TOOLCHAIN=1.99.1
+export RUSTUP_TOOLCHAIN=1.101.0
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-wasip1
 npm ci --ignore-scripts
 npm run build

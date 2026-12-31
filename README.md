@@ -30,7 +30,7 @@ The same [Rust engine](src/world/mod.rs) runs natively and in the browser via We
 
 ## Build and check the game
 
-The published archive uses Rust 1.99.1 with the `wasm32-wasip1` target and Node 26 for the Astrok site. The native engine and its tests require only Rust. From the project root run
+Build the archive with Rust 1.101.0 with the `wasm32-wasip1` target and Node 26 for the Astrok site. The native engine and its tests require only Rust. From the project root run
 
 ```sh
 rustup target add wasm32-wasip1
